@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 920" width="940" height="920" font-family="Helvetica, Arial, sans-serif">
+<title>How the scheduler picks the next speaker in the discussion, and what happens to the line</title>
+<rect width="940" height="920" fill="#ffffff"/>
+<rect x="20" y="16" width="22" height="16" rx="4" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.5"/>
+<text xml:space="preserve" x="50" y="29" font-size="13" fill="#333">Rule in code, no model call</text>
+<rect x="267.0" y="16" width="22" height="16" rx="4" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.5"/>
+<text xml:space="preserve" x="297.0" y="29" font-size="13" fill="#333">A player&#x27;s turn</text>
+<rect x="430.0" y="16" width="22" height="16" rx="4" fill="#e0f2ea" stroke="#2f7d62" stroke-width="1.5"/>
+<text xml:space="preserve" x="460.0" y="29" font-size="13" fill="#333">Judge call</text>
+<rect x="558.0" y="16" width="22" height="16" rx="4" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text xml:space="preserve" x="588.0" y="29" font-size="13" fill="#333">Outcome</text>
+<rect x="250" y="84" width="300" height="54" rx="8" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.6"/>
+<text xml:space="preserve" x="400" y="106" font-size="14.5" fill="#3d2a5c" font-weight="bold" text-anchor="middle">Scheduler</text>
+<text xml:space="preserve" x="400" y="126" font-size="12.5" fill="#333" text-anchor="middle">Re-reads the day&#x27;s transcript; keeps no state</text>
+<polygon points="400,160 532,204 400,248 268,204" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.6"/>
+<text xml:space="preserve" x="400" y="200" font-size="13" fill="#3d2a5c" text-anchor="middle">Does a player</text>
+<text xml:space="preserve" x="400" y="216" font-size="13" fill="#3d2a5c" text-anchor="middle">owe a reply?</text>
+<polygon points="400,280 532,324 400,368 268,324" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.6"/>
+<text xml:space="preserve" x="400" y="320" font-size="13" fill="#3d2a5c" text-anchor="middle">Utterance cap</text>
+<text xml:space="preserve" x="400" y="336" font-size="13" fill="#3d2a5c" text-anchor="middle">reached?</text>
+<polygon points="400,400 532,444 400,488 268,444" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.6"/>
+<text xml:space="preserve" x="400" y="440" font-size="13" fill="#3d2a5c" text-anchor="middle">Sweep 1:</text>
+<text xml:space="preserve" x="400" y="456" font-size="13" fill="#3d2a5c" text-anchor="middle">is a player waiting?</text>
+<polygon points="400,520 532,564 400,608 268,564" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.6"/>
+<text xml:space="preserve" x="400" y="560" font-size="13" fill="#3d2a5c" text-anchor="middle">Any line published</text>
+<text xml:space="preserve" x="400" y="576" font-size="13" fill="#3d2a5c" text-anchor="middle">since sweep 1 began?</text>
+<polygon points="400,640 532,684 400,728 268,684" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.6"/>
+<text xml:space="preserve" x="400" y="680" font-size="13" fill="#3d2a5c" text-anchor="middle">Sweep 2:</text>
+<text xml:space="preserve" x="400" y="696" font-size="13" fill="#3d2a5c" text-anchor="middle">is a player waiting?</text>
+<path d="M400,138 L400,159" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="400,159 395,150 405,150" fill="#4b5563"/>
+<path d="M400,248 L400,279" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="400,279 395,270 405,270" fill="#4b5563"/>
+<path d="M400,368 L400,399" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="400,399 395,390 405,390" fill="#4b5563"/>
+<path d="M400,488 L400,519" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="400,519 395,510 405,510" fill="#4b5563"/>
+<path d="M400,608 L400,639" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="400,639 395,630 405,630" fill="#4b5563"/>
+<text xml:space="preserve" x="410" y="268" font-size="12.5" fill="#333">No</text>
+<text xml:space="preserve" x="410" y="388" font-size="12.5" fill="#333">No</text>
+<text xml:space="preserve" x="410" y="508" font-size="12.5" fill="#333">No</text>
+<text xml:space="preserve" x="410" y="628" font-size="12.5" fill="#333">Yes</text>
+<text xml:space="preserve" x="410" y="748" font-size="12.5" fill="#333">No</text>
+<rect x="30" y="159" width="185" height="100" rx="8" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text xml:space="preserve" x="42" y="181" font-size="14" fill="#5c4410" font-weight="bold">Reply turn</text>
+<text xml:space="preserve" x="42" y="201" font-size="12.5" fill="#333">Newest debt first.</text>
+<text xml:space="preserve" x="42" y="217" font-size="12.5" fill="#333">The agent cannot pass.</text>
+<text xml:space="preserve" x="42" y="233" font-size="12.5" fill="#333">No check: published.</text>
+<path d="M268,204 L216,204" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="216,204 225,199 225,209" fill="#4b5563"/>
+<text xml:space="preserve" x="232" y="196" font-size="12.5" fill="#333">Yes</text>
+<path d="M122,159 L122,111 L249,111" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="249,111 240,106 240,116" fill="#4b5563"/>
+<text xml:space="preserve" x="34" y="98" font-size="11.5" fill="#555">line joins the transcript</text>
+<text xml:space="preserve" x="548" y="174" font-size="12" fill="#444">A reply debt: opened by a published line tagged as a</text>
+<text xml:space="preserve" x="548" y="190" font-size="12" fill="#444">question or accusation at a player; cleared when a later</text>
+<text xml:space="preserve" x="548" y="206" font-size="12" fill="#444">line by that player addresses the speaker.</text>
+<text xml:space="preserve" x="548" y="222" font-size="12" fill="#444">At the cap, only debts opened before it count,</text>
+<text xml:space="preserve" x="548" y="238" font-size="12" fill="#444">and each debtor gets one more turn.</text>
+<text xml:space="preserve" x="548" y="314" font-size="12" fill="#444">Cap: the day&#x27;s published lines, all players together,</text>
+<text xml:space="preserve" x="548" y="330" font-size="12" fill="#444">reach 3 × the number of living players (at least 6).</text>
+<rect x="280" y="769" width="240" height="58" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.6"/>
+<text xml:space="preserve" x="400" y="792" font-size="14" fill="#374151" font-weight="bold" text-anchor="middle">End of discussion</text>
+<text xml:space="preserve" x="400" y="812" font-size="12.5" fill="#333" text-anchor="middle">Closing defence, or the day summary</text>
+<path d="M400,728 L400,768" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="400,768 395,759 405,759" fill="#4b5563"/>
+<path d="M268,324 L240,324 L240,798 L279,798" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="279,798 270,793 270,803" fill="#4b5563"/>
+<path d="M268,564 L240,564" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+<circle cx="240" cy="564" r="3" fill="#4b5563"/>
+<text xml:space="preserve" x="244" y="316" font-size="12.5" fill="#333">Yes</text>
+<text xml:space="preserve" x="246" y="556" font-size="12.5" fill="#333">No</text>
+<rect x="20" y="384" width="200" height="262" rx="6" fill="#fafafa" stroke="#c4c9d2" stroke-width="1.2"/>
+<text xml:space="preserve" x="32" y="406" font-size="12.5" fill="#111" font-weight="bold">Waiting in sweep 1</text>
+<text xml:space="preserve" x="32" y="424" font-size="12" fill="#444">A living player with</text>
+<text xml:space="preserve" x="32" y="440" font-size="12" fill="#444">· no published line today</text>
+<text xml:space="preserve" x="32" y="456" font-size="12" fill="#444">  (opening, reply or open floor)</text>
+<text xml:space="preserve" x="32" y="472" font-size="12" fill="#444">· no turn yet in sweep 1</text>
+<text xml:space="preserve" x="32" y="502" font-size="12.5" fill="#111" font-weight="bold">Waiting in sweep 2</text>
+<text xml:space="preserve" x="32" y="520" font-size="12" fill="#444">A living player with</text>
+<text xml:space="preserve" x="32" y="536" font-size="12" fill="#444">· no published line since</text>
+<text xml:space="preserve" x="32" y="552" font-size="12" fill="#444">  sweep 1 began</text>
+<text xml:space="preserve" x="32" y="568" font-size="12" fill="#444">· no turn yet in sweep 2</text>
+<text xml:space="preserve" x="32" y="584" font-size="12" fill="#444">· no open-floor line held by</text>
+<text xml:space="preserve" x="32" y="600" font-size="12" fill="#444">  the echo gate earlier today</text>
+<text xml:space="preserve" x="32" y="630" font-size="12" fill="#444">A pass or a held line is a turn.</text>
+<rect x="650" y="524" width="230" height="76" rx="8" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text xml:space="preserve" x="662" y="546" font-size="14" fill="#5c4410" font-weight="bold">Open-floor turn</text>
+<text xml:space="preserve" x="662" y="566" font-size="12.5" fill="#333">The next waiting player, in seat</text>
+<text xml:space="preserve" x="662" y="582" font-size="12.5" fill="#333">order, is given the floor.</text>
+<path d="M532,444 L765,444 L765,523" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="765,523 760,514 770,514" fill="#4b5563"/>
+<text xml:space="preserve" x="540" y="436" font-size="12.5" fill="#333">Yes</text>
+<path d="M532,684 L600,684 L600,562 L649,562" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="649,562 640,557 640,567" fill="#4b5563"/>
+<text xml:space="preserve" x="540" y="676" font-size="12.5" fill="#333">Yes</text>
+<path d="M700,600 L700,733" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="700,733 695,724 705,724" fill="#4b5563"/>
+<text xml:space="preserve" x="612" y="634" font-size="12" fill="#444">agent passes</text>
+<path d="M820,600 L820,633" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="820,633 815,624 825,624" fill="#4b5563"/>
+<text xml:space="preserve" x="828" y="620" font-size="12" fill="#444">agent writes</text>
+<rect x="745" y="634" width="150" height="52" rx="8" fill="#e0f2ea" stroke="#2f7d62" stroke-width="1.6"/>
+<text xml:space="preserve" x="820" y="655" font-size="13.5" fill="#1d4f3e" font-weight="bold" text-anchor="middle">Echo gate</text>
+<text xml:space="preserve" x="820" y="674" font-size="12" fill="#333" text-anchor="middle">line vs the day so far</text>
+<path d="M782,686 L782,733" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="782,733 777,724 787,724" fill="#4b5563"/>
+<path d="M858,686 L858,733" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="858,733 853,724 863,724" fill="#4b5563"/>
+<text xml:space="preserve" x="776" y="708" font-size="11.5" fill="#444" text-anchor="end">adds</text>
+<text xml:space="preserve" x="864" y="708" font-size="11.5" fill="#444">adds</text>
+<text xml:space="preserve" x="776" y="720" font-size="11.5" fill="#444" text-anchor="end">something</text>
+<text xml:space="preserve" x="864" y="720" font-size="11.5" fill="#444">nothing</text>
+<rect x="655" y="734" width="90" height="44" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.3"/>
+<text xml:space="preserve" x="700.0" y="753" font-size="12.5" fill="#374151" text-anchor="middle">Voluntary</text>
+<text xml:space="preserve" x="700.0" y="768" font-size="12.5" fill="#374151" text-anchor="middle">pass</text>
+<rect x="752" y="734" width="68" height="44" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.3"/>
+<text xml:space="preserve" x="786.0" y="761" font-size="12.5" fill="#374151" text-anchor="middle">Published</text>
+<rect x="828" y="734" width="68" height="44" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.3"/>
+<text xml:space="preserve" x="862.0" y="761" font-size="12.5" fill="#374151" text-anchor="middle">Held</text>
+<path d="M700,778 L700,802" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+<path d="M786,778 L786,802" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+<path d="M862,778 L862,802" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+<path d="M700,802 L918,802 L918,111 L551,111" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="551,111 560,106 560,116" fill="#4b5563"/>
+<text xml:space="preserve" x="912" y="822" font-size="11.5" fill="#555" text-anchor="end">recorded in the transcript; the scheduler runs again</text>
+<text xml:space="preserve" x="20" y="864" font-size="12.5" fill="#444">Not asked again that day: a player whose open-floor line was held. A player who passed in sweep 1 is asked again in sweep 2.</text>
+<text xml:space="preserve" x="20" y="884" font-size="12.5" fill="#444">The echo gate is skipped for a human player, for a player answering someone who named them, and when nothing has been</text>
+<text xml:space="preserve" x="20" y="904" font-size="12.5" fill="#444">said yet today. If its call fails, the line is published.</text>
+</svg>
