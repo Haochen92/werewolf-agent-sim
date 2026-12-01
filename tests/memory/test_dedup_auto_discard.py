@@ -25,7 +25,7 @@ class _FakeStore:
         self.hits = hits
         self.puts = {}
 
-    def search(self, namespace, *, query, limit):
+    def search(self, namespace, *, query, limit, filter=None):
         return self.hits
 
     def put(self, namespace, key, value):

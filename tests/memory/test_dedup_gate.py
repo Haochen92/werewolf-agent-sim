@@ -1,13 +1,11 @@
-"""Guard the structured dedup gate: v5-safe no-op, v6 partition, verdict rule, candidate filter."""
+"""Guard the structured dedup gate: v5-safe no-op, v6 partition, verdict rule, the lesson candidate
+filter. The observation search filter is in test_dedup_search_filter.py."""
 
 from types import SimpleNamespace
 
 from Agents.memory.dedup_gate import (
     _alive_bucket,
     batch_partition_key,
-    compatible,
-    gate_filter,
-    gate_filter_for,
     gate_key,
     partition_key_for,
     same_verdict,
@@ -44,29 +42,6 @@ def test_same_verdict_rule():
     assert same_verdict({"net_verdict": None}, _v6(False, 6, "x"))  # missing -> no constraint
 
 
-def test_compatible_pairchecks():
-    base = {"net_verdict": "positive", "info_landscape_class": "info_starved", "exposure_class": "safe"}
-    assert compatible(base, dict(base))
-    assert not compatible(base, {**base, "net_verdict": "negative"})
-    assert not compatible(base, {**base, "info_landscape_class": "info_rich"})
-    assert not compatible(base, {**base, "exposure_class": "exposed"})
-    assert compatible(base, {"net_verdict": None})  # missing -> no constraint
-
-
-def test_gate_filter_applies_pairchecks():
-    item = SimpleNamespace(
-        is_swing=False, players_alive=6, consensus_direction="opposes_my_read",
-        net_verdict="positive", info_landscape_class="info_starved", exposure_class="safe",
-    )
-    ok = SimpleNamespace(value=_v6(False, 7, "opposes_my_read", "positive") | {
-        "info_landscape_class": "info_starved", "exposure_class": "safe"})
-    diff_landscape = SimpleNamespace(value=_v6(False, 6, "opposes_my_read", "positive") | {
-        "info_landscape_class": "info_rich", "exposure_class": "safe"})
-    diff_exposure = SimpleNamespace(value=_v6(False, 6, "opposes_my_read", "positive") | {
-        "info_landscape_class": "info_starved", "exposure_class": "exposed"})
-    assert gate_filter(item, [ok, diff_landscape, diff_exposure]) == [ok]
-
-
 def test_batch_partition_key_is_gate_plus_pairchecks():
     v = _v6(False, 6, "opposes_my_read", "positive") | {
         "info_landscape_class": "info_starved", "exposure_class": "safe"}
@@ -84,25 +59,6 @@ def test_gate_partitions_separate_by_full_key():
         {"a": it("positive"), "b": it("positive"), "c": it("negative")}, "observations",
     )
     assert sorted(len(p) for p in parts) == [1, 2]  # a,b (positive) together; c (negative) apart
-
-
-def test_gate_filter_is_noop_for_v5_item():
-    item = SimpleNamespace(situation="x")  # no v6 fields -> gate_key None
-    cands = [SimpleNamespace(value=_v6(True, 9, "a"))]
-    assert gate_filter(item, cands) == cands
-
-
-def test_gate_filter_keeps_only_same_bucket_same_verdict():
-    item = SimpleNamespace(
-        is_swing=False, players_alive=6, consensus_direction="opposes_my_read",
-        net_verdict="positive",
-    )
-    same = SimpleNamespace(value=_v6(False, 7, "opposes_my_read", "positive"))  # same mid bucket
-    diff_bucket = SimpleNamespace(value=_v6(False, 9, "opposes_my_read", "positive"))
-    diff_consensus = SimpleNamespace(value=_v6(False, 6, "aligns_with_my_read", "positive"))
-    diff_verdict = SimpleNamespace(value=_v6(False, 6, "opposes_my_read", "negative"))
-    out = gate_filter(item, [same, diff_bucket, diff_consensus, diff_verdict])
-    assert out == [same]
 
 
 # ── strategy-point gate: signature = direction + honesty (situation goes soft) ──
@@ -137,10 +93,6 @@ def test_kind_dispatch_routes_sp_vs_obs():
     # partition_key_for picks the SP signature for strategy_points, the obs gate+pairchecks otherwise
     assert partition_key_for("strategy_points", sp_val) == ("positional", "deceptive", None, None, None)
     assert partition_key_for("observations", obs_val) == batch_partition_key(obs_val)
-    # gate_filter_for routes the per-game candidate filter the same way
-    sp_item = SimpleNamespace(direction="positional", honesty="deceptive")
-    sp_other = SimpleNamespace(value=_sp("positional", "honest"))
-    assert gate_filter_for("strategy_points", sp_item, [sp_other]) == []
 
 
 # ── strategy-point gate: stage is in the partition, before the judge ──

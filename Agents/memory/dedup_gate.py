@@ -35,16 +35,31 @@ def _alive_bucket(players_alive: Any) -> str:
     return "late"        # <=4 alive (endgame)
 
 
+# The tags two observations must share before dedup compares them, in both passes. `_GATE_KEY_FIELDS`
+# and `_PAIRCHECK_FIELDS` below are the whole list: to stop requiring a tag, remove it from its tuple
+# (the search filter and the batch partition both follow) and take it out of `_SITUATION_HIDE`, so the
+# judge sees it again. The set is deliberately wide: a wrong or needless tag can only keep two
+# duplicates apart, never discard a distinct entry.
+_GATE_KEY_FIELDS = ("is_swing", "players_alive", "consensus_direction")
+
+
+def _key_slot(field: str, value: Any) -> Any:
+    """A gate-key tag's value as the key holds it: the swing flag as a bool, players alive as its bucket."""
+    if field == "is_swing":
+        return bool(value)
+    if field == "players_alive":
+        return _alive_bucket(value)
+    return value
+
+
 def gate_key(obs: Any) -> tuple | None:
-    """Deterministic partition key from the v6 structured fields: is_swing + alive bucket +
-    consensus_direction. Returns None if `obs` carries no v6 fields (a v5 entry) — then gating is a
-    no-op. net_verdict is intentionally NOT in the key (it's the separate same_verdict rule)."""
-    is_swing = _read(obs, "is_swing")
-    players_alive = _read(obs, "players_alive")
-    consensus_direction = _read(obs, "consensus_direction")
-    if is_swing is None and players_alive is None and consensus_direction is None:
+    """Deterministic partition key from the v6 structured fields in `_GATE_KEY_FIELDS`: is_swing +
+    alive bucket + consensus_direction. Returns None if `obs` carries none of them (a v5 entry) — then
+    gating is a no-op. net_verdict is intentionally NOT in the key (it's the separate same_verdict rule)."""
+    values = [_read(obs, field) for field in _GATE_KEY_FIELDS]
+    if all(value is None for value in values):
         return None
-    return (bool(is_swing), _alive_bucket(players_alive), consensus_direction)
+    return tuple(_key_slot(field, value) for field, value in zip(_GATE_KEY_FIELDS, values))
 
 
 # Hard pair-checks applied WITHIN a gate bucket (DEDUP only — never retrieval): if two obs disagree on
@@ -56,19 +71,9 @@ def gate_key(obs: Any) -> tuple | None:
 _PAIRCHECK_FIELDS = ("net_verdict", "info_landscape_class", "exposure_class")
 
 
-def compatible(a: Any, b: Any) -> bool:
-    """Dedup-compatible only if a and b agree on every pair-check field that BOTH carry. A missing field
-    (legacy/v5, or a cell that lacks it) imposes no constraint."""
-    for field in _PAIRCHECK_FIELDS:
-        va, vb = _read(a, field), _read(b, field)
-        if va is not None and vb is not None and va != vb:
-            return False
-    return True
-
-
 def same_verdict(a: Any, b: Any) -> bool:
     """The verdict-only pair-check (different net_verdict => never a duplicate). Kept for callers/tests
-    that want just the verdict rule; `compatible` is the full pair-check used by the gate."""
+    that want just the verdict rule."""
     va, vb = _read(a, "net_verdict"), _read(b, "net_verdict")
     return va is None or vb is None or va == vb
 
@@ -108,8 +113,8 @@ def situation_for_dedup(dims: dict, fallback: str) -> str:
 def batch_partition_key(obs: Any) -> tuple | None:
     """Full DEDUP partition for the batch / system-wide pass: the gate_key PLUS the pair-check fields,
     so every cluster the LLM resolves is fully homogeneous (same regime AND same verdict/landscape/
-    exposure). Used to pre-partition before clustering (vs the per-game path, which partitions on
-    gate_key and applies the pair-checks as edge filters — equivalent homogeneity, simpler here).
+    exposure). Used to pre-partition before clustering; the per-game path puts the same tags into its
+    search as a filter (`observation_search_filter`).
     None if the obs has no v6 fields (no gating)."""
     base = gate_key(obs)
     if base is None:
@@ -117,19 +122,45 @@ def batch_partition_key(obs: Any) -> tuple | None:
     return base + tuple(_read(obs, field) for field in _PAIRCHECK_FIELDS)
 
 
-def gate_filter(item: Any, candidates: list[Any]) -> list[Any]:
-    """Narrow cosine candidates to the item's gate bucket AND the hard pair-checks, so dedup only ever
-    compares already-homogeneous entries. No-op when the item has no v6 fields (gate_key None).
-    Candidates are store search-items (read via `.value`) or plain dicts/objects. DEDUP path only."""
-    key = gate_key(item)
-    if key is None:
-        return candidates
-    kept = []
-    for c in candidates:
-        value = getattr(c, "value", c)
-        if gate_key(value) == key and compatible(item, value):
-            kept.append(c)
-    return kept
+# The alive buckets of `_alive_bucket`, as conditions the store's search accepts on `players_alive`.
+_ALIVE_BUCKET_CONDITIONS = {
+    "early": {"$gte": 8},
+    "mid": {"$gte": 5, "$lte": 7},
+    "late": {"$lte": 4},
+}
+
+
+def observation_search_filter(obs: Any) -> dict[str, Any] | None:
+    """The conditions a stored observation must meet to be a dedup candidate for `obs`, in the form
+    the store's search takes as `filter`. The store drops non-matching entries before it ranks by
+    similarity, so every place among the nearest hits goes to an entry dedup may compare.
+
+    The same tags as the batch partition (`batch_partition_key`): those in `_GATE_KEY_FIELDS` and
+    `_PAIRCHECK_FIELDS`. A tag `obs` does not carry adds no condition (a night action of a role that
+    acts alone has no consensus direction).
+
+    The alive condition is a number comparison, which the in-memory store cannot apply to an entry
+    without `players_alive`; every observation written since the v6 fields carries one.
+
+    Args:
+        obs: the new observation, or a stored value dict.
+
+    Returns:
+        The filter, or None when `obs` carries no v6 fields (the search is then unfiltered).
+    """
+    if gate_key(obs) is None:
+        return None
+    conditions: dict[str, Any] = {}
+    for field in (*_GATE_KEY_FIELDS, *_PAIRCHECK_FIELDS):
+        value = _read(obs, field)
+        if value is None:
+            continue
+        if field == "players_alive":
+            if isinstance(value, int):
+                conditions[field] = _ALIVE_BUCKET_CONDITIONS[_alive_bucket(value)]
+        else:
+            conditions[field] = _key_slot(field, value)
+    return conditions
 
 
 # ── Strategy-point gate ────────────────────────────────────────────────────────
@@ -171,16 +202,9 @@ def sp_gate_filter(item: Any, candidates: list[Any]) -> list[Any]:
     return [c for c in candidates if sp_gate_key(getattr(c, "value", c)) == key]
 
 
-# ── memory_kind dispatch (one entry point for both the per-game and batch paths) ──
+# ── memory_kind dispatch for the batch pre-partition ──
 def partition_key_for(memory_kind: str, value: Any) -> tuple | None:
     """The batch pre-partition key for a stored value, by memory kind (SP signature vs obs gate+pair-checks)."""
     if memory_kind == "strategy_points":
         return sp_gate_key(value)
     return batch_partition_key(value)
-
-
-def gate_filter_for(memory_kind: str, item: Any, candidates: list[Any]) -> list[Any]:
-    """The per-game candidate gate for an item, by memory kind."""
-    if memory_kind == "strategy_points":
-        return sp_gate_filter(item, candidates)
-    return gate_filter(item, candidates)

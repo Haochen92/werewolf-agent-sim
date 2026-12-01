@@ -1,6 +1,6 @@
 # Deduplication: keeping repeated observations and lessons out of the memory store
 
-*Terms note 2026-10-28: the write-up ([writeup/memory/store_upkeep/](../../writeup/memory/store_upkeep/store_upkeep.md)) uses other names for the same parts: gate = metadata filter, embedding check = similarity thresholds, seeded method = seeded clustering, tick = learning cycle.*
+*Terms note 2026-10-28: the write-up ([writeup/4_memory/store_upkeep/](../../writeup/4_memory/store_upkeep/store_upkeep.md)) uses other names for the same parts: gate = metadata filter, embedding check = similarity thresholds, seeded method = seeded clustering, tick = learning cycle.*
 
 This page describes how the project keeps duplicates out of the memory store today, layer by layer,
 and what evidence supports each layer. How the design got here is told in
@@ -102,7 +102,10 @@ gate and judge, without the embedding check.
 
 **What it does.** The write step searches the new entry's situation within its role and kind of
 decision, takes the five nearest, and keeps those above a floor (0.36 on Qwen; 0.55 on the Gemini
-embedder). If none clears it, the entry is stored without a judge. The batch pass builds clusters
+embedder). If none clears it, the entry is stored without a judge. *Since 2026-11-29 the write step
+passes the gate's fields (step 2) to the search as a filter (`observation_search_filter`), so the five
+nearest are taken among stored observations that already agree on them; before, the gate was applied
+to the five nearest, and entries it then removed could take all five places.* The batch pass builds clusters
 instead: it takes the most-reinforced entry as a seed, adds those of its ten nearest neighbours (above
 0.50 on Qwen) that share its gate partition and are not already in a cluster, and repeats
 (`clustering.py::_bounded_seed_clusters`). A size cap of 15 is set, but at a search width of ten it
@@ -131,7 +134,7 @@ only entries that agree on them (`Agents/memory/dedup_gate.py`):
 
 - **Partition** (`gate_key`): whether the moment was a swing, how many players were alive (early: 8 or
   more; mid: 5 to 7; late: 4 or fewer), and which way the room's consensus pointed.
-- **Pair checks** (`compatible`): the verdict on the move, whether the board was rich or poor in
+- **Pair checks** (`_PAIRCHECK_FIELDS`): the verdict on the move, whether the board was rich or poor in
   information, and whether the player was safe or exposed. Entries that differ on any of these are
   never duplicates.
 - **Lessons** are partitioned by their own two labels instead (`sp_gate_key`): the move's direction
@@ -402,7 +405,7 @@ merged text could not be trusted:
   cluster 4, whose merged situation reverses source 3d9a71f0 ("had not yet found a wolf" → "has also
   privately identified or strongly suspects" the wolf), which the reviewer missed. The Flash models dropped
   move and outcome in most merges (25 of 26 and 38 of 43), not all. Detail:
-  `writeup/memory/store_upkeep/merge_fabrication.md`.
+  `writeup/4_memory/store_upkeep/memory_merging.md`.
 - Nothing between the judge and the store checks merged text against its sources. The fabrication
   judge exists only in the evaluation code.
 
