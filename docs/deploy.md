@@ -7,8 +7,8 @@ procedure that 72 entries of [`frontend/docs/deploy_log.md`](../frontend/docs/de
 into, with what changed on 2026-11-18 added. The same steps are meant to become the deploy job in
 `.github/workflows/ci.yml`.
 
-**Status on 2026-11-19: used once.** The server was deployed from this page at `087812dd` the
-same day (the entry is in the deploy log). Every command below ran as written, with one change
+**Status on 2026-11-20: used twice.** The server was deployed from this page at `087812dd` on
+2026-11-19 and at `3c2430d7` on 2026-11-20 (the entries are in the deploy log). Every command below ran as written, with one change
 made here afterwards: a step for a database dump before the migration, which the first version
 lacked. One thing is still unverified: the roll-back command has not been needed.
 
