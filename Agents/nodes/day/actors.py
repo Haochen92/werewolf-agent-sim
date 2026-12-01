@@ -27,7 +27,7 @@ DayActorPayload = DayActorState
 # payload in, delta out — everything else in the call chain is implementation.
 class DiscussDelta(TypedDict, total=False):
     day_channel: list[DayChannel]
-    """One entry: the speech, or a pass marker (voluntary or novelty-gated)."""
+    """One entry: the speech, or a pass marker (voluntary, or held by the echo gate)."""
     agent_strategies: dict[str, str]
     """{player_id: updated strategy note} — present only when the strategy changed."""
 

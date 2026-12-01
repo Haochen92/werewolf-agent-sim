@@ -127,15 +127,16 @@ class DayChannel(BaseModel):
     scheduler gave the floor to a player who had not spoken) or "closing" (the accused's last
     word). Phase 2; entries from before it carry the default."""
     passed: bool = False
-    """True = hidden pass marker (voluntary, novelty-gated, or generation failure)."""
+    """True = hidden pass marker (voluntary, held by the echo gate or the opening filter, or
+    generation failure)."""
     pass_reason: DiscussionPassReason | None = None
     """Observer classification for a pass. None on speech and legacy pass records."""
     firing_reason: FiringReason | None = None
     """Scheduler trace for why this turn fired; observability only, hidden from agents. None for
     non-scheduler (e.g. legacy/human) messages."""
     gated: bool = False
-    """On a pass marker: True = the novelty gate SILENCED a would-be proactive turn; False = the
-    agent VOLUNTARILY declined (pass_turn). Lets a gate-selectivity audit tell the two apart (they
+    """On a pass marker: True = the echo gate or the opening filter HELD a line the agent wrote;
+    False = the agent VOLUNTARILY declined (pass_turn). Lets a gate-selectivity audit tell the two apart (they
     were previously one indistinguishable passed=True marker). Observability only; never on a real
     utterance."""
     gated_candidate: str = ""

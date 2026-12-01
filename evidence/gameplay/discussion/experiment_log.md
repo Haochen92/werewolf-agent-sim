@@ -65,6 +65,23 @@ transcript, append it, repeat. *Trade-off — latency:* one speaker at a time is
 at once, but for a turn-based game (eventually with a human in the loop) that is fine, even desirable — it
 paces the game to reading speed. 
 
+> **Note added 2026-11-28: where the score came from.** The score below adapted the bidding mechanism
+> in Werewolf Arena (Bailis et al., 2024). In that design every player bids for the next turn according
+> to how urgently it needs to speak, and the highest bidder speaks. The adaptation was worked out in two
+> design chats outside this repository, on 29 and 31 May 2026, and this log did not record it at the
+> time. Three changes were made to the paper's design:
+>
+> - **Cost.** A bid from every player before every turn is one model call per player per turn. Here only
+>   the one or two quiet players ranked highest by the other terms were asked, and their answer was to
+>   be carried on the situation-summary call. That call is the memory retrieval query, so it exists only
+>   in a game with memory on. With memory off, the answer would have needed its own call.
+> - **A label, not a number.** The reasoning at the time was that a model reports a numeric urgency
+>   noisily and inflates it, so the answer was a three-level label.
+> - **Replies.** A questioned or accused player was placed in a top tier that no score from a lower tier
+>   could cross.
+>
+> The paper's full bidding was never run in this project.
+
 **The scheduler — a weighted tiered score.** The scheduler has one job each cycle: pick who speaks next. So the design question is what makes an agent the right next speaker — and in a real discussion two forces answer it. An agent speaks because the room *demands* them — they were just questioned or accused and owe a reply — or because they have something to *offer*: a fresh question or argument nobody asked for. Model both as magnitudes and pick the largest: the demand as **pressure**, the volunteered read as **intent**, giving a first cut of `score = pressure + intent`.
 
 Two failures force a correction. Pressure alone reproduces the dogpile — a clique references each other, their mutual pressure spikes, and they monopolize the floor while quiet agents never clear the bar. So a **domination guard**: `speaking_debt` penalizes whoever has been hogging the floor, `quiet_nudge` lifts whoever has been silent. And a fully deterministic order is rigid and replayable to a fault — it would even leak a power-role tell in the day's opening sequence — so a small **seeded\_random** term breaks ties without making the order predictable. The full score: `score = pressure + intent − speaking_debt + quiet_nudge + seeded_random`. Crucially, **only `intent` touches an LLM — every other term is a deterministic function of the transcript**, recomputed after each utterance
@@ -242,6 +259,18 @@ these is an empirical question, so each smoke isolates one such uncertainty and 
 this?" before anything is built on it. The scripts live in [`scripts/`](scripts/) (`smoke_*.py`), their
 per-case results in [`data/`](data/) (`smoke_*_results.jsonl`).
 
+*Files for each test (added 2026-11-28).* Each script still writes to
+`evidence/sequential_discussion/data/`, this folder's earlier path.
+
+| Test | Script | Results |
+|---|---|---|
+| Smoke 1 | [`smoke_act_fields.py`](scripts/smoke_act_fields.py) | [`smoke_act_results.jsonl`](data/smoke_act_results.jsonl) |
+| Smoke 1b, the two-field labels | [`smoke_act_2d.py`](scripts/smoke_act_2d.py) | [`smoke_act_2d_results.jsonl`](data/smoke_act_2d_results.jsonl) |
+| Smoke 1b, the 48 real messages | [`smoke_act_2d_distribution.py`](scripts/smoke_act_2d_distribution.py) | [`smoke_act_2d_distribution_results.jsonl`](data/smoke_act_2d_distribution_results.jsonl) |
+| Smoke 2 | [`smoke_novelty.py`](scripts/smoke_novelty.py) | [`smoke_novelty_results.jsonl`](data/smoke_novelty_results.jsonl) |
+| Smoke 3 | [`smoke_novelty_temp.py`](scripts/smoke_novelty_temp.py) | [`smoke_novelty_temp_results.jsonl`](data/smoke_novelty_temp_results.jsonl) |
+| Smoke 4 | [`smoke_situation_novelty.py`](scripts/smoke_situation_novelty.py) | [`smoke_situation_novelty_results.jsonl`](data/smoke_situation_novelty_results.jsonl) |
+
 **Smoke 1 — speech-act capability (flash-lite, temp 1.0, 30 frozen cases).** *Catches:* can flash-lite
 reliably tag who a message addresses or accuses — and does it beat the regex heuristic? The whole reactive
 path rests on this label; if the model mislabels or invents targets, the scheduler mis-fires at exactly the
@@ -304,6 +333,21 @@ production shape, it does not hold:
 the candidate was fixed + external and the judge disinterested. Folding the judgment into the agent's own
 generation destroys both properties. The drift cost was also non-zero (adding the fields perturbed the
 situation summary slightly more than sampling noise: cosine 0.976 vs a 0.997 floor).
+
+**How to read the two figures (added 2026-11-28).**
+
+- **"Injection shift".** Each of 12 cases was run twice through the situation-summary call. The first
+  run used the real transcript, in which the agent's point had not yet been made. The second run added
+  a paraphrase of the agent's own message to the transcript as another player's earlier line, so the
+  point had now been made. A working label moves towards `repeated` in the second run. It moved in 1 of
+  12 cases for variant A and in 0 of 12 for variant B, so neither label responded to whether the point
+  had already been made.
+- **"Cosine 0.976 vs a 0.997 floor".** This measures whether adding the novelty fields changed the
+  situation summary itself, on 8 cases. The summary written with the fields was compared with the
+  summary written without them, both at temperature 0, by the cosine similarity of their embeddings:
+  a mean of 0.976. The floor is the same comparison between two runs without the fields at temperature
+  1.0, which shows how much the summary varies from sampling alone: a mean of 0.997. Adding the fields
+  therefore changed the summary more than sampling does.
 
 ---
 

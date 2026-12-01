@@ -115,6 +115,18 @@ Two limits keep a feud from taking over the day:
 - **Freshness.** While player B still owes player A an answer, another question or accusation from
   A to B, however reworded, opens nothing new.
 
+  *When this can happen (illustration, not from a recorded game; added 2026-11-28).* The scheduler
+  answers the newest debt first, so B normally speaks straight after A presses. A gets another turn
+  before B only when a newer debt appears in between:
+
+  1. A accuses both B and C in one line. B and C each owe A a reply.
+  2. C answers first, and C's reply accuses A. A now owes C, and that is the newest debt.
+  3. A answers C, and in the same line accuses B again.
+  4. B has still not spoken. B owes A one reply, not two.
+
+  The repeat also leaves B's place in the queue unchanged: the debt keeps the position of A's first
+  accusation, so repeating an accusation cannot push B ahead of players with newer debts.
+
 - **A cap per pair.** After two completed cycles of A pressing B and B answering, further questions
   or accusations from A to B open no debt. Once the pair has gone untouched for as many turns as
   there are living players, the count resets.
@@ -270,6 +282,17 @@ strength varies: a rule can be tested deterministically while its effect on disc
 - *Instead of:* the first sequential draft, a score per player (pressure from being addressed, a
   volunteer's novelty, a penalty for talking a lot, a boost for quiet players, a random tiebreak),
   with the highest score speaking.
+
+- *Where the draft came from (added 2026-11-28):* the score adapted the bidding mechanism in Werewolf
+  Arena (Bailis et al., 2024), where every player bids for the next turn according to how urgently it
+  needs to speak, and the highest bidder speaks. A bid from every player before every turn is one
+  model call per player per turn, so the draft asked only the one or two quiet players that the terms
+  computed from the transcript ranked highest. Their answer, the volunteer's novelty, was to be
+  carried on the situation-summary call. That call is the memory retrieval query, so the answer cost
+  nothing extra only in a game with memory on. The answer failed its own test
+  ([decision 12](#decision-12)). Full bidding was never run in this project, so the reasons below
+  are about the reduced form. The adaptation was worked out in design chats on 29 and 31 May 2026,
+  outside this repository ([log, section 2](experiment_log.md)).
 
 - *Why:* in that draft, response priority competed with the other terms in the score. Its weights
   had no established calibration target, and explaining a pick required explaining their combined
