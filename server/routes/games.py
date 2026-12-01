@@ -314,8 +314,8 @@ async def _sse(
             except asyncio.TimeoutError:
                 yield _PING
                 continue
-            if kind == "pacing":
-                yield _frame("pacing", event)
+            if kind in ("pacing", "deadline"):  # unsaved: no number, no audience check here
+                yield _frame(kind, event)
                 continue
             if event.seq in sent or cursor_skips(event):
                 continue

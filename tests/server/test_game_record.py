@@ -105,15 +105,15 @@ def test_the_outcome_record_survives_a_change_of_the_games_models_object(quiet_s
     assert session.turn_outcomes.count("rescue") == 2
 
 
-def test_a_step_replayed_from_the_turn_cache_is_counted_and_logged(quiet_session, caplog):
+async def test_a_step_replayed_from_the_turn_cache_is_counted_and_logged(quiet_session, caplog):
     # Arrange
     session = quiet_session(FakeGraph([]))
     ballot = {"day_votes": [{"voter": "player_4", "votee": "player_6"}]}
 
     # Act: the engine re-emits a cached step twice
     with caplog.at_level("INFO"):
-        session._on_chunk(_updates("vote", ballot, "DAY_PHASE", cached=True))
-        session._on_chunk(_updates("vote", ballot, "DAY_PHASE", cached=True))
+        await session._on_chunk(_updates("vote", ballot, "DAY_PHASE", cached=True))
+        await session._on_chunk(_updates("vote", ballot, "DAY_PHASE", cached=True))
 
     # Assert
     assert session.cached_steps == 2

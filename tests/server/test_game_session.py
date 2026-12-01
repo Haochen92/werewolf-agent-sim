@@ -1010,6 +1010,80 @@ async def test_a_long_park_gives_every_waiting_seat_a_fresh_window(quiet_session
     assert session._pending_answers["p2"].result()["delegate"] is True
 
 
+def _deadline_frames(queue) -> list[ev.TurnDeadline]:
+    """Take every deadline frame waiting in one stream's queue, in the order it was sent."""
+    frames = []
+    while not queue.empty():
+        kind, frame = queue.get_nowait()
+        if kind == "deadline":
+            frames.append(frame)
+    return frames
+
+
+@pytest.mark.timing
+async def test_a_seat_returning_to_a_parked_game_is_sent_its_new_deadline(
+        quiet_session, monkeypatch):
+    """The turn request event keeps the deadline it was asked with. A game that waited with
+    nobody connected gives the returning seat a new one, and the stream must say so, or the
+    page counts down to the old one and shuts a turn the server is still waiting on.
+
+    Waits real time, so it can fail on a slow machine; if it fails alone, rerun it once
+    before investigating."""
+    # Arrange: a game parked on one absent seat, its first deadline gone
+    monkeypatch.setattr("server.game.seat_clocks.AFK_TIMEOUT_SECONDS", 10.0)
+    monkeypatch.setattr("server.game.seat_clocks.ABSENCE_GRACE_SECONDS", 0.05)
+    session = quiet_session(FakeGraph([]), seat_tokens=["t1", "t2"],
+                            human_players=["p1", "p2"])
+    _park(session, "p1")
+    await asyncio.sleep(0.2)
+    assert session.turn_deadlines == {}  # parked: no deadline in force
+
+    # Act: the seat comes back
+    queue = session.subscribe("t1")
+
+    # Assert: the last frame on its stream is the deadline now in force
+    frames = _deadline_frames(queue)
+    assert frames, "the returning seat was sent no deadline"
+    assert frames[-1] == ev.TurnDeadline(player="p1", deadline=session.turn_deadlines["p1"])
+    assert _seconds_left(session, "p1") > 9
+
+
+async def test_a_deadline_is_sent_only_to_the_seat_it_belongs_to(quiet_session, monkeypatch):
+    """A deadline says that a seat owes a turn, and at night that names a private actor. It
+    goes to that seat's own streams: not to another seat's, and not to a spectator's."""
+    # Arrange: three streams open, none owing anything yet
+    session = quiet_session(FakeGraph([]), seat_tokens=["t1", "t2"],
+                            human_players=["p1", "p2"])
+    own, other, spectator = (session.subscribe(token) for token in ("t1", "t2", ""))
+
+    # Act: p1 is asked a question
+    _park(session, "p1")
+
+    # Assert
+    assert [frame.player for frame in _deadline_frames(own)] == ["p1"]
+    assert _deadline_frames(other) == [] and _deadline_frames(spectator) == []
+
+
+async def test_a_stream_carries_a_deadline_frame_without_a_number(quiet_session):
+    """The deadline is not a saved event: its frame has no id line, so it does not move the
+    position a reconnecting page reports, and it reaches the page on its own channel."""
+    # Arrange: p1 connected through the real stream handler, then asked a question
+    session = quiet_session(FakeGraph([]), seat_tokens=["t1", "t2"],
+                            human_players=["p1", "p2"])
+    gen = _sse(session, "t1", last_seq=0)
+    await anext(gen)  # the opening ping; the stream is now subscribed
+    _park(session, "p1")
+
+    # Act
+    frame = await anext(gen)
+    in_force = session.turn_deadlines["p1"]  # read before closing: a seat leaving moves it
+    await gen.aclose()
+
+    # Assert
+    assert frame.startswith("event: deadline\n") and "id:" not in frame
+    assert f'"deadline":"{in_force}"' in frame
+
+
 async def test_solo_games_ignore_presence(quiet_session, monkeypatch):
     # Arrange: a solo seat with a question
     monkeypatch.setattr("server.game.seat_clocks.ABSENCE_GRACE_SECONDS", 0.01)

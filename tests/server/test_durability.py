@@ -88,26 +88,26 @@ async def test_recovered_cached_votes_wait_for_collection_and_include_every_vote
         return {"day_votes": [{"voter": player, "votee": target}]}
 
     before = quiet_session(FakeGraph([]))
-    before._on_chunk(fixture_chunks[0])
-    before._on_chunk(_updates("START_VOTING", {}))
+    await before._on_chunk(fixture_chunks[0])
+    await before._on_chunk(_updates("START_VOTING", {}))
     ai_vote = ballot("player_4", "player_6")
-    before._on_chunk(_updates(node, ai_vote, scope))
+    await before._on_chunk(_updates(node, ai_vote, scope))
 
     # Round 1: rebuild a session from that log, then send it the cached AI ballot twice
     restored = quiet_session(FakeGraph([]))
     restored.reload_history(before.log, [])
     original = list(restored.log)
     # A cached AI sibling has no new event or pacing tick; it still has a ballot.
-    restored._on_chunk(_updates(node, ai_vote, scope, cached=True))
-    restored._on_chunk(_updates(node, ai_vote, scope, cached=True))  # duplicate is harmless
+    await restored._on_chunk(_updates(node, ai_vote, scope, cached=True))
+    await restored._on_chunk(_updates(node, ai_vote, scope, cached=True))  # duplicate is harmless
     assert restored.log == original
 
     # Round 2: the human's ballot arrives
-    restored._on_chunk(_updates(human_node, ballot("player_9", "player_6"), scope))
+    await restored._on_chunk(_updates(human_node, ballot("player_9", "player_6"), scope))
     assert not any(e.type == "vote_cast" for e in restored.log)
 
     # Round 3: the votes are collected
-    restored._on_chunk(_updates(collector, {}, scope))
+    await restored._on_chunk(_updates(collector, {}, scope))
     votes = [e for e in restored.log if e.type == "vote_cast"]
     assert len(votes) == 2
     assert {e.voter for e in votes} == {"player_4", "player_9"}
@@ -251,18 +251,20 @@ async def test_failed_saves_retry_the_whole_unsaved_tail_and_human_assignment(qu
     session = quiet_session(FakeGraph([]), repository=repository, human_players=["player_3"])
 
     # Round 1: a save while the repository fails
-    session.log = [ev.PhaseChange(seq=1, day=1, phase="day")]
+    first = ev.PhaseChange(seq=1, day=1, phase="day")
+    await session._save_events([first])
     await session._persist_tail()
-    assert session._saved_event_count == 0 and session._saved_humans == []
+    assert session._unsaved_events == [first] and session._saved_humans == []
 
     # Round 2: the repository recovers, and two more saves run
     repository.fail = False
-    session.log.append(ev.PhaseChange(seq=2, day=1, phase="voting"))
+    second = ev.PhaseChange(seq=2, day=1, phase="voting")
+    await session._save_events([second])
     await session._persist_tail()
     await session._persist_tail()  # a successful save is not sent again
-    assert repository.events == session.log
+    assert repository.events == [first, second]
     assert repository.updates == [{"human_players": ["player_3"]}]
-    assert session._saved_event_count == 2 and session._saved_humans == ["player_3"]
+    assert session._unsaved_events == [] and session._saved_humans == ["player_3"]
 
 
 @pytest.mark.parametrize("persistent_failure", [False, True])
@@ -296,6 +298,81 @@ async def test_final_chunk_gets_one_bounded_retry_before_completion(
     # Assert
     assert session.error is None and session.game_over
     assert len(repository.completions) == 1
+
+
+def _game_events(queue: asyncio.Queue) -> list[ev.DurableEvent]:
+    """Take everything a viewer's queue holds and keep the game events."""
+    taken = []
+    while not queue.empty():
+        kind, item = queue.get_nowait()
+        if kind == "game":
+            taken.append(item)
+    return taken
+
+
+async def test_an_event_reaches_no_viewer_and_no_log_before_its_write_has_finished(
+        quiet_session, fixture_chunks):
+    # Arrange: a repository whose write waits until the test lets it finish
+    class SlowRepository(RecordingGameRepository):
+        def __init__(self) -> None:
+            super().__init__()
+            self.release = asyncio.Event()
+
+        async def record_events(self, game_id, events):
+            await self.release.wait()
+            return await super().record_events(game_id, events)
+
+    repository = SlowRepository()
+    session = quiet_session(FakeGraph([]), repository=repository)
+    viewer = session.subscribe()
+
+    # Act: hand the session the deal, and look while its write is still open
+    handling = asyncio.create_task(session._on_chunk(fixture_chunks[0]))
+    for _ in range(5):
+        await asyncio.sleep(0)
+
+    # Assert: nothing has been shown or logged yet
+    assert not handling.done()
+    assert session.log == [] and _game_events(viewer) == []
+
+    # Act: the write finishes
+    repository.release.set()
+    await handling
+
+    # Assert: the saved events are now logged and sent, in the same order
+    assert session.log and session.log == repository.events
+    assert _game_events(viewer) == session.log
+
+
+async def test_events_whose_write_failed_are_still_sent_and_are_saved_with_the_next_chunk(
+        quiet_session, fixture_chunks):
+    # Arrange: a repository whose first write fails
+    class FirstWriteFails(RecordingGameRepository):
+        calls = 0
+
+        async def record_events(self, game_id, events):
+            self.calls += 1
+            return False if self.calls == 1 else await super().record_events(game_id, events)
+
+    repository = FirstWriteFails()
+    session = quiet_session(FakeGraph([]), repository=repository)
+    viewer = session.subscribe()
+
+    # Act: the deal, whose write fails
+    await session._on_chunk(fixture_chunks[0])
+
+    # Assert: the game goes on as if it had been saved
+    dealt = list(session.log)
+    assert dealt and repository.events == []
+    assert _game_events(viewer) == dealt
+
+    # Act: the next chunk
+    await session._on_chunk(fixture_chunks[1])
+
+    # Assert: its write carries the deal's events too
+    assert len(session.log) > len(dealt)
+    assert repository.events == session.log
+    assert _game_events(viewer) == session.log[len(dealt):]
 
 
 def _row(**over):

@@ -187,13 +187,15 @@ class GameSession:
       translator    turns each engine chunk into zero or more typed events. Stateful:
                     it keeps its own view of roles and the running seq counter.
       log           every durable event, in seq order. A reconnecting viewer is caught
-                    up from this list; the repository is fed its tail as it grows.
+                    up from this list. An event is added only after its write to the
+                    repository has returned, committed or failed (see _on_chunk).
       game_over     flips True on the game_over event. From then on the stream route
                     treats every viewer as an observer and sends the held-back events.
 
     Bookmarks for the write-through: how much of the above is already in the database,
     so each save writes only what came after.
-      _saved_event_count  how many events from the front of the log are saved.
+      _unsaved_events     the events whose write failed, in seq order. They are already in
+                          the log and already sent; the next write sends them again.
       _saved_humans       the human seat list as last written to the game row.
       _saved_cast         whether the cast has reached the game_cast table.
 
@@ -315,7 +317,7 @@ class GameSession:
         self.translator = Translator()
         self.log: list[ev.DurableEvent] = []
         self.game_over = False
-        self._saved_event_count = 0
+        self._unsaved_events: list[ev.DurableEvent] = []
         self._saved_humans: list[str] = []
         self._saved_cast = False
 
@@ -333,7 +335,8 @@ class GameSession:
         self.clocks = SeatClocks(
             self.game_id, self.pending_requests, enabled=len(self._seat_tokens) > 1,
             seat_present=self.seat_present, anyone_present=lambda: self.humans_present,
-            delegate=lambda seat: self.submit_turn({"delegate": True}, seat=seat))
+            delegate=lambda seat: self.submit_turn({"delegate": True}, seat=seat),
+            on_change=self.publish_deadline)
         self.parked_since: datetime | None = None
         self.awaiting_key: bool = False
         self.suspended_since: datetime | None = None
@@ -462,12 +465,13 @@ class GameSession:
                     graph_input, config=self.config, context=self._context,
                     stream_mode=["updates", "custom"], subgraphs=True, version="v2",
                 ):
-                    if self._on_chunk(chunk):
+                    if await self._on_chunk(chunk):
                         # Sticky: the interrupt chunk is often NOT last (siblings keep
                         # streaming after it), so keep consuming and remember it.
                         interrupted = True
-                    # Synchronous per chunk: a crash loses at most this chunk's events.
-                    await self._persist_tail()
+                    # _on_chunk has already written this chunk's events before sending
+                    # them; this saves the rest (seats, cast, usage, turn outcomes).
+                    await self._persist_tail(events=False)
                     await self._wait_for_absent_player()
                 if not interrupted:
                     break
@@ -573,17 +577,20 @@ class GameSession:
             return ""
         return seat
 
-    async def _persist_tail(self) -> None:
-        """Push the log's unpersisted suffix + newly-learned human seats to the
-        game repository. Only committed writes advance the bookmarks; a failed save
-        is retried with the next chunk. Storage disabled counts as a successful no-op,
-        and write failures never stop the game."""
+    async def _persist_tail(self, *, events: bool = True) -> None:
+        """Push the unsaved events + newly-learned human seats to the game repository.
+        Only committed writes advance the bookmarks; a failed save is retried with the
+        next chunk. Storage disabled counts as a successful no-op, and write failures
+        never stop the game.
+
+        ``events=False`` skips the events: the streaming loop passes it after each chunk,
+        because _on_chunk has just tried them, and a second try at once would only double
+        the wait while the database is down. The call after game over writes them, as the
+        one retry of a final chunk that failed to save."""
         if self._repository is None:
             return
-        if len(self.log) > self._saved_event_count:
-            if await self._repository.record_events(
-                    self.game_id, self.log[self._saved_event_count:]):
-                self._saved_event_count = len(self.log)
+        if events:
+            await self._save_events([])
         if self.human_players != self._saved_humans:
             if await self._repository.update_game(
                     self.game_id, human_players=self.human_players):
@@ -622,7 +629,7 @@ class GameSession:
             "fingerprint": self.fingerprint,
         })
 
-    def _on_chunk(self, chunk) -> bool:
+    async def _on_chunk(self, chunk) -> bool:
         """Handle one chunk from the engine's stream. Returns True when the chunk is an
         interrupt, which tells the streaming loop the engine is about to pause.
 
@@ -630,9 +637,14 @@ class GameSession:
         subgraph, followed by the parent graph, because the stream reports nested graphs
         at every level. Only the parent graph's interrupt is parked for human input.
 
-        Translates the chunk into events the browser understands, appends them to the
-        event log, and sends them to every connected stream. Upon game over, allows all
-        viewers access to all event types.
+        Translates the chunk into events the browser understands, writes them to the
+        repository and waits for the write, and only then appends them to the event log
+        and sends them to every connected stream. The log comes after the write too, not
+        only the send, because a new stream and the status route read the log directly.
+        So a crash during the write leaves no viewer holding an event the table never
+        held. A failed write does not hold the events back: they are appended and sent,
+        and written again with the next chunk. Upon game over, allows all viewers access
+        to all event types.
 
         Updates the progress bar.
 
@@ -659,7 +671,9 @@ class GameSession:
             for item in data["__interrupt__"]:
                 self.park(HumanTurnRequest.model_validate(item["value"]), item.get("id", ""))
 
-        for event in self.translator.translate(chunk, deadlines=self.turn_deadlines):
+        events = self.translator.translate(chunk, deadlines=self.turn_deadlines)
+        await self._save_events(events)
+        for event in events:
             self.log.append(event)
             if event.type == "game_over":
                 self.game_over = True
@@ -671,6 +685,17 @@ class GameSession:
             self.human_players = list(data["INITIALIZE_GAME"].get("human_players") or [])
             self._deal_cast(list(data["INITIALIZE_GAME"].get("roles") or {}))
         return interrupted
+
+    async def _save_events(self, events: list[ev.DurableEvent]) -> None:
+        """Write the given events, together with any whose earlier write failed, and wait.
+        A failed write keeps them all for the next try; the table ignores a seq it already
+        holds, so sending one twice is safe. With storage off nothing is kept."""
+        if self._repository is None:
+            return
+        self._unsaved_events.extend(events)
+        if self._unsaved_events and await self._repository.record_events(
+                self.game_id, list(self._unsaved_events)):
+            self._unsaved_events.clear()
 
     def _deal_cast(self, seats: list[str]) -> None:
         """Give every seat its puppet, now that the engine has said which seats are
@@ -938,8 +963,9 @@ class GameSession:
 
     @property
     def turn_deadlines(self) -> dict[str, str]:
-        """Effective deadline per parked seat (ISO), served in status and stamped on
-        input_request — the client's countdown source."""
+        """Effective deadline per parked seat (ISO). Sent to the seat's streams each time
+        it changes (``publish_deadline``), which is what the page counts down to; also
+        served in status, and stamped on input_request as the value the turn was asked with."""
         return self.clocks.deadlines
 
     # -- after a restart: rebuilt by the live registry -------------------------------------
@@ -964,7 +990,7 @@ class GameSession:
         self.cast = list(cast)
         self._share_cast()
         self.game_over = any(e.type == "game_over" for e in self.log)
-        self._saved_event_count = len(self.log)
+        self._unsaved_events = []
         self._saved_humans = list(self.human_players)
         self._saved_cast = bool(self.cast)
 
@@ -1038,6 +1064,16 @@ class GameSession:
     def publish_pacing(self, snapshot: ev.PhaseProgress) -> None:
         for q in self._subscribers:
             q.put_nowait(("pacing", snapshot))
+
+    def publish_deadline(self, seat: str) -> None:
+        """Tell a seat's own streams the deadline now in force for its open turn, or that
+        there is none. The turn request event keeps the deadline it was asked with; the
+        clock moves afterwards, and this is how the page learns the current value. Only the
+        seat's own streams get it: at night, owing a turn names a private actor."""
+        frame = ev.TurnDeadline(player=seat, deadline=self.turn_deadlines.get(seat))
+        for q, token in self._subscribers.items():
+            if self.seat_of_viewer(token) == seat:
+                q.put_nowait(("deadline", frame))
 
     def unsubscribe(self, q: asyncio.Queue) -> None:
         """A stream closed. If that was the seat's last stream mid-question, its clock
