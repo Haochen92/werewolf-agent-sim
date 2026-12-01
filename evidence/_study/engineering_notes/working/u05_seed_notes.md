@@ -112,7 +112,7 @@ At hundreds of games the workers design wins; at a few games and one operator th
   graph", the chapter 2 evidence report); `frontend/docs/server_encountered_challenges.md` (eight
   LangGraph problems met while building the server, among them interrupts arriving twice, why the
   engine redoes work after a human answers, and the events table running ahead of the checkpoint);
-  and the write-up page `writeup/game_design_orchestration/human_in_the_loop/human_in_the_loop.md`.
+  and the write-up page `writeup/1_game_design_orchestration/human_in_the_loop/human_in_the_loop.md`.
   What these already establish should be cited, not re-derived. Several of the eight also bear on
   U3.
 - Two Heptabase cards may already cover the library side: "LangGraph's Engine: How It Actually Runs
@@ -131,3 +131,14 @@ At hundreds of games the workers design wins; at a few games and one operator th
   suspended game counts as parked, so the sweeper gives it up after the same shelf life.
 - It is a pause by not reading, with no queue limit and nothing refused. U2 says so and does not
   call it backpressure in the 1.4 sense.
+
+## Corrections from the code read for U5 (2026-11-13)
+
+- dota2pred's stale-match sweep does use `XCLAIM`, but it does not pick entries by how long a
+  consumer has been silent. It finds them with `XPENDING`, ages each by the time in its stream
+  id, and takes those older than 2 hours (`COMPLETION_FREE_FEED_WINDOW_SECONDS = 7200`), up to 50
+  a cycle.
+- `concurrency_limit=1` is set on the deployment (`deploy_service.py::create_deployment`), not on
+  the work pool.
+- After a restart, a question that was open is opened again without a new event; the browser is
+  shown the original from the replay.

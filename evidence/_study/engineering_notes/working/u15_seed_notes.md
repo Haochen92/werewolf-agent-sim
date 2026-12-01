@@ -70,3 +70,10 @@ it instead of calculating it).
 Today: "one process, a handful of games; the limits are known by arithmetic, not by a load test,
 and nothing caps the number of games." After the measurement and the cap: "up to N games, with the
 resource that sets N named and measured."
+
+## Pointer added 2026-11-14
+
+The worker design (queue, lease, heartbeat, the shared event channel) and six failure points
+to trace through it were moved out of U5 into
+[u15_detail_workers_and_leases.md](u15_detail_workers_and_leases.md). U15 should point to it
+from "what comes after one process", and not repeat it.

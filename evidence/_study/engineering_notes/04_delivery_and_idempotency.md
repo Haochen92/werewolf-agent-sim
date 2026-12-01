@@ -708,7 +708,7 @@ afterwards, with the checkpoint as the authority, and it makes its saves safe to
 
 | The two records | A failure between them leaves | What settles it | What is left |
 |---|---|---|---|
-| The events in memory, and the events table | Events sent to browsers and not saved | The save is made again with the next one | A viewer can see an event that is then lost, if the server stops first (U3 gap 7) |
+| The events in memory, and the events table | Events sent to browsers and not saved | The save is made again with the next one | A viewer can see an event that is then lost, if the server stops first (U3 gap 7). Since 2026-11-25 the save comes before the send, so this is left only after a failed save |
 | The checkpoint, and the events table | After a restart, the step in flight runs again | The send-once guards (section 3.2) | The two can disagree on one line (U3 gap 2) |
 | The checkpoint, and the game's row | A finished game whose row says "running" | Recovery completes the row | The finish time, and the extraction input |
 | The checkpoint, and the lesson counters | A turn that runs again adds to its counter again | Nothing | A counter can be one too high (U3 gap 5) |

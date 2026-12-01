@@ -1,6 +1,8 @@
 # U<N>. <Subject>: the concepts, and a review of my system
 
-**Reading time:** about <min> minutes · **Builds on:** <notes or nothing> · **Feeds write-up chapter:** <7 / 8>
+<!-- Writing rules for every note: docs/writing/core_rules.md (the "Study notes" column of its table). Read it before drafting, and have a fresh reader check the draft (rule 12). -->
+
+**Reading time:** <an honest figure for a first read of the core path; the summary's time beside it> · **Builds on:** <notes or nothing> · **Feeds write-up chapter:** <7 / 8>
 
 **The question these notes answer:** <the guiding question from the README, in the first person: a
 problem, broad enough that the whole note is the answer.>
@@ -14,6 +16,9 @@ project.
 
 <Three to five items, each a thing set out below, not a term. The last one is the review of my
 system, ending with a claim the code supports.>
+
+**Core and detail.** <Name the three or four core things in one sentence. Then: sections and
+paragraphs marked **Detail** go further into how it is built and can wait for a second read.>
 
 **Covered in other notes:** <one list, with note numbers. Said here once, not at each mention.>
 
@@ -30,6 +35,11 @@ project", "let's", "imagine you are", "you will learn". Nothing addresses a read
 section has a place to go.>
 
 ## 1.x <One idea per section>
+
+<A note has two layers. The CORE path is the three or four ideas named in the header: it gets
+the example, the checks and the room. Anything about how a thing is built, or that belongs to
+another note, is DETAIL: keep it short, mark it "**Detail.**" (a paragraph) or "Detail: ..." (a
+heading), and point to the note that owns it. A first read follows the core path only.>
 
 <Problem first, term second. One example from outside this project, carried through the whole part.
 Show the situation going wrong, then name the thing that fixes it, in bold on first use. Say what
@@ -102,7 +112,10 @@ the accurate wording.>
 
 # Part 6 — Summary
 
-<Four or five rules that can be applied, not restated headings.>
+<The three or four core things from the header, numbered. Each is one short paragraph in plain
+words, followed by a line starting "*My system:*" with my system's answer. This is the page for
+a later read, so it must stand without the rest of the note. No rule written for a designer, no
+new term.>
 
 ### My system in one paragraph
 

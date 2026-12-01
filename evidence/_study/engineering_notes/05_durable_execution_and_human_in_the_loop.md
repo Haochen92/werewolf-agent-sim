@@ -798,7 +798,7 @@ re-read in the code), **inferred** (reasoned from code that was read). Read agai
 - The answer route, 403 without a seat, 409 for nothing owed, 422 for an illegal answer: **code**
   [`server/routes/games.py`](../../../server/routes/games.py)::`submit_turn`, `_proven_seat`. No test sends one seat's answer twice
 - A finished turn runs once in the main graph and twice inside a called subgraph: **doc**
-  `writeup/game_design_orchestration/human_in_the_loop/human_in_the_loop.md` (2026-10-26)
+  `writeup/1_game_design_orchestration/human_in_the_loop/human_in_the_loop.md` (2026-10-26)
 - The early announcement, the held answer and the adoption: **code**
   `human_turn.py`::`announce_human_turn`, `game_session.py`::`announce`, `park`; **doc**
   [`frontend/docs/server_client_transport.md`](../../../frontend/docs/server_client_transport.md) section 8b; **test**
@@ -878,7 +878,7 @@ re-read in the code), **inferred** (reasoned from code that was read). Read agai
 - Interrupts arriving once per level of nested graphs, and the engine redoing work after an
   answer: `frontend/docs/server_encountered_challenges.md` sections 1 and 3
 - The human turn as a design, with its options: `frontend/docs/server_client_transport.md`
-  section 8b; the write-up page `writeup/game_design_orchestration/human_in_the_loop/`
+  section 8b; the write-up page `writeup/1_game_design_orchestration/human_in_the_loop/`
 
 **Reading** (titles only; no links, because I have not checked the addresses)
 

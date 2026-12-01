@@ -717,7 +717,7 @@ main-pool thread, runs one of them with an ordinary blocking call. To work that 
 by side, the library makes a thread pool for the run and discards it at the end. Its size is the
 library's `max_concurrency` setting, which I set to the number of seats for these two phases, so
 ten seats start together. Left unset it is Python's default, 8 on this machine, and two of ten
-seats waited for a second wave. Gap 5 in 3.7 has the measurement; the setting is not yet deployed.
+seats waited for a second wave. Gap 5 in 3.7 has the measurement; the setting was deployed on 2026-11-19.
 
 **A third pool I no longer use.** The web framework keeps 40 threads for plain (not async) helper
 functions that prepare a request before its route runs. Mine only read from memory, so they are
@@ -808,7 +808,9 @@ whole lookup, including the call to the embedding service. I measured four looku
 together, with an embedder that takes one second: they finished at 1, 2, 3 and 4 seconds. With the
 lock removed they all finished at 1.
 
-Both are the mistake of 1.5: a lock held across something slow. The lesson store is the first
+**Both were fixed on 2026-11-18 (`2c41646b`, deployed 2026-11-19).** Each game now has a saver and a store of its own, on the two connection pools that already existed, and a lookup fetches its embedding before the store's lock is taken. The two paragraphs above describe the shared design this replaced, and their measurements were made on it. Three tests on a real Postgres database fail on the old behaviour and pass now (`tests/server/integration/test_game_isolation.py`). The speed of a loaded server was not measured, and no test plays a whole memory-on game on a per-game store.
+
+Both were the mistake of 1.5: a lock held across something slow. The lesson store is the first
 case there: the embedding call does not use the connection the lock guards, so it could run before
 the lock is taken. And both make a pool of four
 connections work as a pool of one. Neither lock is in my code. Each is inside the library that
@@ -835,8 +837,13 @@ process. The last two hold across any number of processes.
 | Two "start game" presses | No wait: the check and the switch to "started" run with no `await` between them. The second press gets a 409 |
 | The same turn answered twice (a second tab, a double press, a resend after a restart) | No wait: the seat is looked up in the list of seats that owe an answer and removed from it with no `await` between, and only then is the answer handed to the game. The second copy finds no seat and gets a 409 |
 | Several drafts requested at once | A reservation: the draft is counted before the model call starts, and given back if the call fails. Counting after the call let them all through. A request made while a draft is already on its way is refused |
+| A player's key supplied twice for a game waiting for one after a restart | A reservation: the game's "waiting for a key" flag is cleared before the key is checked with the provider, and set again if the provider rejects it. The second request finds the flag cleared and is refused |
 | The same event stored twice | A unique key: each event is keyed by game and number, and a repeat is ignored |
 | The house's daily game limit | Nothing. It is checked and not reserved, so starts at the same moment can exceed it. This is known and accepted. The fix would be a conditional update at start: "add one to today's count if it is below the limit". The loser only loses the setup they did, so no reservation is needed |
+
+The same rows appear in [U4 section 3.3](04_delivery_and_idempotency.md#33-a-request-that-arrives-twice),
+seen from the other side: there the question is what makes a request harmless when it is sent
+twice, and for these rows the answer is the technique above and not a key.
 
 Worker threads are the other case of 1.6: they can be interrupted anywhere, so what they share
 needs a real lock. The engine has six, all thread locks, each around a few quick lines. The
@@ -874,7 +881,7 @@ at a time for the whole server. With one game this costs little. With several it
 limit, well below 64 threads. The two locks are separate, with separate fixes. Neither lock can be
 changed itself: each is inside its library.
 
-**1.1 The lesson store's lock.** One store serves every game, and its lock is held for a whole
+**1.1 The lesson store's lock (rows one and two built 2026-11-18, `2c41646b`).** Until then one store served every game, and its lock is held for a whole
 lookup, including the call to the embedding service (3.5).
 
 | Fix | Good | Bad |
@@ -888,7 +895,7 @@ inside a game the lookups would still run one after another with the embedding c
 lock. The first row is what removes that, and the two together are the full fix. That the store's
 lock is per object and its pool can be shared is read in the library's code, not run.
 
-**1.2 The checkpoint saver's lock.** One saver serves every game, and it allows one save at a
+**1.2 The checkpoint saver's lock (the fix below was built 2026-11-18, `2c41646b`).** Until then one saver served every game, and it allows one save at a
 time (3.5). The lock belongs to the saver object, not to the pool of connections behind it: the
 saver takes its lock and then borrows a connection from the pool for that one operation. So the
 fix is a saver per game, all sharing the pool that exists today. A game's saves then wait only on
@@ -913,6 +920,8 @@ saves is the pool of four itself, which is a setting.
 waits for one. So I do not know whether 64 is generous or tight, and no load test has been run.
 U8 takes up what would have to be recorded.
 
+*Fixed on 2026-11-20 (deployed 2026-11-20, image `3c2430d7`): the send runs on a worker thread and the game's task waits for it. The paragraph below describes the code before that.*
+
 **3. One blocking call runs on the event loop.** When a game ends, the server sends its buffered
 trace data out, and that call waits on the network while holding the loop. Every viewer of every
 game is paused for as long as it takes. I have not measured how long that is. The fix is to hand
@@ -921,7 +930,7 @@ it to a worker thread, as the routes already do with their blocking jobs.
 **4. Nothing refuses a game.** There is no limit on games running at once, so under heavy use the
 server would slow down for everyone and turn nobody away.
 
-**5. The per-phase pool was 8 for a game of 10 (changed 2026-11-12, not deployed).** Nobody chose
+**5. The per-phase pool was 8 for a game of 10 (changed 2026-11-12, deployed 2026-11-19).** Nobody chose
 8. With ten seats alive, two waited for the first speakers to finish, which added one model call's
 time to a round. The configuration handed to the day phase and the pack phase now sets
 `max_concurrency` to the number of seats, never below Python's default. Measured on the real day
@@ -964,7 +973,7 @@ The steps that would widen the isolation, cheapest first:
 | Step                                                           | What it removes                                                                   | What it costs                                                                                                      | Worth doing now?                                                                         |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
 | A limit on running games, with a memory limit on the container | Overload slowing every game; the server growing until the host runs out of memory | Measuring what one game adds; turning a game away                                                                  | Not at today's load. First in line when load grows. The two numbers are chosen together. |
-| Send the trace flush to a worker thread                        | Every viewer pausing when any game ends (gap 3)                                   | One line                                                                                                           | Yes, when that code is next touched                                                      |
+| Send the trace flush to a worker thread                        | Every viewer pausing when any game ends (gap 3)                                   | One line                                                                                                           | Done 2026-11-20 (not deployed)                                                      |
 | One lesson store per game                                      | One game's lesson lookup holding up another's (gap 1)                             | More connections, unless the stores can share a pool; passing the store to each game                               | When several games with memory run together                                              |
 | The same for the saver                                         | One game's save holding up another's (gap 1)                                      | Not known; the saver is attached when the graph is built (U3)                                                      | After U3                                                                                 |
 | A few worker processes, each running many games                | Process-level trouble hitting every game; the one-core ceiling                    | The redesign of Part 4 and U5: routing, viewers, state out of memory                                               | No                                                                                       |
@@ -1239,7 +1248,7 @@ on 2026-11-11.*
 
 **The blocking call on the loop**
 
-- The game task's last act is a trace flush, called directly. **code**
+- The game task's last act was a trace flush, called directly on the loop. Since 2026-11-20 it is handed to a worker thread and the task waits for it (`GameSession._send_spans`; deployed 2026-11-20). **code**
   [game_session.py](../../../server/game/game_session.py)::`_run`,
   [tracing.py](../../../Agents/tracing.py). That it waits on the network: **library**
   `langfuse/_client/resource_manager.py`. Its duration: **none**.
@@ -1298,7 +1307,7 @@ on 2026-11-11.*
 
 - Whether the main pool has ever been full: nothing records how many threads are busy.
 - How many games one process can hold: no load test, and no cap.
-- How long the trace flush holds the loop at a game's end.
+- (Measured 2026-11-20, before the fix.) How long the trace flush held the loop at a game's end: With the trace store unreachable the call took 2.7 to 5.0 seconds for 50 spans and 9.6 to 14.8 seconds for 1,500 (measured locally on 2026-11-20, SDK default timeout of 5 seconds, against an address that refuses and one that accepts and never answers). The time against the real, reachable store is still unmeasured; the session now logs it for each game.
 - The lock measurements faked the connection layer, so real database and embedding times are not
   in them.
 - Whether the two seats that wait on day 1 add a delay a player would notice.

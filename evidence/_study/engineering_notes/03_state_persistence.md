@@ -1,6 +1,6 @@
 # U3. State persistence: the concepts, and a review of my system
 
-**Reading time:** about 80 minutes (including checks; estimate) · **Builds on:** U0, U2 · **Feeds write-up chapters:** 7 and 8
+**Reading time:** 2 to 3 hours for a first read of the core path (estimate); the summary in Part 6, 5 minutes · **Builds on:** U0, U2 · **Feeds write-up chapters:** 7 and 8
 
 **The question these notes answer:** the process dies in the middle of a task. What must already
 have been saved, and what can be rebuilt from it?
@@ -20,6 +20,10 @@ that process stops. This note is about what is kept outside it.
 4. Which record is believed when two of them disagree.
 5. A review of what my Werewolf server saves, when, and what a restart really does, with the gaps.
 
+**Core and detail.** The core is four things: what a crash takes and what a save survives, how
+often to save, which record is trusted, and what is done twice after recovery. Sections and
+paragraphs marked **Detail** go further into how it is built and can wait for a second read.
+
 **Covered in other notes:** which store is the record of which fact (U0), the saver's lock as a
 concurrency limit (U2), making a repeated action harmless (U4), a game waiting for a person (U5),
 catching a viewer up after a reconnect (U6), and traces (U8).
@@ -37,133 +41,209 @@ somewhere safer, and about the price of each way of doing it. It answers five qu
 4. **How does the work start again?** (resume, replay, and redone work)
 5. **Which record is believed?** (one authority for each fact)
 
-The example throughout is a food-delivery service. An order goes through steps: placed, paid,
-accepted by the restaurant, rider assigned, picked up, delivered. One server program moves each
-order along, and the customer watches a tracker in the app.
+The example is a background job that processes 100 files, one at a time. The input files and
+job configuration are already saved on disk. A web page shows how many files have finished.
+The question is how to preserve the job's progress when its process stops.
 
 ## 1.1 What does a crash take?
 
-The server keeps each open order as an object in its memory: the items, the current step, which
-rider was chosen, how many times the restaurant was reminded. That is fast, and it is gone the
-moment the process stops. A deploy, a crash, or the machine running out of memory all end the
-same way: forty orders in progress, and a new process that knows about none of them.
+**In-memory state** is data held by a running process: variables, objects, queues and caches.
+It disappears when that process stops. **Persistent state** is data saved outside the process
+so that a new process can read it after a restart.
 
-**Durable** storage is storage that survives the process: a database, or a file on disk. Anything
-that must outlive a restart has to be written there before the restart happens. A crash gives no
-warning, so "save on the way out" is not a plan. The saving has to happen as the work goes.
+For the file-processing job, an in-memory variable might say:
 
-So for every piece of state there is one question: if the process died right now, would this be
-needed, and where would it come from? There are three honest answers.
+```python
+completed_files = 40
+```
 
-| Answer | Example in the delivery service |
+If this is the only record of progress, a new process does not know that 40 files finished.
+The input files still exist, but that does not tell it how far the previous process got.
+If a database contains a successfully saved progress record, the new process can load that
+record instead of starting with no progress information.
+
+**Persistence** is the act of saving that state. **Durability** is the guarantee that a
+successful save survives a specified failure. This note focuses on a process stopping: a
+database or file can survive that without necessarily surviving loss of the machine or disk.
+Starting a write is not the same as completing a durable save.
+
+**Detail (U4).** A third property sits beside these two. **Atomicity** means a save happens completely or not at
+all: a crash halfway through leaves the old record, never half of the new one. A database gives
+this inside one transaction. It covers one save to one place; two saves to two places that
+cannot share a transaction are the subject of U4. The rest of this note assumes each single
+save is atomic.
+
+Not every variable needs saving. Each piece of state needs one of three decisions:
+
+| Decision | In the file-processing job |
 |---|---|
-| It is saved | The order's items and its current step |
-| It can be rebuilt from what is saved | The order total, worked out again from the items |
-| It is lost, and that is acceptable | Which customers currently have the tracker open |
+| Save it | Which files finished, and where their saved results are |
+| Rebuild it from saved data | The progress percentage, calculated from finished files and the total |
+| Accept losing it | The browser connection; the browser can reconnect |
 
-The dangerous state is the kind nobody asked the question about.
+Recovery requires enough saved information to continue correctly. A count alone may be enough
+if files are always processed in a fixed order; if they can finish out of order, save their IDs.
+Any result needed later must also survive. Saving "40 finished" while losing their output files
+would leave a misleading progress record.
 
 ## 1.2 What is saved: the state, or what happened?
 
-The support team is asked why order 88 changed riders twice. Its current row says only "rider:
-Sam". That row is enough to find the current rider; it cannot explain the changes that were
-overwritten.
+There are two forms a saved record can take, and they are alternatives for the same purpose:
+having enough outside the process to recover. One saves the state itself. The other saves the
+changes, and the state is worked out from them. A system can use either, or both.
 
-**A snapshot** records state at a particular point: "order 88 is at step *rider assigned*, rider
-is Sam, reminders sent: 2". It can contain whatever state recovery needs, including history if
-that history is part of the state. A current-state snapshot alone does not preserve each change.
-Keeping older snapshots preserves earlier states, but may still miss changes between saves.
+**A snapshot** is a saved copy of state at a particular point. For this job, a simplified
+snapshot might be:
 
-**An event log** records selected facts as an ordered sequence: "order placed", "payment
-confirmed", "restaurant accepted", "rider Sam assigned". **Append-only** means normal changes
-are new entries rather than edits to previous entries. It does not mean retention is impossible.
-A log records only the facts its designers chose to capture; it is not automatically a complete
-history of the system or proof that a customer actually saw a message.
+```json
+{"job_id": "job-7", "completed_files": 40, "total_files": 100}
+```
 
-| | Current-state snapshot alone | Event log |
+Loading it gives the saved progress directly. It does not, by itself, say when each file finished
+or whether any file failed before succeeding. A real recovery snapshot must include or refer to
+all required state, including the input order and saved results.
+
+**An event log** saves a sequence of facts as they happen. For the same job:
+
+```text
+1   JobStarted(total_files=100)
+2   FileCompleted(file_id=1, output="results/1")
+3   FileCompleted(file_id=2, output="results/2")
+...
+41  FileCompleted(file_id=40, output="results/40")
+```
+
+These are structured records the program can read, not just free-form debugging messages.
+**Append-only** means new facts are added rather than overwriting earlier entries. Retention or
+archiving is a separate decision; append-only does not require keeping every event forever.
+
+The snapshot says **40 files are complete**. The log records **which completion events led to
+that state**. It only preserves facts actually recorded: these entries do not explain failures
+or processing times because those details are absent.
+
+| | Snapshot | Event log |
 |---|---|---|
-| Stores | State at the save point | Recorded changes in order |
-| To find current state | Load it | Apply relevant events, if they contain enough information |
-| History | Only what is included in the state or retained older snapshots | The events retained, at the detail recorded |
-| Cost | Size of the saved state and frequency of saves | Event storage and the work of reading and applying events |
-
-Reading recorded events and applying them again is **replay**. The resulting view is a
-**projection**. The same order events might build the customer tracker and a report of rider
-changes, provided they contain the fields each view needs.
+| Records | State at a save point | A sequence of recorded facts |
+| To recover progress | Load the saved state | Apply the recorded events |
+| History | Only history included in the state or retained older snapshots | The events retained, with the fields recorded |
+| Cost | Writing and storing the saved state | Storing events and processing them during recovery |
 
 ### Check
 
-The current order row says Sam. A log records "rider changed" twice, without names or reasons.
-Can support explain why the rider changed, or reconstruct the previous riders?
+The latest snapshot says 40 files finished. The log contains the completion events shown above.
+Which can identify the completed files? Which can tell how long each file took?
 
 <details>
 <summary>Answer</summary>
 
-Neither record contains enough information. The log establishes two changes but not who or why.
-Recording the previous and new rider and a reason would support those questions. Having a log
-is useful only for questions its recorded facts can answer.
+The log explicitly identifies them. The snapshot's count identifies them only with the extra
+assumption that files always finish in the known input order. Neither record contains durations
+or timestamps, so neither establishes how long each file took.
 </details>
 
-### When the log becomes the record
+### Replay and projections
 
-Suppose every change needed to rebuild an order is committed as an event. The current row is
-then derived from those events, rather than maintained as an independent truth. This is
-**event sourcing**: the log is authoritative for the order state. An audit log beside an
-independently updated order row is not, by itself, event sourcing.
+**Replay** means reading saved events and applying them to rebuild state. Starting with zero
+completed files, each distinct `FileCompleted` event adds that file to the completed set.
+After the first 40 completion events, the set contains files 1 to 40.
 
-For order 88, applying "placed", then "payment confirmed", then "restaurant accepted" produces
-state "accepted". Applying "rider Sam assigned" changes the rider to Sam. Applying each event
-to the state produced so far is also called **folding** the events.
+That derived state is a **projection** of the log. One projection could be the progress count;
+another could be a list of completed files and their output locations. Applying events one by
+one to the state built so far is also called **folding** the events.
 
-Order matters. "Sam assigned" followed by "assignment cancelled" leaves no rider; reversing
-those entries leaves Sam. The writer assigns a **sequence number** within the order's stream,
-and the storage path enforces that order. Two writers cannot safely choose the same next number
-independently: a single writer or a conditional append must resolve competing writes. A timestamp
-alone does not settle that race. These numbers order one stream; they need not order all orders
-in the service.
+Replaying `FileCompleted` does not process the file again. It reads the fact that processing
+finished. This distinction matters: rebuilding state and repeating the work that produced it
+are different operations.
 
-Rebuilding the tracker applies recorded facts. It does not charge the card again or ask which
-rider is nearest now. Those are new actions, with their own handling of repeats (U4).
+### Event sourcing and event order
+
+**Event sourcing** means the event log is the authoritative record for a particular state, and
+that state is derived from the events. If the job's progress is event-sourced, its saved events
+determine which files are complete. A cached progress count can be rebuilt from them.
+
+Event sourcing is not a third form of record beside the snapshot and the log. It is one of two
+ways to arrange them, and the difference is which record is trusted:
+
+| Arrangement | Trusted record | The other record |
+|---|---|---|
+| Event-sourced | The event log | Stored state is a projection: it can be deleted and rebuilt |
+| State-stored | The stored state: a snapshot, or a database row updated in place | A log, if one is kept, is an audit trail and is not used to recover |
+
+State-stored is the ordinary arrangement of most applications with a database. The test between
+the two is what happens when the records disagree: in an event-sourced system the log wins and
+the state is rebuilt; in a state-stored system the state wins.
+
+So writing an audit log beside an independently maintained progress row is not event sourcing.
+Recovery trusts the row, and the events may not contain enough to rebuild it.
+
+#### Detail: event order, and two writers
+
+The numbers on the left are **sequence numbers**: each event's position in this job's log.
+Event number 41 is not file number 41; it is the 41st event recorded.
+
+Order matters because folding gives a different result in a different order. `JobPaused` then
+`JobResumed` leaves the job running. The same two events the other way round leave it paused.
+So the log must record one definite order, and the sequence number is that record.
+
+The hard case is two processes writing to the same log at once. Each reads that the last event
+is number 41, and each tries to write number 42. If both succeed, there are two events 42 and no
+definite order. There are two ways to prevent it:
+
+- **A single writer.** Only one process ever writes to this log, so the question never arises.
+- **A conditional append.** The database accepts "write event 42" only if no event 42 exists,
+  through a unique key on (job, number). One writer succeeds; the other is refused, reads the
+  log again and tries with 43.
+
+Timestamps do not replace sequence numbers. Two events can carry the same timestamp, and two
+machines' clocks can disagree, so time alone does not give one definite order.
+
+The numbers are per log. Job 7's event 42 and job 8's event 42 are unrelated, and nothing here
+says which of the two happened first.
 
 ### Check
 
-An order's events are numbered 1 to 4. Event 4 says "rider Sam assigned". The nearest rider is now
-Ana. What should replay choose, and does replay send Sam another assignment message?
+A job's log includes `FileCompleted(file_id=12, output="results/12")`. During replay, should the
+worker process file 12 again? What if the saved output file has disappeared?
 
 <details>
 <summary>Answer</summary>
 
-Replay sets the rider to Sam from event 4. It does not make the choice again. Rebuilding this
-projection sends no messages. A separate process that acts on events needs protection against
-repeating its effects; replay alone does not provide that protection.
+Replay marks file 12 complete and restores its output reference. It does not rerun processing.
+If the output is missing, the progress record alone cannot restore it. The system needs a
+separate repair or retry decision. Recording completion should follow saving the required result.
 </details>
 
 ## 1.3 When is it saved?
 
-The server has chosen Sam, but the database has not confirmed the write. Killing the process now
-may lose that choice. Starting a write and completing a durable save are different moments.
-The **window of loss** is the work since the last successful durable save that cannot be rebuilt
-from another surviving record.
+Whatever form the record takes, there is always some work done after the last save, and a
+crash takes it. Suppose the worker has finished 43 files and its last saved snapshot says 40.
+A crash now loses the progress for files 41 to 43.
 
-For a system recovering only from snapshots, the choices include:
+The **window of loss** is the work done since the last save that succeeded. Its size is set by
+when saves happen, and that is a trade: saving more often loses less in a crash and costs a
+write more often.
 
-- **Save after every step and wait before continuing:** at most the current unsaved step needs
-  repeating, assuming the writes succeed.
-- **Save on a thirty-second timer:** roughly an interval of work can be lost, plus write delay;
-  failed or delayed saves can make the window larger.
-- **Save only at completion:** no intermediate progress is recoverable from that snapshot.
+| When to save | A crash loses | Cost |
+|---|---|---|
+| After each file | At most the file in progress | A database write for every file |
+| On an interval, such as every thirty seconds | Up to about one interval of work | Low |
+| Only when the job completes | Everything | None |
 
-Waiting adds the write's latency to the path. Saving in the background overlaps work with the
-write, but progress can outrun the durable record. There is no general one-step bound without a
-rule that limits how far work may advance.
+Two conditions decide whether the window is really the size the table says:
 
-In the event-sourced order, each accepted change is saved in the log before the server confirms
-it. A derived tracker may update later. A crash can lose the tracker's in-memory view without
-losing the committed order changes, because the tracker can be rebuilt.
+- **The work waits for the save.** If the save runs in the background while the next file
+  starts, the work can get several files ahead of what is saved. "Save after each file" gives a
+  one-file window only when the next file starts after the save has finished.
+- **The save succeeds.** The window is measured from the last save that succeeded, not the last
+  one that was attempted. A database that refuses writes makes the window grow whatever the
+  schedule says.
 
-Saving before confirming a change avoids promising a choice that exists only in memory. It
-does not eliminate every uncertainty: the write may succeed and the process die before the
-confirmation reaches the customer. Retrying that request safely belongs to U4.
+An event log follows the same trade. If each `FileCompleted` event is saved before the
+completion is reported anywhere, nothing that has been reported can be lost. A progress count
+held in memory can lag behind or be lost, because it can be rebuilt from the saved events.
+
+One case is left for U4: a crash after a write is sent and before its confirmation arrives. The
+caller cannot tell whether the write landed.
 
 ### Check
 
@@ -180,114 +260,127 @@ window. The timer alone establishes no such guarantee.
 
 ## 1.4 How does the work start again?
 
-A new process finds order 88 unfinished. What it does next depends on what was saved.
+Recovery has two steps: get the state back, then carry on with the unfinished work. There are
+three standard patterns for the first step, and what separates them is which record is trusted.
 
-**Load a snapshot and continue.** If the snapshot contains the workflow state and its position,
-load it and continue there. Work whose results were not saved may need repeating. A snapshot of
-only the customer-facing fields is not necessarily sufficient to resume the workflow.
+| Pattern | Trusted record | How the state comes back | Where it is seen |
+|---|---|---|---|
+| **Checkpointing** | The saved state | Load it | Most applications with a database; a graph library's checkpointer; a game's save file |
+| **Event sourcing** | The event log | Apply every event, from the first | Ledgers, order systems |
+| **Event sourcing with snapshots** | The event log | Load a saved projection, then apply the events after it | The same systems once their logs grow long; a database's own crash recovery |
+| **Durable execution** | The recorded history of what the code did | Run the code again, reusing each saved result | Workflow engines such as Temporal |
 
-**Replay an authoritative log.** Start from an empty order and apply its recorded changes in
-sequence. This recovers the state represented by those events without repeating the decisions
-that produced them. Recovery needs compatible event readers and enough information in the log.
+**Checkpointing.** The state is saved at chosen points and loaded to resume. Section 1.2 called
+this arrangement state-stored. The checkpoint must hold everything needed to continue. A count of
+40 is enough only if files run in a fixed order and their outputs are kept.
 
-**Load a snapshot, then replay the later events.** Long histories make replay expensive. Save the
-state after event N together with N, then recover by loading that state and applying events after
-N. The snapshot and its position must describe the same prefix of the same stream. Including
-N again could apply a change twice; skipping N+1 could lose a change.
+**Event sourcing.** The log is the trusted record, and recovery folds its events from the first
+one. Recorded completions come back without any file being processed again. The log must hold
+every change the state depends on.
 
-For order 88, a snapshot after event 3 says "accepted, no rider". Event 4 says "rider Sam
-assigned". Recovery loads the snapshot, applies event 4, and obtains "rider Sam assigned".
-It does not ask the dispatch service to choose again. An older valid snapshot still works; it
-just requires replaying more events. If the complete log remains, a missing snapshot can be
-rebuilt from it.
+**Event sourcing with snapshots.** This is the same pattern with a shortcut, not a fourth one.
+Replaying a long log from event 1 is slow, so the system saves the derived state now and then,
+with the log position it includes. A snapshot through event 41 holds 40 completed files. If the
+log ends at event 44, load it and apply 42, 43 and 44.
 
-A snapshot shortens recovery but does not shrink the log by itself. **Compaction** or retention
-can discard older detail while preserving enough for a chosen recovery boundary. That can
-sacrifice historical queries or the ability to build new projections from the beginning. Before
-deleting events, decide which recovery and audit uses must remain possible.
+The snapshot here is a saved projection of the log. It holds nothing the log lacks, so losing it
+costs time and no data. The one rule is that the state and its position match: apply an event
+the snapshot already includes and a change counts twice; start one event late and a change is
+lost.
 
-**Re-run workflow code against recorded results.** A workflow engine can instead record its
-execution history and use recorded activity results while replaying workflow code. The workflow
-must remain compatible with that history and obey the engine's determinism rules. Calls without
-a durably recorded outcome may still need retrying or reconciliation. This is a different replay
-contract from folding domain events into an order; U5 takes up durable workflows.
+**Durable execution.** A workflow engine saves the result of each finished step, then recovers by
+running the code again and reusing those results. U5 covers it.
 
-The question common to these designs is **which results survived**, not "which steps always run
-twice?" A recorded result can be reused. Missing work may be repeated. A pure calculation can be
-repeated harmlessly; a new rider choice may differ; a payment may have succeeded even when its
-result was lost. Recovery of state and safe repetition of effects are separate obligations.
+A saved state and a log that hold different things, neither built from the other, is a mix of
+these patterns and not one of them. Section 1.5 takes it up.
+
+Whichever pattern is used, work whose result was not saved is done again. That is harmless for a
+pure calculation. A repeated model call costs money and can return a different answer.
 
 ### Check
 
-A snapshot is labelled "through event 40". The log ends at event 43. Which events are applied on
-recovery? What if the snapshot actually contains state only through event 39?
+A snapshot is labelled "through event 41", but its contents include only events through 40.
+What goes wrong when recovery starts replay at event 42?
 
 <details>
 <summary>Answer</summary>
 
-Apply 41, 42 and 43, in order. If the label is wrong, event 40 is silently omitted. Save the
-snapshot state and its matching stream position together from a consistent view. A newer label
-cannot make an older state correct.
+Event 41 is omitted. The snapshot claims to contain a change it never saved. Save the state and
+its matching stream position together from a consistent view. A newer label cannot make an
+older state correct.
 </details>
 
 ## 1.5 Which record is believed?
 
-The tracker says "accepted" while event 4 already says "rider Sam assigned". In an event-sourced
-design, this is a stale projection. The log wins for the rider, and applying the missing event
-brings the tracker up to date. A snapshot behind the log is also expected, not a competing truth.
+**Authority** means which record determines the accepted value of a fact. In the event-sourced
+job, the progress page may show 40 while the log records 43 completed files. The page is a stale
+projection: apply the missing events to catch it up. An older snapshot is also expected, not a
+competing truth.
 
 A different design can keep a workflow checkpoint and a separate log of outgoing messages.
-The checkpoint holds internal state; the message log records what was sent. Neither necessarily
-contains enough information to reconstruct the other. This is the shape used by my project.
+The checkpoint holds internal execution state; the message log records output. Neither
+necessarily contains enough information to reconstruct the other. This is my project's shape.
 
-| Design | Authority for the order's rider | Meaning of a snapshot or view behind the log |
+Such a system is still event-sourced in part. The output log is the trusted record for what it
+covers: the view shown to an audience is rebuilt from it alone. The workflow's internal state is
+not event-sourced; it is checkpointed. Authority is settled per fact, not once for the system.
+
+| Design | Authority | Recovery rule |
 |---|---|---|
-| Event sourcing, optionally with snapshots | The order's event stream | Catch up by applying the later events |
-| Workflow checkpoint plus outgoing-message log | Checkpoint for workflow state; message log for recorded output | Inspect what each record means; replaying messages may not reconstruct workflow state |
+| Event sourcing, optionally with snapshots | Event stream for the state it represents | Rebuild from events, optionally starting at a snapshot's position |
+| Workflow checkpoint plus output log | Checkpoint for execution; log for recorded output | Restore each from its own record; define how overlapping facts agree |
 
-The second design still needs a rule where the facts overlap. If the message log says Sam but
-restarting the workflow chooses Ana, naming two authorities does not resolve the assignment.
-The design must preserve and reuse the committed choice, coordinate persistence and publication,
-or explicitly reconcile the conflict. Suppressing a second message alone leaves two answers.
+For example, a job could report "43 files complete" while its independent checkpoint still says
+40. Restoring that checkpoint may repeat three files. If the repeated work produces different
+results, suppressing duplicate progress messages will not make the results agree. The system
+must preserve and reuse the committed results, coordinate persistence and publication, or
+reconcile the conflict.
 
-The useful question is: is this snapshot a saved projection of the log, or an independent record
-of different state? That determines whether "load it and replay the tail" is valid.
+The useful question is: is this snapshot a saved projection of the log, or a record of different
+state? That determines whether "load it and replay the tail" is valid.
 
-## 1.6 One order, one crash, start to finish
+## 1.6 One job, one crash, start to finish
 
-Here the delivery service uses event sourcing. The order stream records every state change
-needed by this example, and the server confirms a change only after its append succeeds.
+This section runs sections 1.2 to 1.5 through one crash. The thing to watch is the line the
+crash draws: work whose completion was saved is read back, and work whose completion was not
+saved has to be done again or checked.
+
+Here the job uses an authoritative event log. It processes files in order, saves each result
+before committing its completion event, and updates the progress page from committed events.
 
 ```text
-18:02  Save events 1 (placed) and 2 (payment confirmed).
-18:05  Save event 3 (restaurant accepted).
-       Save snapshot: order 88, through event 3, state "accepted, no rider".
-18:11  Dispatch chooses Sam. Save event 4 (rider Sam assigned).
-       The tracker applies event 4 and shows Sam.
-       A new snapshot starts writing, but the process dies before it completes.
+Save event 1: JobStarted(total_files=100).
+Process and save results for files 1 to 40.
+Save their FileCompleted events, numbered 2 to 41.
+Save snapshot: job-7, through event 41, completed_files=40.
 
-       Surviving records: snapshot through 3; log through 4.
-       Lost: in-memory tracker and connections. The committed choice survives.
+Process file 41 and save its output.
+Save event 42: FileCompleted(file_id=41, output="results/41").
+The progress page applies event 42 and shows 41 complete.
+Start a new snapshot write. The process dies before it completes.
 
-18:12  Load the valid snapshot through 3.
-       Read events after 3, in order: event 4.
-       Apply "rider Sam assigned". Recovered order: rider Sam.
-       Rebuild the tracker from the recorded state. Do not choose or notify again.
+Surviving records: valid snapshot through 41; log through 42; saved outputs.
+Lost: in-memory progress and connections.
+
+Restart: load the valid snapshot, which says 40 files complete.
+Read and apply event 42. Recovered progress: 41 complete.
+Continue processing at file 42. Do not process file 41 again.
 ```
 
-An incomplete new snapshot is ignored; recovery uses the previous valid one. If there were no
-snapshot, replaying events 1 to 4 would give the same state at greater cost. If the crash had
-happened before event 4 committed, the choice would not be recoverable from these records.
+Recovery ignores the incomplete new snapshot. Without the older snapshot, replaying events 1
+to 42 would recover the same progress with more work. If the crash happened before event 42
+committed, the log alone would not establish completion of file 41, even if its output existed.
+The recovery policy would need to verify and adopt that output or repeat the work safely.
 
-Contrast the separate-message-log design: if only the outgoing message "Sam assigned" survived
-while the workflow checkpoint still said "accepted", resuming the workflow might choose Ana.
-A guard could suppress the new message while leaving Ana in the workflow. Section 3.6 examines
-that possible failure in my system. It is a consequence of that persistence contract, not a
-necessary property of snapshots and logs.
+The key distinction is between **replaying a saved completion** and **repeating processing whose
+completion was not saved**. Section 3.6 applies that distinction to model calls in my system.
 
 ---
 
 # Part 2 — The choices
+
+This part restates Part 1 as tables, with my system placed in each. On a first read it can be
+skimmed for the last column.
 
 The decisions below are not alternatives to each other. The choices are inside each one. Within a
 table, a system can use more than one row, in different places; the last column says where mine
@@ -298,7 +391,7 @@ uses each.
 | Design | What it buys | What it costs | Fits when | In my system |
 |---|---|---|---|---|
 | Current-state snapshot alone | Direct loading | Earlier changes unavailable unless separately retained | Current state is sufficient | Checkpoints provide engine recovery state; earlier checkpoints are also kept |
-| Authoritative event log, replayed from the beginning | Rebuildable state and recorded history | Replay cost; event ordering and version compatibility | History and alternative views justify the extra design work | Events rebuild the server's view, not the engine |
+| Authoritative event log, replayed from the beginning | Rebuildable state and recorded history | Replay cost; event ordering and version compatibility | History and alternative views justify the extra design work | What viewers see: the server's view of a game, the browser's state and a finished game's replay are rebuilt from the events. Not the engine. |
 | Authoritative log plus snapshots at known positions | History with shorter recovery | Consistent state/position pairs; snapshot storage | Streams are long enough to make full replay costly | Not the engine recovery design |
 | Workflow checkpoint plus a separate output log | Internal execution state and a record of output | A recovery contract for overlapping facts | The output log omits internal workflow state | Checkpoints resume the engine; events rebuild the server's view |
 
@@ -390,6 +483,13 @@ state is not in it. My engine does not implement reconstruction from a complete 
 stream or re-execution against a recorded workflow history. Those are different designs, not
 alternative ways to read my existing events table.
 
+**What is event-sourced.** Everything on the viewer's side. Three states are rebuilt from the
+events table and nothing else: the server's view of a game after a restart, the state a browser
+holds (it folds the log from event 1 on a page load, and the missed events on a reconnect), and
+a finished game's replay. So the accurate description is that what viewers see is event-sourced
+and the engine is checkpointed. Neither "the game is event-sourced" nor "nothing here is" is
+right.
+
 **Where the server reads a checkpoint.** In three places only: restart recovery, the preview of a
 paused human turn, and the prompt capture after a game ends. Events are never built from a
 checkpoint. They come from the engine's live output, through the translator.
@@ -423,6 +523,13 @@ status changes when it finishes or fails. The prompt capture is saved once, afte
 the checkpoint for the same step is still on its way. A crash in that gap leaves the events table
 one step ahead of the checkpoint. That was recorded as a known behaviour when the server was
 built, and the library code that causes it is unchanged.
+
+**Saved before sent (since 2026-11-25, built and tested, not deployed).** Within one chunk the
+order is: translate, write the events to the table and wait, add them to the in-memory log, then
+send them to the viewers' queues. So every event a viewer has seen is already in the table. A
+failed write does not hold the events back: they are added and sent, and written again with the
+next chunk. Until 2026-11-25 the order was send, then write, and a crash between the two would
+have left a viewer having seen an event that was not in the table (gap 7 in section 3.8).
 
 ## 3.5 Starting again
 
@@ -483,9 +590,13 @@ Appendix B records those limits; this is not a real-process restart measurement.
 restart rebuilds them from the log. A discussion line with a day and number it has already sent
 is dropped. Wolf chat, memory events and private reads are guarded the same way. Votes need no
 guard: ballots are held back until the whole vote is collected, so a re-run ballot is simply the
-one that counts.
+one that counts. That covers a crash before the vote is collected. A crash just after the ballots
+are published, and before the voting step's checkpoint is saved, would run the vote again and
+publish a second set of ballots. The result would follow the second set, which the engine also
+holds, since the translator checks its tally against the engine's. Read in the code; whether the
+library leaves that window open is not verified.
 
-**What that leaves.** This is Part 1's worked case with the rider. Suppose a discussion turn's
+**What that leaves.** This is the separate-checkpoint/output-log risk described in 1.5. Suppose a discussion turn's
 line was written to the events table, and the process died before the checkpoint for that step
 landed. After the restart the turn runs again and the model may write a different line. The guard
 drops the new line, so viewers keep the old one. The engine's state holds the new one, and the
@@ -510,20 +621,53 @@ only the unfinished work is done. No ballot was shown before the crash, because 
 until the vote is collected, so the re-run does not contradict anything a viewer saw.
 </details>
 
-## 3.7 The saver
+## 3.7 Detail: the saver
 
-One saver object serves every game, with a pool of 4 database connections. Its shared lock
-serializes database access through that saver, so the pool does not provide four concurrent
-checkpoint operations. Appendix B retains the correction to U2 about which operations hold the
-lock while waiting for a thread, and the option of a saver per game. U2 section 3.7 (gap 1.2)
-has the fix in full: a saver per game, all sharing the one pool, each carried by a cheap copy of
-the compiled graph. It is chosen to build and not yet built.
+The saver is the library object that writes checkpoints and reads them back. Two facts about it
+bear on recovery.
 
-Recovery also depends on reading saved state back into the right types. The saver has an
-allow-list of classes it may reconstruct. Missing classes have previously loaded as plain data
-with a warning; a test now checks the list against the engine's state types.
+**Every game's checkpoints go through one saver, one at a time.** One saver object serves every
+game. It has a pool of 4 database connections, but a lock inside it lets one checkpoint operation
+run at a time, so the pool does not give four at once. With many games running, saves queue
+behind each other, which can lengthen the time a finished step waits to be saved (the window in
+3.4). The fix is a saver per game, all sharing the one pool. U2 section 3.7 (gap 1.2) has it in
+full; it was built on 2026-11-18 (`2c41646b`) and deployed the next day, so each game now has its own saver on the shared pool and this paragraph describes the earlier design. Appendix B has the detail of which operations
+hold the lock.
+
+**A checkpoint is only useful if it can be read back.** State is saved as data and rebuilt into
+the engine's classes when loaded. The saver rebuilds only the classes on its allow-list. A class
+missing from the list loads as plain data with a warning, and the engine then receives the wrong
+type. A test checks the list against the engine's state types. It covers Pydantic models and
+enums and not dataclasses, and two state classes are dataclasses (improvements.md row 19).
 
 ## 3.8 Gaps
+
+**What a restart keeps.** Four things hold after a restart:
+
+- A running game continues from its last saved step.
+- A finished game's replay is complete.
+- Open questions to human players are asked again.
+- No viewer is shown the same discussion line, wolf-chat line, memory event or private read
+  twice. Ballots are a separate case (section 3.6).
+
+**What a restart does not keep.** Each row is one thing that is not promised, what has to happen
+for it to fail, and what it costs when it does.
+
+| Not promised | Fails when | Cost when it fails | Gap |
+|---|---|---|---|
+| No model call is repeated | Any restart while a game is in the middle of a step | The AI seats of that one step are called and billed again | 3 |
+| The token counts are exact | Any crash | Up to 30 seconds of counts are missing, so the cost shown is slightly low | 6 |
+| A submitted human answer is kept | A crash after the answer arrives and before its step is saved | The seat is asked again | 6 |
+| The engine and the record agree on every line | A crash after an event is saved and before that step's checkpoint is saved | One line differs between what viewers saw and what later speakers are prompted with, for the rest of that game | 2 |
+| Every event a viewer saw is in the record | Until 2026-11-25: a crash after a chunk is sent and before it is saved. Since then the write comes first, and the case is left only when a write fails and the server stops before the retry | A page left open shows one chunk the record does not hold, until it is refreshed | 7 |
+| The lesson counters are exact | A restart in the middle of a turn, in a game with memory on | A counter may be one too high | 5 |
+
+The first three happen at any badly timed restart and cost little. The next three need a crash
+inside a window of one step or one chunk. None of the six has been reproduced, and the four
+things that hold are tested against stand-ins only (gap 1).
+
+**Detail.** The numbered gaps below are the reasoning behind each row. The list and the table
+above are the part to keep.
 
 The first five are also rows 9 to 13 of [improvements.md](improvements.md), the one list of
 limitations across the notes.
@@ -554,6 +698,19 @@ of the code and I did not trace the conditions under which those writes happen.
 
 **6. Smaller losses that are accepted:** up to 30 seconds of usage counts, a human's answer that
 had not been saved, and the prompt capture of a game that was restarted.
+
+**7. A viewer can see an event that is then lost.** Section 3.4: events are sent before they are
+saved. After a restart the step runs again and makes the event again under the same number,
+perhaps with different content. The send-once guards cannot drop it, because the log they are
+rebuilt from never held the first one. A page that stayed open keeps the first version until it
+is refreshed. Read in the code, not reproduced. The fix is to swap the order: write, then send.
+Viewers would then wait one database write per chunk, and a failed write would need a rule:
+hold the events back, or send them anyway. Row 18 of improvements.md.
+
+*Closed on 2026-11-25 (built and tested, not deployed).* The order is now write, then add to the
+in-memory log, then send. The rule for a failed write is "send anyway, and write again with the
+next chunk", so the gap can reopen only while the database is refusing writes. The deployed
+server still runs the old order until the next deploy.
 
 ---
 
@@ -619,26 +776,42 @@ one example from outside this project and one from mine.
 
 # Part 6 — Summary
 
-**1. A crash takes everything in memory, without warning.** What must survive is written as the
-work goes. For each piece of state: is it saved, can it be rebuilt, or is losing it acceptable?
+Four things to keep, each with my system's answer.
 
-**2. Decide whether the log is authoritative or supplementary.** Event sourcing rebuilds state
-from recorded changes. An output log may omit state needed to resume the producer.
+**1. A crash takes everything in memory; a save survives only the failure it was built for.**
+Persistence is saving state outside the process. Durability is the promise that a finished save
+survives a named failure. For each piece of state the choice is: save it, rebuild it from
+something saved, or accept losing it.
+*My system:* everything a game needs is in Postgres, which survives the server process dying.
+What lives only in memory is either rebuilt, asked for again, or cheap to lose (section 3.2).
 
-**3. Recover from successful durable saves, not scheduled writes.** Define when a result may be
-confirmed and what happens when persistence is slow or fails.
+**2. How often to save is a trade between lost work and write cost.** A crash loses whatever
+was done since the last save that succeeded. Saving after every step and waiting for it loses
+the least and costs a write each time. Saving in the background or on a timer costs less and
+lets the work get ahead of what is saved.
+*My system:* events are written and waited for after every chunk of engine output. Checkpoints
+are saved after every step, in the background. Usage counts are saved every 30 seconds.
 
-**4. A snapshot used to accelerate replay needs a matching position.** Load state through N,
-then apply events after N in order. Retention must preserve the history each recovery path needs.
+**3. Each fact has one trusted record: the saved state, or the log of what happened.**
+Checkpointing trusts the state and loads it. Event sourcing trusts the log and rebuilds the
+state by replaying it. A system can use both, for different facts. Trouble starts when two
+records hold the same fact and neither is built from the other.
+*My system:* the engine is checkpointed, and what viewers see is event-sourced. The two
+records overlap on what a player said, which is where they can disagree after a crash.
 
-**5. Rebuilding state does not mean repeating its effects.** Reuse recorded outcomes; identify
-unsaved or uncertain work separately. A guard against duplicate output does not guarantee that
-the recovered internal state agrees with the original output.
+**4. Recovery repeats the work that was in flight.** Getting the state back is not the end.
+Work whose result was saved is read back; work whose result was not saved runs again. That is
+harmless for a calculation and not for a model call, which costs money and can answer
+differently.
+*My system:* after a restart the step in flight runs again and its AI seats are billed again.
+Guards stop a repeated line from being shown twice. They do not make the second answer match
+the first. The table at the top of section 3.8 lists what a restart does not promise.
 
 ### My system in one paragraph
 
 A game writes three records: checkpoints (a snapshot of the engine's state after each step), the
-events table (an append-only log of everything each audience was sent) and the game's row. Events
+events table (an append-only log of everything each audience was sent) and the game's row. What
+viewers see is event-sourced; the engine is checkpointed. Events
 are written and waited for after every chunk of engine output; checkpoints are saved in the
 background, so the log can be one step ahead after a crash. On a restart the server rebuilds its
 own view of each running game by replaying the log, and restarts the engine from the checkpoint,
@@ -716,8 +889,9 @@ not explain the sequence of changes. The cost is size, the work
 of replaying, and having to decide what the log is believed for when it disagrees with other
 records.
 
-Outside example: a delivery order's log can answer "why was the rider changed twice?" if it
-records the reasons for reassignment; its current rider field cannot. From my system: one events table serves the wolves' view, the spectators' view and
+Outside example: a file-processing job's log identifies each completed file and its output;
+a snapshot containing only the completed count needs a fixed input-order assumption to do that.
+From my system: one events table serves the wolves' view, the spectators' view and
 the replay of a finished game, and an audience can be widened at game over, because every event is
 stored once with who may see it. The project serves those views from events; its checkpoints
 are used for engine state.
@@ -884,7 +1058,7 @@ fixes are hypotheses until their publication and persistence ordering is tested.
 
 - [Microsoft Azure Architecture Center, Event Sourcing pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing),
   "Solution" and the "Event ordering" and "Entity state re-creation" items under "Problems and
-  considerations": authority, ordering and snapshots used to shorten replay. The delivery and
+  considerations": authority, ordering and snapshots used to shorten replay. The file-processing and
   chat scenarios here are worked design examples, not measurements of that platform.
 
 - `frontend/docs/server_client_transport.md` section 4, "Where each truth lives"

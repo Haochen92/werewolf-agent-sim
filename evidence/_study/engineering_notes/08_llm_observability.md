@@ -822,21 +822,21 @@ Not checked: whether the 500 answered for an `IncompleteReplay` also reaches Sen
 
 | Gap | Consequence | Possible direction |
 |---|---|---|
-| 1. Nothing counts rescues, fallbacks or safe defaults | They exist only as log lines. "How often does a turn fall back?" cannot be answered (improvements row 2) | Counters saved with the game |
-| 2. A random fallback vote or night action carries no marker | It looks like a chosen move in the events and the state. Only a technical pass is marked | Mark the event, as passes are |
-| 3. The engine's log lines carry no game id | With several games running, a "rescued by the fallback model" line cannot be tied to its game | Put the game id on every engine log line |
-| 4. A cache hit leaves no record | The 3.1 diagnosis had to be made by inference | Record the hit on the turn's span |
+| 1. Nothing counted rescues, fallbacks or safe defaults. Built and deployed 2026-11-20 | They existed only as log lines. "How often does a turn fall back?" could not be answered (improvements row 2) | Done: counts and the turns themselves, saved on the game's row (`games.turn_outcomes`) |
+| 2. A random fallback vote or night action carries no marker. Built and deployed 2026-11-20 | It looks like a chosen move in the events and the state. Only a technical pass is marked | Done differently: the game's row records each such turn (`games.turn_outcomes`). The event still has no marker, because that would change the format shared with the browser |
+| 3. The engine's log lines carried no game id. Built and deployed 2026-11-20 | With several games running, a "rescued by the fallback model" line could not be tied to its game | Done: a context variable set by the game's task and a filter on the log handlers |
+| 4. A cache hit left no record. Built and deployed 2026-11-20 | The 3.1 diagnosis had to be made by inference | Done: counted on the game's row (`cached_steps`) and logged with the step and the game id |
 | 5. The prompt capture is written only at the end | A game that dies leaves none; a resumed game's is partial | Write it as the game goes |
-| 6. No trace id is stored with the game, and events have no timestamp | A turn is joined by name, and "when was this sent?" cannot be answered from the events table | Store the trace id on the game's row; add a time column |
-| 7. Evaluation cases from served games are not saved | They exist only as span outputs in Langfuse; batch runs write a file | Persist them, if served games are to be evaluated |
+| 6. No trace id was stored with the game, and events had no timestamp. Built and deployed 2026-11-20 | A turn is joined by name, and "when was this sent?" could not be answered from the events table | Done: `games.runs` holds a trace id per run of the task; `events.saved_at` holds when the row was written |
+| 7. Evaluation cases from served games were not saved. Built and deployed on 2026-11-20 | They existed only as span outputs in Langfuse; batch runs write a file | Done: a completed game saves them, compressed, to `game_eval_cases`; rows are deleted after 183 days; `server/housekeeping/export_eval_cases.py` writes them out in the batch file layout |
 
 **B. Trouble the server cannot notice while it is happening**
 
 | Gap | Consequence | Possible direction |
 |---|---|---|
 | 8. Nothing detects a game stuck in a model or engine call | The sweeper covers only games waiting on a person (improvements row 27) | A "no output for N minutes" check |
-| 9. The health endpoint always answers "healthy" | It shows the process is up, not that the database or tracing is reachable | Check the dependencies it needs |
-| 10. `flush()` runs on the event loop | Every viewer waits while it sends; worst when Langfuse is slow (improvements row 7) | Run it on a thread |
+| 9. The health endpoint always answered "healthy". Built and deployed 2026-11-20 | It showed the process is up, not that the database or tracing is reachable | Done for the database: 503 when it does not answer in two seconds. Tracing is left out on purpose |
+| 10. `flush()` ran on the event loop. Fixed 2026-11-20 (deployed 2026-11-20, image `3c2430d7`) | Every viewer waited while it sent; worst when Langfuse is slow (improvements row 7) | Done: it runs on a thread, and the task waits for it |
 
 Group A is missing evidence: after the fact, a question has no record to answer it. Group B is
 missing monitoring: nothing tells anyone at the time. **Recording is not alerting.**
@@ -849,8 +849,7 @@ section 3.7). A record that nobody is told about works like no record.
 Hosted traces carry the release "unknown", because the container has no git history and no
 release variable is set. Checked in the trace store on 2026-11-16: of the 30 most recent game
 traces, all 14 hosted ones say "unknown" and all 16 command-line and batch ones carry a commit
-id. So a hosted trace cannot be tied to the code that produced it (improvements row 34). The
-build now passes the commit id into the image, which takes effect at the next deploy. One
+id. So a hosted trace cannot be tied to the code that produced it (improvements row 34). The build now passes the commit id into the image. That image was deployed on 2026-11-19, and a check inside it before the swap read the release as `087812dd`. No hosted trace has been looked at since, because no game has been played on it. One
 thing is still not read or tested: what the tracing SDK does when Langfuse is unreachable.
 A full disk did drop
 spans silently in July (`evidence/tracing/report.md`).
@@ -869,7 +868,7 @@ number.
 | How long does a stall episode last? | U1 3.2 | Nothing built for it. It could be read from the times of failed spans across games | A record of each stall with its time, per model |
 | How many threads of the main pool are busy, and how long does work wait for one? | U2 3.7 gap 2 | Nothing | A reading taken every few seconds of busy threads and queued work, and the time from submitting work to its start |
 | How much memory does one running game use? | U2 3.7 gap 4; U15 | Nothing. About 256 MB idle is known | The container's memory read with one game running and with several, beside the count of running games |
-| How long does the trace flush block the event loop? | U2 3.7 gap 3 | Nothing | Time the call |
+| How long does the trace flush take? | U2 3.7 gap 3 | Since 2026-11-20 the session logs it for each game. Unreachable store: 5 to 15 s, measured locally | Read the log line after a hosted game |
 
 The pattern across the rows: the traces can answer questions about one game after the fact.
 Nothing answers a question about the server right now, or about many games over time. That is
@@ -1106,7 +1105,7 @@ the code). Read against the code on 2026-11-14. Paths are from the repository ro
 - The release is "unknown" on hosted traces: **checked** in the trace store on 2026-11-16 (14 of
   14 hosted traces among the latest 30); cause **inferred** from the Dockerfile copying no `.git`
   and `Agents/run_fingerprint.py`::`git_revision`
-- `flush()` is a synchronous call made from an async task: **inferred**
+- `flush()` is a synchronous call. Until 2026-11-20 the game's task called it directly; it now runs through `asyncio.to_thread`: **code** `server/game/game_session.py`::`_send_spans`
 
 **Prompt captures (3.2)**
 
@@ -1178,8 +1177,7 @@ the code). Read against the code on 2026-11-14. Paths are from the repository ro
 
 - `events`: `game_id`, `seq`, `payload`; no time column; a pass carries
   `pass_reason="generation_failed"`: **code** `server/database_models/game.py`, `server/schemas/events.py`
-- `freeze_case` stamps trace and span ids; batch runs write a file; a served game's cases are
-  not persisted: **code** `Agents/observability/case_sink.py`, `scripts/run_batch.py`
+- `freeze_case` stamps trace and span ids; batch runs write a file; a served game's cases are saved at completion since image `3c2430d7` (2026-11-20): **code** `Agents/observability/case_sink.py`, `scripts/run_batch.py`, `server/storage/eval_cases.py`, `server/game/game_session.py`::`_save_eval_cases`
 - `/health` returns "healthy" unconditionally; no metrics endpoint: **code** `server/routes/system.py`
 
 **Incidents on record**
@@ -1191,7 +1189,7 @@ the code). Read against the code on 2026-11-14. Paths are from the repository ro
 
 **Not established**
 
-- What the Langfuse SDK does when the store is unreachable, and how long `flush()` can block.
+- (Partly settled 2026-11-20.) With the store unreachable, the SDK logs "Failed to export span batch" and drops the batch; the game is unaffected. With the trace store unreachable the call took 2.7 to 5.0 seconds for 50 spans and 9.6 to 14.8 seconds for 1,500 (measured locally on 2026-11-20, SDK default timeout of 5 seconds, against an address that refuses and one that accepts and never answers). Not established: the time against the real store under load.
 - Whether a timed-out attempt inside a call appears as its own span, and whether it adds to the
   usage count's `failed`.
 - Whether any direct Anthropic SDK call runs inside a served game. One would be missing from

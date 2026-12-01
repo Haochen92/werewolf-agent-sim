@@ -14,7 +14,7 @@ planning outline `writeup/_planning/ch7_ch8_syllabus.md` (2026-10-30). The treat
 
 | Where | What |
 |---|---|
-| `00_` to `14_` at the top level | The notes, one per topic. The table further down lists each with its state |
+| `00_` to `15_` at the top level | The notes, one per topic. The table further down lists each with its state |
 | `README.md`, `_note_template.md`, `improvements.md` | This page, the layout a note follows, and the one list of limitations the notes turned up |
 | `working/` | Material a note was written from or left behind: the seed points collected before a note existed, the map and the cut list from the test clean-up of 2026-11-18, and the worker design that waits for U15. Kept for the record; a note does not depend on reading them |
 | `measurements/` | The scripts and outputs behind numbers the notes quote, with their own README |
@@ -85,7 +85,7 @@ note and a closing one. Notes in a theme are parts of one story.
 | The map | U0 | Which parts exist, which record holds which fact, and where the trust boundary runs. Every later note takes one part of this map and looks inside it. |
 | Work that waits or fails | U1, U2 | A call to another service can hang or fail (U1), and while it waits it can hold up everything else on the server (U2). |
 | State that survives an interruption | U3, U4, U5 | One story in three steps: what to save so work can be rebuilt (U3), how to stay correct when something is therefore done twice (U4), and how the two let a workflow wait for a person across a restart (U5). |
-| What each viewer sees | U6, U12 | The same story from the browser's side: catching up after a dropped connection (U6), and turning a stream of changes into a correct screen (U12). |
+| What each viewer sees | U6, U12, U16 | The same story from the browser's side: catching up after a dropped connection (U6), turning a stream of changes into a correct screen (U12), and what the browser's drawing of that screen costs on a phone (U16, added 2026-11-26 for the write-up's rendering page; it is not in the planning outline). |
 | Who may know or do what | U7, U10, U11 | Three kinds of thing that must not get out or get in: another player's information (U7), a user's API key (U10), and instructions hidden in text the agent reads (U11). |
 | Knowing what happened | U8, U9, U13 | Recording enough to explain a failure (U8) or a changed score (U9) afterwards, and knowing what a passing test does and does not show (U13). |
 | Running it | U14, U15 | Changing and paying for a live service without breaking what is running (U14), and knowing how much it can take and what gives way first (U15). U15 was added on 2026-11-12, when the capacity material proved too large to sit inside U14; it is not in the planning outline. |
@@ -139,6 +139,7 @@ subject, not sixteen stock answers; open questions go in the progress table.
 | U13 | When building or reviewing an application, how do I decide what deserves testing, which checks to use, and whether passing those checks means the application works? | What does a passing golden test establish, and what remains untested even with CI? |
 | U14 | The service is live and every call costs money. How do you change it, and keep it within its limits, without breaking what is running? | Which settings would you choose to change without a deploy, and what controls should protect them? |
 | U15 | How many games can this server run at once, and what gives way first? | For each resource a game uses, what is the limit, where is it set, and is the figure measured or arithmetic? |
+| U16 | A page works on every desktop and dies on a phone. What does the browser do with the page after React has changed it, and how do I find which part costs too much? | What is a compositor layer, what does it cost, and why can one small animation create many? |
 
 For U5 and U9 the two questions are close, because the sharp question was already broad.
 
@@ -160,11 +161,12 @@ U0  System architecture
  ├─ U12 Client-side state and rendering                      (needs U6)
  ├─ U13 Testing strategies and levels of verification
  ├─ U14 Operations: deployment, live configuration, cost control  (needs U1, U2, U10)
- └─ U15 Capacity: limits, the bottleneck, a cap on games      (last; needs U2, U3, U6, U8, U14)
+ ├─ U15 Capacity: limits, the bottleneck, a cap on games      (needs U2, U3, U6, U8, U14)
+ └─ U16 Rendering cost in the browser, and a phone crash     (needs U12)
 ```
 
-Write-up chapter 7 draws on U0 to U5, U8 to U11 and U13 to U15. Chapter 8 draws on U0, U2 to U7, U12
-and U13.
+Write-up chapter 7 draws on U0 to U5, U8 to U11 and U13 to U15. Chapter 8 draws on U0, U2 to U7, U12,
+U13 and U16.
 
 ## Time
 
@@ -210,16 +212,16 @@ Three rules on accuracy, added 2026-11-11 after an outside review of U2:
 | U3 | [State persistence: snapshots, event logs, replay](03_state_persistence.md) | written 2026-11-12; revised through the walkthrough; seed points in [working/u03_seed_notes.md](working/u03_seed_notes.md) | 2026-11-12 (Parts 1 to 3; Parts 4 and 5 left as optional) | One evening | Went deeper than needed into crash-window cases. Core and detail are now marked, and Part 6 is the page for a second read |
 | U4 | [Delivery and repeated work](04_delivery_and_idempotency.md) | drafted 2026-11-13, first in the core-and-detail layout; section 1.3 and sections 3.1 to 3.5 rewritten through the walkthrough; seed points in [working/u04_seed_notes.md](working/u04_seed_notes.md) | 2026-11-13 (sections 1.1 to 1.4 and 3.1 to 3.5; 1.5, Part 2, 3.6, 3.7 and Parts 4 to 6 not read) | About 4 hours | Understanding of the system not complete. To carry: the engine re-runs a paused step from its start; the three ways to handle a dual write; what makes a key too narrow or too broad |
 | U5 | [Waiting for a person: durable execution and human-in-the-loop](05_durable_execution_and_human_in_the_loop.md) | drafted 2026-11-13 from a fresh code read, restructured 2026-11-14; seed points in [working/u05_seed_notes.md](working/u05_seed_notes.md) | | | |
-| U6 | Real-time transport and client synchronisation | not started | | | |
-| U7 | Server-side authorization and side channels | not started | | | |
+| U6 | [Keeping a browser up to date: streaming, catching up, and waiting for a model](06_realtime_transport_and_client_sync.md) | drafted 2026-11-19 from a fresh code read, in the short form of U10 and U11 (about 30 minutes); sections 1.1 and 1.2 summarise my Heptabase cards on transports, and 1.3 to 1.8 hold what the cards lack; a section on latency and on why no tokens are streamed added by my choice | | | Walkthrough of Part 3 closed 2026-11-25. |
+| U7 | [Who may receive what: authorization on the server, and side channels](07_authorization_and_side_channels.md) | drafted 2026-11-22 from a fresh code read, in the short form (about 25 minutes); authorization only, since my Heptabase cards hold authentication; it corrects the planning outline, which lists the night's length among the closed side channels when the audit records it as accepted | | | |
 | U8 | [Observability: finding out what happened in a run of model calls](08_llm_observability.md) | drafted 2026-11-14 from a fresh code read; 1.6a, 1.8a, 1.9, 3.5a and the third choice in Part 4 added 2026-11-16 while reading; Part 1 and Part 3 up to 3.5a read 2026-11-16, about 3.5 hours with the walkthrough; stopped there. Left: 3.6 to 3.8, the first two tables of Part 4, the two summaries in Part 5 (about 20 minutes) | | | |
 | U9 | [Experiment provenance: knowing what a result was made of](09_experiment_provenance.md) | drafted 2026-11-16 from a fresh code read, at a smaller size by my choice (about 35 minutes); the full mechanism stays in the fingerprinting report; 1.5 (designing it for a new system), the manifest and dirty-stamp passages added 2026-11-16 while reading | 2026-11-16 (Part 1 to section 3.4; 3.5, Part 4 and Part 5 left) | | |
 | U10 | [Secrets: a key's whole lifetime in a model application](10_secrets_management.md) | drafted 2026-11-16 from a fresh code read, short by my choice (about 25 minutes); revised for the agreed short pass with a stopping check and scoped claims; the walkthrough on 2026-11-16 added the planted-key test (1.3), the provider check (3.6) and the three ways a value reaches code (Part 4) | 2026-11-16 (Parts 1 to 3) | | |
 | U11 | [Prompt injection: when outside content tries to control an agent](11_prompt_injection_and_trust_boundaries.md) | drafted 2026-11-16 from a fresh code read; reworded 2026-11-17 for first-read clarity (`docs/writing/core_rules.md`); Part 1 is written for agents with tools, which my system does not have; section 3.3 rewritten around a measured result (`evidence/agent_boundaries/forged_speaker/`) | 2026-11-17 (read and closed) | | |
-| U12 | Client-side state and rendering | not started | | | |
+| U12 | [React identity: what is kept, what is rebuilt, and what renders again](12_react_identity.md) | drafted 2026-11-22 in the short form (about 25 minutes), as a shortened form of my tutorial `frontend/docs/learning/react_identity/react_identity.md`, with its code references read again; React only by my choice: the browser's rendering pipeline, pictures and phone memory stay in the tutorials and are not prepared for now | | | |
 | U13 | [Testing: what to check, how to check it, and what a pass proves](13_testing_and_verification.md) | rewritten 2026-11-17 around five decisions (claims, checks, failure cases, running, review), with the Werewolf system under the same five headings; its two worked cases are the quotation-marks change and the Vigilante test that failed on some runs; read by me 2026-11-17, the test code itself not yet read; the project's testing guide for agents is `docs/testing.md`; seed points in [working/u13_seed_notes.md](working/u13_seed_notes.md) | | | |
 | U14 | [Operations: releasing safely, changing settings live, limiting spend](14_operations.md) | drafted 2026-11-16 from a fresh code and host read; reworded 2026-11-17 for first-read clarity; answers the U2 walkthrough's question on Docker Compose in Part 4; the walkthrough added data recovery (1.2), the temporary-container steps (3.1) and the prepaid balance as the monthly limit (3.4) | 2026-11-17 (read and closed) | | |
-| U15 | Capacity: limits, the bottleneck, a cap on games | seed points in [working/u15_seed_notes.md](working/u15_seed_notes.md); the worker design, moved out of U5 on 2026-11-14, is in [working/u15_detail_workers_and_leases.md](working/u15_detail_workers_and_leases.md) | | | |
+| U15 | [Capacity: limits, the bottleneck, and a cap on games](15_capacity.md) | drafted 2026-11-22 from a fresh code read, in the short form (about 25 minutes); it holds the capacity table and a plan for measuring, and no measured number of games, because no load test has been run; seed points in [working/u15_seed_notes.md](working/u15_seed_notes.md), whose two lock rows are out of date; the worker design is in [working/u15_detail_workers_and_leases.md](working/u15_detail_workers_and_leases.md) | | | |
 
 ## Open items
 
@@ -227,8 +229,9 @@ Limitations of the system, what would fix each, and the records a write-up page 
 [improvements.md](improvements.md), which I go through once all the notes are written. The items
 below are about the notes themselves: what a later note has to cover.
 
-- The planning outline's U6 reading cites `frontend/docs/client_design.md`, which no longer exists
-  under that name after the frontend docs reorganisation; re-point it when U6 is written.
+- The planning outline's U6 reading cites `frontend/docs/client_design.md`. The file is now
+  `frontend/docs/client_design/client_design.md`, and U6 (written 2026-11-19) cites it there. The
+  outline itself is not corrected yet.
 - Note layout fixed on 2026-11-11 (see "How a note is built"); U0 and U1 follow it. The remaining
   notes are written in dependency order.
 - For U8, a case from U1: rescued turns and safe defaults are logged one by one and a failed
@@ -254,14 +257,14 @@ below are about the notes themselves: what a later note has to cover.
   single failure across both sides: what the player saw, what the server did, what the model
   saw, and which record answers each. Open question for the treatment map: whether testing and
   observability sit in chapter 7 once, for the whole system, with chapter 8 pointing to it.
-- For U6, from the U2 walkthrough (checked in the code, 2026-11-12): each viewer has its own
+- Covered in U6 section 3.8, gap 1 (2026-11-19). For U6, from the U2 walkthrough (checked in the code, 2026-11-12): each viewer has its own
   `asyncio.Queue`, with no size limit. All three places that put onto one run on the event loop:
   `subscribe` (from the stream route), `_deliver` (from `_on_chunk`, inside the game task's
   `async for` over the graph's stream) and `publish_pacing` (from the pacing tracker, called from
   those two and from `loop.call_later`). No worker thread touches a queue, and the server has no
   thread-safe hand-off of its own; the graph library carries the engine threads' output back to
   the game's task. U6 should cover what a slow or stuck viewer costs with unbounded queues.
-- For U6, from the U3 walkthrough (2026-11-12): the browser's catch-up is a plain replay of the
+- Covered in U6 sections 1.4 and 3.2 (2026-11-19). For U6, from the U3 walkthrough (2026-11-12): the browser's catch-up is a plain replay of the
   log (U3 section 1.4), and its hard part was showing, not rebuilding. U6 should cover the split
   between history and news (`frontend/src/hooks/catch-up-boundary.ts`): old events are folded
   silently and the stage lands still, only news plays as beats, and history is applied in blocks

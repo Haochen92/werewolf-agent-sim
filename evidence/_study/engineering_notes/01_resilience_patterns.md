@@ -720,7 +720,7 @@ don't exist.
 *Each claim carries its support: **code** (the file and symbol were read),
 **test** (named; not run unless stated), **incident** (a dated record). First read against the code
 on 2026-10-31 and again on 2026-11-11. The embedding timeout and the helper calls' breaker handling
-are in the code as of 2026-11-11 and not yet deployed.*
+are in the code as of 2026-11-11 and were deployed on 2026-11-19 (image `087812dd`). No hosted game has been played on that image yet.*
 
 **How long do I wait**
 

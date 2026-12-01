@@ -299,8 +299,7 @@ does not change the stamp part-way.
 builds its run configuration with no metadata. The trace's release, which should name the
 commit, said "unknown" on all 14 hosted traces among the latest 30 that I checked on 2026-11-16,
 because the server's image has no git history. The build now passes the commit into the image;
-that takes effect at the next deploy (U8 section 3.6). Until then a hosted game is tied to its
-code only by matching its date to the deploy log.
+that image was deployed on 2026-11-19 (U8 section 3.6), and no hosted trace has been checked since. A game played before that date is tied to its code only by matching its date to the deploy log.
 
 ## 3.4 The check that refuses to mix
 
@@ -331,7 +330,7 @@ a person reads the two fingerprints.
 | 2. A result stamped before 2026-11-16 (`fingerprint_schema` below 3) has a backend field that knows only "vertex" and "google" | Every Claude game from before that date is labelled with one of them. The model's name is right and is the field to read | Fixed for new results on 2026-11-16: the field is read from the model's name. Old results are not re-stamped |
 | 3. The rescue model is not recorded | A turn the rescue model played was produced by a model the stamp does not name | Add it |
 | 4. A dirty run cannot be recovered | The flag says the code had drifted from its commit, not how | Refuse a run meant to be cited unless the tree is clean |
-| 5. A hosted game has no fingerprint | 3.3 | Pass the fingerprint as metadata, as the command-line game does |
+| 5. A hosted game had no fingerprint. Built and deployed 2026-11-20 | 3.3 | Done: passed as run metadata and saved per run on the game's row (`games.runs`), with the game's own model, its rescue model and the image's commit |
 | 6. An evaluation's manifest names the commit, not the models | An evaluation output does not say which model setup produced its inputs, unless its settings list it | Put the fingerprint in the manifest |
 
 So the backend field and the prompt hash can be trusted only on results stamped from 2026-11-16
@@ -473,7 +472,7 @@ and re-checks them.
   `evaluation/src/core/manifest.py`; **test** `tests/evaluation/test_manifest.py`
 - A hosted game passes no metadata: **code** `server/game/game_session.py` (`build_runnable_config(run)`)
 - Hosted traces' release was "unknown" on 14 of 14: **checked** in the trace store on 2026-11-16;
-  the build change is in `Dockerfile` and `docker-compose.yml`, not deployed
+  the build change is in `Dockerfile` and `docker-compose.yml`, deployed 2026-11-19; no hosted trace checked since
 
 **The check (3.4)**
 

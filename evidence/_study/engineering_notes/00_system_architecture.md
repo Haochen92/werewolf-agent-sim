@@ -303,6 +303,7 @@ My Postgres database holds five records of a game. Each answers a different ques
 | `events` | What did the game send, in what order, and who may see each event? |
 | LangGraph checkpoints | Where is the engine, and what does it need to carry on? |
 | `prompt_captures` | What was each AI player sent? (Written when the game ends, for the leak audit.) |
+| `game_eval_cases` | What did each AI seat see and decide, in the form evaluation grades? (Written when the game ends; deleted after 183 days. Built and deployed 2026-11-20.) |
 | `game_cast` | Which character stood at each seat? |
 
 (Token usage is also kept, as a column on the `games` row.)
