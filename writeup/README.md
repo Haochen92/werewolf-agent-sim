@@ -9,8 +9,8 @@ Pages are drafted here in Markdown and ported to the portfolio site later; only 
 
 ## Chapters
 
-The overview page above the chapters (Level 0) is [`overview.md`](overview.md): third draft, 2026-11-26,
-not yet reviewed. [`overview_alt.md`](overview_alt.md) is an alternate draft kept beside it.
+The overview page above the chapters (Level 0) is [`overview.md`](overview.md): the definitive version
+for now, 2026-12-01.
 
 The arrangement is [`_planning/structure_proposal.md`](_planning/structure_proposal.md) (v2): eight
 chapters in four groups, under one overview page. Status as of 2026-10-31.
@@ -18,17 +18,17 @@ chapters in four groups, under one overview page. Status as of 2026-10-31.
 | # | Chapter | Folder | Status |
 |---|---|---|---|
 | | **A. How the game runs** | | |
-| 1 | Game design and orchestration | [`game_design_orchestration/`](game_design_orchestration/game_design_orchestration.md) | Level 1 page, five Level 2 pages and two Level 3 pages drafted |
-| 2 | Information boundaries | [`information_boundaries/`](information_boundaries/information_boundaries.md) | Level 1 page drafted and reviewed (2026-10-30); its one Level 3 page drafted and replaced by the owner's short version (2026-10-31) |
+| 1 | Game design and orchestration | [`game_design_orchestration/`](1_game_design_orchestration/game_design_orchestration.md) | Level 1 page, five Level 2 pages and two Level 3 pages drafted |
+| 2 | Information boundaries | [`information_boundaries/`](2_information_boundaries/information_boundaries.md) | Level 1 page drafted and reviewed (2026-10-30); its one Level 3 page drafted and replaced by the owner's short version (2026-10-31) |
 | | **B. Improving how agents play** | | |
-| 3 | Context engineering | [`context_engineering/`](context_engineering/context_engineering.md) | Level 1 page drafted and reviewed (2026-10-30, revised 2026-10-31); four Level 2 pages drafted and reviewed 2026-10-31, owner's review in progress; one Level 3 after page 4 |
-| 4 | Memory | [`memory/`](memory/memory.md) | Level 1 page, five Level 2 pages and their Level 3 pages drafted; claims bounded by [`memory_presented_set.md`](memory/memory_presented_set.md) |
+| 3 | Context engineering | [`context_engineering/`](3_context_engineering/context_engineering.md) | Level 1 page drafted and reviewed (2026-10-30, revised 2026-10-31); four Level 2 pages drafted and reviewed 2026-10-31, owner's review in progress; one Level 3 after page 4 |
+| 4 | Memory | [`memory/`](4_memory/memory.md) | Level 1 page, five Level 2 pages and their Level 3 pages drafted; claims bounded by [`memory_presented_set.md`](4_memory/memory_presented_set.md) |
 | | **C. Knowing whether it worked** | | |
-| 5 | Evaluation | [`evaluation/`](evaluation/evaluation.md) | Level 1 page approved 2026-10-25; eight Level 2 pages and four Level 3 pages drafted |
+| 5 | Evaluation | [`evaluation/`](5_evaluation/evaluation.md) | Level 1 page approved 2026-10-25; eight Level 2 pages and four Level 3 pages drafted |
 | | **D. Serving it to people** | | |
-| 6 | Cost and latency | [`cost_and_latency/`](cost_and_latency/cost_and_latency_codex.md) | Self-contained Level 1 drafted (direction approved 2026-10-30); no Level 2; one Level 3 (caching across providers) drafted 2026-10-31, owner's review pending |
-| 7 | Running it in production | [`running_in_production/`](running_in_production/running_in_production.md) | Level 1 page and four Level 2 pages drafted (2026-11-22) |
-| 8 | Client-server architecture: streaming a live game to the browser | [`frontend/`](frontend/frontend.md) | Level 1 page and three Level 2 pages (event stream, per-viewer authorization, performance on a phone) drafted 2026-11-22 and revised with the owner 2026-11-26; no fresh-reader review yet. Source material in [`../frontend/docs/`](../frontend/docs/README.md) |
+| 6 | Cost and latency | [`cost_and_latency/`](6_cost_and_latency/cost_and_latency.md) | Self-contained Level 1 drafted (direction approved 2026-10-30); no Level 2; one Level 3 (caching across providers) drafted 2026-10-31, owner's review pending |
+| 7 | Running it in production | [`running_in_production/`](7_running_in_production/running_in_production.md) | Level 1 page and four Level 2 pages drafted (2026-11-22) |
+| 8 | Client-server architecture: streaming a live game to the browser | [`frontend/`](8_frontend/frontend.md) | Level 1 page and three Level 2 pages (event stream, per-viewer authorization, performance on a phone) drafted 2026-11-22 and revised with the owner 2026-11-26; no fresh-reader review yet. Source material in [`../frontend/docs/`](../frontend/docs/README.md) |
 
 ## What a chapter folder holds
 
