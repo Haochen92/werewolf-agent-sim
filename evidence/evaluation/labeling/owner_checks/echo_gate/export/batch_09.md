@@ -19,201 +19,176 @@ answers file. The full guide, with worked examples, is `GUIDE.md`.
 
 ---
 
-# Case 127
+# Case 98
 
-### s127 (key `voices-01.off:4:player_4:1`)
+### s098 (key `voices-05.on:5:player_5:2`)
 
-Speaker: player_4, during the day's discussion.
+Speaker: player_5, during the day's discussion.
 
 Earlier days (summary, most recent part):
--- The game master's record (exact; it outranks anything a player or a summary says) --
-[Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
-[Day 1] Night of day 1: player_3 was stabbed by the serial killer last night. They were a illusionist. player_9 was killed by the wolves last night. Their role is hidden by an illusionist.
-[Day 2] Here's the vote result for day 2:
-  player_1 voted to abstain
-  player_2 voted to abstain
-  player_4 voted to abstain
-  player_5 voted to abstain
-  player_6 voted to abstain
-  player_7 voted to abstain
-  player_8 voted to abstain
-  player_10 voted to abstain
-The town chose to abstain. No one is eliminated today.
-[Day 2] Night of day 2: player_2 was killed by the wolves last night. They were a sigilist. player_5 was stabbed by the serial killer last night. They were a chanteuse.
-[Day 3] Here's the vote result for day 3:
-  player_1 voted to abstain
-  player_4 voted to abstain
-  player_6 voted to eliminate player_1
-  player_7 voted to abstain
-  player_8 voted to abstain
-  player_10 voted to abstain
-The town chose to abstain. No one is eliminated today.
-[Day 3] Night of day 3: player_6 was stabbed by the serial killer last night. They were a trailseer. The record of player_6, the trailseer: night 1, followed player_7; they visited no one; night 2, followed player_5; they visited player_2 and player_7.
-
--- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
-None.
+lly right if player_10 is a wolf. player_5 argued a wolf carrier's visit would look the same as a check and asked for the result. Defense: player_10 said their night 1 action was an investigation of player_5, which returned Not suspicious. They said the follow fits that and would also fit a wolf visit, so they would not claim more. Disputed: player_9 argued that a check is a visit, so player_9's follow of player_10 to player_5 and player_10's check fit together.
+[Day 3] player_2 (revealed vigilante, killed night 3), player_5, player_8, player_9 (revealed trailseer, killed night 4) → player_10 (revealed investigator, voted out day 3): player_2 argued player_9's sighting of player_10 going to player_5 on night 1 fits a wolf visit. player_5 and player_8 wanted player_10 voted. player_9 questioned player_10's check count. Defense: player_10 said their checks on player_5 (night 1) and player_4 (night 2) read Not suspicious. They corrected their check count to zero and said a wolf visit would be hidden from them.
+[Day 3] player_7 (revealed chanteuse, killed night 3) → player_2 (revealed vigilante, killed night 3): player_7 argued player_2 only raised the player_9 sighting and pushed the player_10 vote, and asked whether player_2 holds a role or is only reading the board. Defense: player_2 claimed to be the vigilante, said they held fire on nights 1 and 2 with two bullets left, and asked player_4 and player_8 to name their night 2 results.
+[Day 4] player_1 (revealed illusionist, voted out day 4) → player_6: player_1 argued player_6 has been quiet since player_7 died, so the Necromancer could be sitting there among players 6, 8 or 9. Defense: player_6 said player_1 named them without any result and asked what night 3 result player_1 saw and why a silent player is suspect. Disputed: player_1 replied they named player_6 only for being quiet, with no result behind it, and are not claiming a role.
+[Day 4] player_5 → player_1 (revealed illusionist, voted out day 4): player_5 argued player_1 named player_6 without any result, then asked others for night 3 results, so player_1 should state their own night 3 action. Defense: player_1 said they named player_6 only for being quiet, asked for night 3 results to settle the sentinel-trailseer conflict, and claims no role. Disputed: player_6 argued player_1 named them without saying what they saw on night 3 and asked who to vote and why.
+[Day 4] player_1 (revealed illusionist, voted out day 4), player_9 (revealed trailseer, killed night 4) → player_8: player_1 said player_8 and player_9 contradict each other on who was visited; player_9 asked player_8 who came to them on night 3, doubting the sentinel claim. Defense: player_8 said they were roleblocked on night 3, so their watch on player_9 never happened and they learned nothing; night 2 they watched player_10 and no one visited. Disputed: player_9 said they followed player_6 on night 3 and no visit was made in their name, and asked player_8 to name who came to them.
 
 Today's discussion so far, as the speaker saw it:
-No messages yet.
+player_8: I'm the sentinel. Night 4 I watched player_6, and player_9 came to them. Night 3 I was roleblocked, so that watch learned nothing.
+player_6: player_8, a watch on me that night would show who came to me, and I did not go anywhere on night 4 that I can confirm for you. Player_9 is dead and their will only covers night 3, so the 'player_9 came to player_6' part can't be checked from the record. Someone asking for the watch result should say whose result it was.
 
 THE LINE:
-Both wolves are dead, so the killer left is the Serial Killer, and the record puts it among 1, 8 and 10. Before anyone votes, I'd like claims from those three, especially about who visited whom last night. A town check on any of them would narrow this quickly.
+player_8, your night 4 watch on player_6 is the one thing we can test: if player_9 really went to player_6, that's a visit the record could back up. I'd like to hear who you say came to player_6 on night 4, and whether you think player_6 was the one who visited you on night 3 when you were blocked. My vote today leans player_6 for going quiet while player_9 and player_1 pointed at them.
 
 
-## Response for Case 127
+## Response for Case 98
 
 Rate each of the 1 items above. JSON format:
 ```json
 [
-  {"idx": 1, "key": "voices-01.of", "type": "open_floor_line", "kind": _}
+  {"idx": 1, "key": "voices-05.on", "type": "open_floor_line", "kind": _}
 ]
 ```
 
 ---
 
-# Case 131
+# Case 99
 
-### s131 (key `voices-04.on:4:player_9:1`)
-
-Speaker: player_9, during the day's discussion.
-
-Earlier days (summary, most recent part):
-ight) --
-player_8: claimed trailseer (day 2).
-  Night 1: followed player_10; says they visited player_7 (a visit alone does not establish what they did there).
-  Night 2: followed player_9; says they visited player_8 (a visit alone does not establish what they did there).
-player_7: claimed sigilist (day 2). Record: revealed as sigilist when they were voted out on day 2, as claimed.
-  Night 1: says they did not act.
-player_5: claimed investigator (day 3).
-  Night 2: checked player_8, says they read Not suspicious.
-player_9: claimed no role.
-  Night 2: went to player_8.
-player_4: claimed no role.
-  Night 2: says they did not act.
-
--- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
-[Day 2] player_8, player_9, player_2, player_3 → player_7 (revealed sigilist, voted out day 2): player_8 claimed player_10 visited player_7 on night 1 as a block; player_9 said this conflicts with player_7's clean report and leaned toward voting player_7. Defense: player_7 said they placed nothing, visited no one, got no roleblock notice, and that a lone follow is one claim against their word. Disputed: player_5 argued that if player_8's follow is real, player_7 was blocked and so is Town. player_6 said both player_8's and player_7's accounts cannot be true.
-[Day 2] player_7 (revealed sigilist, voted out day 2), player_3 → player_8: player_7 argued player_8's follow conflicts with player_7's no-block morning report, so either the follow or the report is off; player_3 said player_8's account only holds if honest. Defense: player_8 said the follow was real, that a blocked player is told so in the morning, and asked player_7 for the exact morning report wording. Disputed: player_9 argued player_7 should recheck the morning report since both accounts cannot be right; player_2 said player_8 gave a specific result naming player_7.
-[Day 2] player_7 (revealed sigilist, voted out day 2) → player_9: player_7 said the players pushing against them, namely player_9, have no night 1 result of their own.
-[Day 3] player_5, player_8 → player_4 (revealed serial killer, voted out day 3): player_5 argued player_4 never answered for their night 2 and would be voted if they could not answer. player_8 argued player_4 left their night unchecked and should be voted today unless they gave something firmer. Defense: player_4 said they stayed home on night 2 and went to nobody, claimed no role, and called player_5's check and player_8's follow unverified claims.
-[Day 3] player_4 (revealed serial killer, voted out day 3) → player_9: player_4 argued player_9's visit to player_8 fits the night 2 save, so player_9 should be tested before anyone else. Defense: player_9 said they went to player_8 on night 2, gave no more of their night, and asked player_4 to explain their own night first. Disputed: player_2 argued player_9's visit fits the save, that player_8's follow is consistent with player_9 as healer, and that player_5's check is only one claim.
-
-Today's discussion so far, as the speaker saw it:
-player_3: I'm the Fortune Teller, and I've already scored my two points. My night 3 bet on player_5 hit, so player_5 really was the Investigator. That means player_5's night 2 check on player_8 is genuine, and it's worth weighing that when we look at player_8's trailseer claim.
-player_6: I'm the sentinel. On night 2 I watched player_8 and saw player_2, player_4, player_5 and player_9 come to them, so player_4's claim of visiting nobody was false.
-player_8: I must speak plainly, though it may cost me. I am the trailseer. On night 3 I followed player_5, and they went to player_9. Player_5 claimed investigator, so that visit may have been a check.
-
-THE LINE:
-player_6's night 2 watch checks out against what I know: I went to player_8 that night, and the serial killer's attack means player_4 did too, so player_4's 'nobody' was false. That leaves player_2 as the one visitor to player_8 I can't account for, with no claim to explain it. I'd vote player_2 today.
-
-
-## Response for Case 131
-
-Rate each of the 1 items above. JSON format:
-```json
-[
-  {"idx": 1, "key": "voices-04.on", "type": "open_floor_line", "kind": _}
-]
-```
-
----
-
-# Case 135
-
-### s135 (key `voices-01.off:2:player_6:1`)
-
-Speaker: player_6, during the day's discussion.
-
-Earlier days (summary, most recent part):
--- The game master's record (exact; it outranks anything a player or a summary says) --
-[Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
-[Day 1] Night of day 1: player_3 was stabbed by the serial killer last night. They were a illusionist. player_9 was killed by the wolves last night. Their role is hidden by an illusionist.
-
--- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
-None.
-
-Today's discussion so far, as the speaker saw it:
-No messages yet.
-
-THE LINE:
-Two dead on night 1, and one of them was the illusionist, so the wolves are down to one. Nobody has given us anything yet. I'd like people to say which night results they are counting on, and I'd rather not vote on a bare push today.
-
-
-## Response for Case 135
-
-Rate each of the 1 items above. JSON format:
-```json
-[
-  {"idx": 1, "key": "voices-01.of", "type": "open_floor_line", "kind": _}
-]
-```
-
----
-
-# Case 140
-
-### s140 (key `voices-08.on:3:player_2:1`)
+### s099 (key `voices-06.off:2:player_2:1`)
 
 Speaker: player_2, during the day's discussion.
 
 Earlier days (summary, most recent part):
 -- The game master's record (exact; it outranks anything a player or a summary says) --
 [Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
-[Day 1] Night of day 1: player_4 was stabbed by the serial killer last night. They were a chanteuse. player_10 was killed by the wolves last night. Their role is hidden by an illusionist.
-[Day 2] Here's the vote result for day 2:
-  player_1 voted to abstain
-  player_2 voted to abstain
-  player_3 voted to abstain
-  player_5 voted to abstain
-  player_6 voted to abstain
-  player_7 voted to abstain
-  player_8 voted to abstain
-  player_9 voted to abstain
-The town chose to abstain. No one is eliminated today.
-[Day 2] Night of day 2: player_3 was killed by the wolves last night. Their role is hidden by an illusionist. player_5 was stabbed by the serial killer last night. They were a speculator.
+[Day 1] Night of day 1: player_3 was killed by the wolves last night. They were a vigilante.
 
 -- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
 None.
 
 Today's discussion so far, as the speaker saw it:
-No messages yet.
+player_1: I'm the trailseer. On night 1 I followed player_8, and they visited no one, so there's no visit to read from that. I'll follow someone else tonight and report what I see.
 
 THE LINE:
-Two abstains in a row and nobody has given us anything to test. I'd like people to name who they'd actually lean toward, even loosely, so the vote isn't a coin flip. My pick today is player_8, since they've said the least and I want to hear why they're keeping quiet before anyone else's reasoning gets its turn.
+Player_1, if you follow player_8 again tonight and they visit someone, that tests your claim directly. I'm not ready to vote yet; I want to see who pushes a lynch with nothing behind it before I commit to a name.
 
 
-## Response for Case 140
+## Response for Case 99
 
 Rate each of the 1 items above. JSON format:
 ```json
 [
-  {"idx": 1, "key": "voices-08.on", "type": "open_floor_line", "kind": _}
+  {"idx": 1, "key": "voices-06.of", "type": "open_floor_line", "kind": _}
 ]
 ```
 
 ---
 
-# Case 144
+# Case 101
 
-### s144 (key `voices-01.off:3:player_7:1`)
+### s101 (key `voices-04.off:3:player_7:2`)
 
 Speaker: player_7, during the day's discussion.
 
 Earlier days (summary, most recent part):
 -- The game master's record (exact; it outranks anything a player or a summary says) --
 [Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
-[Day 1] Night of day 1: player_3 was stabbed by the serial killer last night. They were a illusionist. player_9 was killed by the wolves last night. Their role is hidden by an illusionist.
+[Day 1] Night of day 1: player_1 was killed by the wolves last night. Their role is hidden by an illusionist. player_10 was stabbed by the serial killer last night. They were a chanteuse.
 [Day 2] Here's the vote result for day 2:
-  player_1 voted to abstain
   player_2 voted to abstain
+  player_3 voted to abstain
   player_4 voted to abstain
   player_5 voted to abstain
   player_6 voted to abstain
   player_7 voted to abstain
   player_8 voted to abstain
-  player_10 voted to abstain
+  player_9 voted to abstain
 The town chose to abstain. No one is eliminated today.
-[Day 2] Night of day 2: player_2 was killed by the wolves last night. They were a sigilist. player_5 was stabbed by the serial killer last night. They were a chanteuse.
+[Day 2] Night of day 2: player_5 was attacked by the serial killer but was saved by the healer!
+
+-- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
+None.
+
+Today's discussion so far, as the speaker saw it:
+player_5: I'm the Investigator. Night 1 I checked player_1 and Night 2 I checked player_3, and both read Not suspicious, so neither is a wolf. The Illusionist is still alive among the rest of us, so I want to hear who is claiming what before we vote.
+player_9: player_5, you're claiming Investigator. Who else is claiming anything? I'd like to hear from the rest before we pick a lynch, since the only solid facts so far are the two deaths and the save on player_5. Let's get claims from everyone first.
+player_5: player_9, I answered already: I checked player_1 on night 1 and player_3 on night 2, both Not suspicious. I'm not asking for a lynch yet. Anyone who claims Investigator now is lying, since I'm the only one. Who has a night result they're willing to share?
+
+THE LINE:
+player_5's checks fit the record so far: player_1 was a wolf victim, not a wolf, and player_3 read clean. Before any lynch, I want the Investigator claim tested. Whoever is the Illusionist or Serial Killer can't be told apart yet, so I'd abstain today unless someone gives a concrete night result that conflicts with the record.
+
+
+## Response for Case 101
+
+Rate each of the 1 items above. JSON format:
+```json
+[
+  {"idx": 1, "key": "voices-04.of", "type": "open_floor_line", "kind": _}
+]
+```
+
+---
+
+# Case 102
+
+### s102 (key `voices-02.off:3:player_3:1`)
+
+Speaker: player_3, during the day's discussion.
+
+Earlier days (summary, most recent part):
+-- The game master's record (exact; it outranks anything a player or a summary says) --
+[Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
+[Day 1] Night of day 1: player_2 was killed by the wolves last night. They were a sigilist. player_8 was stabbed by the serial killer last night. They were a investigator.
+[Day 2] Here's the vote result for day 2:
+  player_1 voted to eliminate player_4
+  player_3 voted to eliminate player_4
+  player_4 voted to eliminate player_5
+  player_5 voted to eliminate player_4
+  player_6 voted to eliminate player_4
+  player_7 voted to eliminate player_4
+  player_9 voted to eliminate player_4
+  player_10 voted to eliminate player_4
+Player player_4 has been voted out and was a serial killer.
+[Day 2] Night of day 2: player_5 was attacked by the wolves but was saved by the healer!
+
+-- Claims made in the day discussion (claims, not facts; a note starting "Record:" or "Rules:" is an exact check by the game master; a plan said in the day binds no one: a player may choose a different target at night) --
+player_5: claimed trailseer (day 2).
+  Night 1: followed player_4; says they visited player_8 (a visit alone does not establish what they did there).
+player_4: claimed no role.
+  Night 1: went to player_9.
+
+-- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
+[Day 2] player_1, player_5, player_7 → player_4 (revealed serial killer, voted out day 2): player_5 argued a night 1 follow showed player_4 went to player_8, the stabbed player; player_1 said that contradicts player_4's player_9 visit; player_7 would vote player_4. Defense: player_4 said they visited player_9 on night 1 and nobody came to them, denied going to player_8, and refused to confirm a visit they did not make. Disputed: player_6 asked whether player_9 said who visited them and whether the follow shows other destinations; player_10 said they would not vote until one claim was checkable.
+[Day 2] player_4 (revealed serial killer, voted out day 2) → player_5: player_4 argued player_5 may not be the Trailseer, or may be a wolf who targeted player_4 with a follow claim, since player_4 says their visit was to player_9. Defense: player_5 repeated that the night 1 follow showed player_4 visited only player_8, and suggested player_4 could be a wolf-side Chanteuse whose block shows as no visit.
+
+Today's discussion so far, as the speaker saw it:
+player_5: Trailseer here, still the only one claiming it. Last night I was roleblocked, so my follow on player_9 didn't happen. Tonight I'm following player_9 again, and I'll post what I see if it's checkable.
+
+THE LINE:
+player_5, if you were roleblocked last night, then your night 1 follow on player_4 is the only real data we have, and it conflicts with player_4's player_9 claim. Tonight's follow on player_9 is useful, but only if you post what it shows. Whoever the Chanteuse blocks is worth noting too, since a block shows as no visit.
+
+
+## Response for Case 102
+
+Rate each of the 1 items above. JSON format:
+```json
+[
+  {"idx": 1, "key": "voices-02.of", "type": "open_floor_line", "kind": _}
+]
+```
+
+---
+
+# Case 105
+
+### s105 (key `voices-08.on:2:player_6:1`)
+
+Speaker: player_6, during the day's discussion.
+
+Earlier days (summary, most recent part):
+-- The game master's record (exact; it outranks anything a player or a summary says) --
+[Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
+[Day 1] Night of day 1: player_4 was stabbed by the serial killer last night. They were a chanteuse. player_10 was killed by the wolves last night. Their role is hidden by an illusionist.
 
 -- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
 None.
@@ -222,14 +197,14 @@ Today's discussion so far, as the speaker saw it:
 No messages yet.
 
 THE LINE:
-Both wolves are gone, so the Serial Killer is one of 1, 4, 6, 8, 10. Anyone with a Sentinel, Trailseer or Investigator result, please say it, even if it's partial. Two abstain days leave us with nothing to go on, so I'd rather name a concrete read than abstain again. I'm holding my bullets until we have a real conflict.
+Good morrow, all. Sadly we have no vote today and little to go on yet. I would like whoever holds a night result to share it plainly, so we can compare claims. I will keep my own counsel until I hear more.
 
 
-## Response for Case 144
+## Response for Case 105
 
 Rate each of the 1 items above. JSON format:
 ```json
 [
-  {"idx": 1, "key": "voices-01.of", "type": "open_floor_line", "kind": _}
+  {"idx": 1, "key": "voices-08.on", "type": "open_floor_line", "kind": _}
 ]
 ```

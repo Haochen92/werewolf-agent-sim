@@ -4,7 +4,7 @@
 
 The echo gate (`Agents/turn/echo_gate.py`) holds an open-floor line it judges a restatement or
 filler, so the table hears each point once. Its bar was set on open-floor lines that four blind
-Sonnet readers sorted into four kinds. You label 50 of those same lines, blind,
+Sonnet readers sorted into four kinds. You label all 65 of those same lines, blind,
 on the readers' scale. Your labels then measure two things:
 
 1. **The readers**: how often their kind matches yours (four-way, A / B / C / D).

@@ -19,6 +19,190 @@ answers file. The full guide, with worked examples, is `GUIDE.md`.
 
 ---
 
+# Case 23
+
+### s023 (key `voices-07.off:3:player_9:1`)
+
+Speaker: player_9, during the day's discussion.
+
+Earlier days (summary, most recent part):
+-- The game master's record (exact; it outranks anything a player or a summary says) --
+[Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
+[Day 1] Night of day 1: player_7 was attacked by the serial killer but was saved by the healer!
+[Day 2] Here's the vote result for day 2:
+  player_1 voted to abstain
+  player_2 voted to abstain
+  player_3 voted to abstain
+  player_4 voted to abstain
+  player_5 voted to eliminate player_2
+  player_6 voted to abstain
+  player_7 voted to abstain
+  player_8 voted to eliminate player_2
+  player_9 voted to abstain
+  player_10 voted to eliminate player_5
+The town chose to abstain. No one is eliminated today.
+[Day 2] Night of day 2: player_1 was killed by the wolves last night. Their role is hidden by an illusionist. player_5 was stabbed by the serial killer last night. They were a illusionist.
+
+-- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
+None.
+
+Today's discussion so far, as the speaker saw it:
+player_4: I'm the Sentinel. On night 2 I watched player_2 and saw player_10 come to them, so keep player_10 under the microscope.
+player_10: I'm the Trailseer. Last night I followed player_2, and they visited player_5. player_2, what did you go to player_5 for?
+player_2: Yes, I went to player_5 last night. I'm the Investigator and I checked them, and it came back Suspicious. That fits player_10's account of where I went. player_4, you saw player_10 come to me, so one of you is lying or the Trailseer is genuinely following. Who else is checking the Trailseer claim?
+player_8: player_2 and player_4 both say they saw the same visit to player_10, so I'd like each of you to say whether player_10's follow claim could be checked. player_10, if you followed player_2, did you learn only where player_2 went, or anything about who came to player_2? Those answers would separate the two stories.
+player_10: player_8, a follow only shows where the target went, never who came to them. So I know player_2 went to player_5 and nothing about who visited player_2. That's why player_4 seeing me come to player_2 fits: following is a visit. My night 1 follow on player_1 showed no visits.
+player_2: player_8, I'm the Investigator. I checked player_5 on night 2 and it came back Suspicious. So yes, I went to player_5, which matches player_10's follow. I can't see who came to me, so I can't back up player_4's watch. I'd like to see player_4 and player_10 push their claims further.
+player_4: player_8, I'm the Sentinel, and I'm claiming now. Night 1 I watched player_5 and no one came to them. Night 2 I watched player_2 and player_10 came to them. That confirms player_10 went to player_2, which fits player_10's follow account, and it also means player_2 was visited that night. I have one watch left.
+
+THE LINE:
+The three claims (player_2 check, player_4 watch, player_10 follow) fit together, so I'd test them against each other. Whoever is lying should be exposed by a second night's result. Players 3, 6 and 8 haven't pinned down a role yet, so I'd like to hear what they did on night 2.
+
+
+## Response for Case 23
+
+Rate each of the 1 items above. JSON format:
+```json
+[
+  {"idx": 1, "key": "voices-07.of", "type": "open_floor_line", "kind": _}
+]
+```
+
+---
+
+# Case 24
+
+### s024 (key `voices-07.on:2:player_7:1`)
+
+Speaker: player_7, during the day's discussion.
+
+Earlier days (summary, most recent part):
+-- The game master's record (exact; it outranks anything a player or a summary says) --
+[Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
+[Day 1] Night of day 1: player_7 was attacked by the serial killer but was saved by the healer!
+
+-- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
+None.
+
+Today's discussion so far, as the speaker saw it:
+player_3: Night 1 gave us a save on player_7, so the serial killer is active and can't be struck at night. Nobody has claimed anything yet. I'd like the Investigator, Sentinel or Trailseer to come forward with a check or watch, because one of those results is the only thing that will let us sort the table. Until then I have no vote to cast.
+player_5: Night 1 was a save on player_7, so whoever is holding a watch or follow should speak up with what they saw. I'd rather see a Sentinel or Trailseer claim with a named visitor than a vague 'nobody visited me'. Until someone gives a concrete result, I'm not voting on a name.
+
+THE LINE:
+Agreed the save tells us little until someone with a watch or follow posts a named visitor. Suggest anyone holding a Sentinel or Trailseer result post it now, even a blank one, so we can test claims against each other rather than against silence.
+
+
+## Response for Case 24
+
+Rate each of the 1 items above. JSON format:
+```json
+[
+  {"idx": 1, "key": "voices-07.on", "type": "open_floor_line", "kind": _}
+]
+```
+
+---
+
+# Case 25
+
+### s025 (key `voices-03.off:5:player_8:1`)
+
+Speaker: player_8, during the day's discussion.
+
+Earlier days (summary, most recent part):
+-- The game master's record (exact; it outranks anything a player or a summary says) --
+[Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
+[Day 1] Night of day 1: player_6 was killed by the wolves last night. Their role is hidden by an illusionist.
+[Day 2] Here's the vote result for day 2:
+  player_1 voted to abstain
+  player_2 voted to abstain
+  player_3 voted to abstain
+  player_4 voted to abstain
+  player_5 voted to abstain
+  player_7 voted to abstain
+  player_8 voted to abstain
+  player_9 voted to abstain
+  player_10 voted to abstain
+The town chose to abstain. No one is eliminated today.
+[Day 2] Night of day 2: player_4 was killed by the wolves last night. They were a necromancer.
+[Day 3] Here's the vote result for day 3:
+  player_1 voted to abstain
+  player_2 voted to abstain
+  player_3 voted to abstain
+  player_5 voted to eliminate player_3
+  player_7 voted to abstain
+  player_8 voted to abstain
+  player_9 voted to abstain
+  player_10 voted to abstain
+The town chose to abstain. No one is eliminated today.
+[Day 3] Night of day 3: player_10 was killed by the wolves last night. Their role is hidden by an illusionist. The Speculator has picked Town.
+[Day 4] Here's the vote result for day 4:
+  player_1 voted to eliminate player_5
+  player_2 voted to eliminate player_5
+  player_3 voted to eliminate player_5
+  player_5 voted to eliminate player_3
+  player_7 voted to eliminate player_5
+  player_8 voted to eliminate player_5
+  player_9 voted to eliminate player_3
+Player player_5 has been voted out and was a illusionist.
+[Day 4] Night of day 4: player_1 was killed by the wolves last night. They were a speculator.
+
+-- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
+[Day 4] player_2, player_3, player_8 → player_5 (revealed illusionist, voted out day 4): player_2 argued player_5's day 3 vote was the only elimination vote and had no basis. player_3 asked why player_5 put them up with no reason. player_8 argued the same. Defense: player_5 said its day 3 vote was a read on player_10 with no hard information. Said it is not pushing anyone today and asked abstainers for reasons.
+[Day 4] player_2, player_8 → player_7: player_2 argued player_7 abstained every day with no reason given. player_8 argued player_7 abstained three days running and should give at least one reason. Defense: player_7 said it abstained because it had nothing to go on and will not vote on a bare read. Asked player_9 to give its reason too.
+[Day 4] player_2, player_8 → player_9: player_2 argued player_9 abstained every day with no reason given. player_8 argued player_9 abstained three days running and should give at least one reason. Defense: player_9 said nobody has put up anything concrete, so it will not vote on a bare read. Asked holders of night roles to state what they would have learned.
+
+Today's discussion so far, as the speaker saw it:
+player_7: I'm the Investigator. I checked player_2 on night 1 and player_3 on night 3, and both read Not suspicious, so both are clear. That leaves the surviving wolf as player_8 or player_9, and I'll use my last check on whichever one looks worse.
+player_2: player_7, you say you checked me, and I'm town, so that result is fine. But a Chanteuse could claim Investigator too, and the clears would then point the table at 8 and 9. I'd like to hear from the other night roles before anyone votes on the Investigator claim.
+
+THE LINE:
+player_7, you say you checked player_2 on night 1 and player_3 on night 3, which is two checks, and then say you'll use your last check now. That's three. Which is it? If you're really the Investigator, explain that before anyone accepts the clears. I'd vote player_7 today on that count.
+
+
+## Response for Case 25
+
+Rate each of the 1 items above. JSON format:
+```json
+[
+  {"idx": 1, "key": "voices-03.of", "type": "open_floor_line", "kind": _}
+]
+```
+
+---
+
+# Case 29
+
+### s029 (key `voices-07.on:2:player_5:1`)
+
+Speaker: player_5, during the day's discussion.
+
+Earlier days (summary, most recent part):
+-- The game master's record (exact; it outranks anything a player or a summary says) --
+[Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
+[Day 1] Night of day 1: player_7 was attacked by the serial killer but was saved by the healer!
+
+-- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
+None.
+
+Today's discussion so far, as the speaker saw it:
+player_3: Night 1 gave us a save on player_7, so the serial killer is active and can't be struck at night. Nobody has claimed anything yet. I'd like the Investigator, Sentinel or Trailseer to come forward with a check or watch, because one of those results is the only thing that will let us sort the table. Until then I have no vote to cast.
+
+THE LINE:
+Night 1 was a save on player_7, so whoever is holding a watch or follow should speak up with what they saw. I'd rather see a Sentinel or Trailseer claim with a named visitor than a vague 'nobody visited me'. Until someone gives a concrete result, I'm not voting on a name.
+
+
+## Response for Case 29
+
+Rate each of the 1 items above. JSON format:
+```json
+[
+  {"idx": 1, "key": "voices-07.on", "type": "open_floor_line", "kind": _}
+]
+```
+
+---
+
 # Case 30
 
 ### s030 (key `voices-03.on:5:player_4:1`)
@@ -48,182 +232,5 @@ Rate each of the 1 items above. JSON format:
 ```json
 [
   {"idx": 1, "key": "voices-03.on", "type": "open_floor_line", "kind": _}
-]
-```
-
----
-
-# Case 31
-
-### s031 (key `voices-04.off:5:player_3:2`)
-
-Speaker: player_3, during the day's discussion.
-
-Earlier days (summary, most recent part):
-lves and the serial killer last night. Their role is hidden by an illusionist.
-
--- Claims made in the day discussion (claims, not facts; a note starting "Record:" or "Rules:" is an exact check by the game master; a plan said in the day binds no one: a player may choose a different target at night) --
-player_5: claimed investigator (day 3).
-  Night 1: checked player_1, says they read Not suspicious.
-  Night 2: checked player_3, says they read Not suspicious.
-player_9: claimed healer (day 4).
-  Night 2: protected player_5, says they saved them from an attack. Record: player_5 was attacked and saved by the healer that night.
-  Night 3: protected player_5, says they saved them from an attack. Record: player_5 was attacked and saved by the healer that night.
-player_8: claimed trailseer (day 4). Record: revealed as trailseer when they were voted out on day 4, as claimed.
-  Night 1: followed player_10; says they visited player_7 (a visit alone does not establish what they did there).
-  Night 2: followed player_3; says they visited no one.
-  Night 3: followed player_9; says they visited player_5 (a visit alone does not establish what they did there).
-player_6: claimed sentinel (day 4).
-  Night 1: watched player_2; says no one visited them.
-  Night 3: watched player_9; says player_8 visited them (a visit alone does not establish a visitor's role or what they did).
-player_7: claimed sigilist (day 4).
-  Night 1: says they did not act.
-
--- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
-[Day 4] player_6, player_7, player_9, player_5 → player_8 (revealed trailseer, voted out day 4): player_6 wanted player_8 to answer the night 1 question. player_7 and player_9 argued player_8's night 1 claim lacks support, since player_7 got no block or visit. player_5 said that would make it wrong. Defense: player_8 stood by the night 1 follow showing player_10 visiting player_7. Said a block only shows if it takes, so player_7 may have been unblocked. Asked player_7 to check. Disputed: player_6 confirmed the night 3 follow of player_9 via their own watch, and player_9 called that visit true. player_2 pressed player_8 to answer the night 1 question before any vote.
-[Day 4] player_8 (revealed trailseer, voted out day 4) → player_7: player_8 argued player_7's no-message argument fails because a block shows only if it takes. player_8 asked who stabbed player_10 on night 1 if not player_7. Defense: player_7 said they took no action on night 1 and cannot say who the serial killer was. Argued a chanteuse visit always produces a block message, so no message means no visit.
-[Day 4] player_3 → player_6: player_3 asked how player_6 learned of the night 3 visit to player_9, since only a watch or follow shows it. Asked whether player_6 holds a role that would give that knowledge. Defense: player_6 said they are the sentinel, watched player_9 on night 3 and saw player_8 come to them, and watched player_2 on night 1 with no visitors.
-
-Today's discussion so far, as the speaker saw it:
-player_2: player_9's healer claim is the only one that has stood unchallenged, and player_5's story that player_9 saved them on night 3 is something I'd like to see tested. player_6, your night 3 watch corroborated by player_8's will is the strongest piece of evidence we have, so I'd lean on that for now. Who else has a night result that can be cross-checked?
-player_4: player_9's healer claim is gone with them, so nothing about player_5 can be checked against it now. player_5's check claim and player_6's watch are the two results we can test. I'd like player_5 to say what they read on player_3 and whether player_3 has a claim to back it.
-player_5: As I said earlier, I checked player_3 on night 2 and they read Not suspicious. player_3 has made no role claim, so I can't add more on them. Both my checks are used, so I'm not holding anything else. player_6 and player_7 have claimed roles; their night details are the ones we can test.
-
-THE LINE:
-player_6, your night 3 watch on player_9 is the only result that's been checked, and it checks out via player_8's will. But that only confirms player_8 went to player_9, not that you're the Sentinel. player_7, you say you took no action on night 1. If you're the sigilist, a sigil on someone who didn't attack would show as no effect, so could you say who you placed one on, if anyone?
-
-
-## Response for Case 31
-
-Rate each of the 1 items above. JSON format:
-```json
-[
-  {"idx": 1, "key": "voices-04.of", "type": "open_floor_line", "kind": _}
-]
-```
-
----
-
-# Case 33
-
-### s033 (key `voices-07.off:2:player_3:1`)
-
-Speaker: player_3, during the day's discussion.
-
-Earlier days (summary, most recent part):
--- The game master's record (exact; it outranks anything a player or a summary says) --
-[Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
-[Day 1] Night of day 1: player_7 was attacked by the serial killer but was saved by the healer!
-
--- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
-None.
-
-Today's discussion so far, as the speaker saw it:
-No messages yet.
-
-THE LINE:
-Nothing to go on yet, so I'll ask for claims with specifics. Night 1 the serial killer hit player_7 and the healer saved them, so the healer is somewhere in the room. Anyone who holds a night result, say what you saw and who you watched or followed. I'm not voting anyone today without a read.
-
-
-## Response for Case 33
-
-Rate each of the 1 items above. JSON format:
-```json
-[
-  {"idx": 1, "key": "voices-07.of", "type": "open_floor_line", "kind": _}
-]
-```
-
----
-
-# Case 38
-
-### s038 (key `voices-05.off:6:player_2:1`)
-
-Speaker: player_2, during the day's discussion.
-
-Earlier days (summary, most recent part):
-them from attacks. Disputed: player_7 said both players cannot have saved player_9 on the same night and asked player_4 to state each night's save.
-[Day 4] player_4 (revealed healer, voted out day 4) → player_7 (revealed chanteuse, killed night 4): player_4 said player_7's Healer claim is false because player_4 was the one protecting player_9 on nights 2 and 3. player_4 also said player_7 has been silent about their night. Defense: player_7 said they protected player_5 on night 1 and player_9 on nights 2 and 3. player_7 asked player_4 to say which saves they made each night. Disputed: player_8 said their night 3 watch on player_7 saw no visitors, so player_7 did not carry the night 3 kill and was not healer that night.
-[Day 4] player_2, player_4 (revealed healer, voted out day 4) → player_8: player_2 said player_8's night 2 list names dead player_10 and asked for an explanation. player_4 said the list may be off because it names player_10. Defense: player_8 said dead player_10 cannot be a living visitor, so that name is the Necromancer checking player_9 through a dead Investigator's body. The other three names are real visitors. Disputed: player_1 asked that player_8's list be tested before anyone votes.
-[Day 4] player_1 (revealed illusionist, voted out day 5) → player_5: player_1 said player_5's Sigilist claim is unproven. player_5 has shown no placed sigil and has not said what they did on nights 1 and 2. Defense: player_5 said they are the real Sigilist, placed no sigils so player_1's claim is false, and asked why player_1's only action was a sigil on a non-attacker. Disputed: player_7 asked both Sigilist claimants to say where their sigils went.
-[Day 5] player_1 (revealed illusionist, voted out day 5), player_9 → player_5: player_1 argued player_5 claims sigilist but has not said where their night 1 or 2 sigils went. player_9 said they lean player_5 for the same reason. Defense: player_5 said they placed no sigils on nights 1 or 2, so have none to show, and both sigils are unspent. player_5 also said player_1's night 2 visit fits no real Sigilist.
-[Day 5] player_5 → player_1 (revealed illusionist, voted out day 5): player_5 argued player_1's claimed night 2 sigil on player_9 is a visit that player_8's watch shows, and that a visit like that does not fit a real Sigilist. Defense: player_1 argued the night 2 visit was the sigil itself, since placing a sigil is a visit, and the sigil had no effect, matching player_8's list.
-[Day 5] player_1 (revealed illusionist, voted out day 5) → player_9: player_1 said whoever is the real Trailseer should explain what player_9's night 4 follow would have shown before the block, questioning the Trailseer claim. Defense: player_9 said their night 4 follow on player_1 was roleblocked, so they learned nothing. Their night 2 follow on player_4 showed player_4 going to them, which fits a save. Disputed: player_5 argued player_9's night 1 follow matching player_10's check on player_5 is a point in player_9's favour.
-
-Today's discussion so far, as the speaker saw it:
-No messages yet.
-
-THE LINE:
-Four alive, and the necromancer is one of player_3 or player_6, so we have to get it right today. player_3 abstained twice and has never said what they did at night. I'd vote player_3 if we vote now, but I want a claim from both of them before anyone locks in.
-
-
-## Response for Case 38
-
-Rate each of the 1 items above. JSON format:
-```json
-[
-  {"idx": 1, "key": "voices-05.of", "type": "open_floor_line", "kind": _}
-]
-```
-
----
-
-# Case 47
-
-### s047 (key `voices-08.off:4:player_5:1`)
-
-Speaker: player_5, during the day's discussion.
-
-Earlier days (summary, most recent part):
-wolves last night. Their role is hidden by an illusionist.
-[Day 2] Here's the vote result for day 2:
-  player_1 voted to eliminate player_6
-  player_2 voted to abstain
-  player_3 voted to eliminate player_6
-  player_5 voted to abstain
-  player_6 voted to eliminate player_7
-  player_7 voted to eliminate player_6
-  player_8 voted to eliminate player_3
-  player_9 voted to eliminate player_7
-Player player_6 has been voted out and was a sigilist.
-[Day 2] Night of day 2: player_3 was attacked by the wolves and the serial killer last night. Their role is hidden by an illusionist.
-[Day 3] Here's the vote result for day 3:
-  player_1 voted to eliminate player_8
-  player_2 voted to eliminate player_7
-  player_5 voted to abstain
-  player_7 voted to eliminate player_2
-  player_8 voted to eliminate player_7
-  player_9 voted to eliminate player_1
-Player player_7 has been voted out and was a investigator.
-The record of player_7, the investigator: night 1, checked player_5: Not suspicious; night 2, checked player_3: Not suspicious.
-[Day 3] Night of day 3: player_1 was attacked by the wolves and the serial killer last night. They were a sentinel. The record of player_1, the sentinel: night 1, watched player_6; saw no one; night 2, watched player_7; saw player_2 and player_3 visit them.
-
--- Claims made in the day discussion (claims, not facts; a note starting "Record:" or "Rules:" is an exact check by the game master; a plan said in the day binds no one: a player may choose a different target at night) --
-player_3: claimed healer (day 2).
-  Night 1: says they tried to protect player_7 and were roleblocked.
-player_1: claimed sentinel (day 3). Record: revealed as sentinel when they died on night 3, as claimed.
-  Night 2: watched player_7; says player_2 and player_3 visited them (a visit alone does not establish a visitor's role or what they did).
-player_7: claimed investigator (day 3). Record: revealed as investigator when they were voted out on day 3, as claimed.
-  Night 1: checked player_5, says they read Not suspicious.
-  Night 2: checked player_3, says they read Not suspicious.
-
--- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
-[Day 2] player_6 (revealed sigilist, voted out day 2) → player_7 (revealed investigator, voted out day 3): player_6 argued that player_7 is pushing for votes without naming a lynch target. Defense: player_7 said they had no lynch yet, since the only thing to test is player_3's claim, and waiting for tonight's report beats guessing.
-[Day 2] player_6 (revealed sigilist, voted out day 2), player_7 (revealed investigator, voted out day 3) → player_3: player_6 and player_7 asked player_3 to name tonight's protection target before the report, so a save could be checked against the attack. Defense: player_3 refused to name tonight's target before the report, said night 1 protection was blocked, and said tonight's report is the test. player_3 also claimed player_4 visited them before dying.
-
-Today's discussion so far, as the speaker saw it:
-No messages yet.
-
-THE LINE:
-Player_1's night 2 watch said player_2 and player_3 visited player_7. Player_3 is now dead, so only player_2 can be checked against that. player_2, what did you do on night 2, and who did you go to?
-
-
-## Response for Case 47
-
-Rate each of the 1 items above. JSON format:
-```json
-[
-  {"idx": 1, "key": "voices-08.of", "type": "open_floor_line", "kind": _}
 ]
 ```

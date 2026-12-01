@@ -43,8 +43,8 @@ SOURCE_DIR = Path("evidence/gameplay/data/silence_calibration")
 OUT_DIR = Path("evidence/evaluation/labeling/owner_checks/echo_gate")
 """Where the packet is written."""
 SEED = 20261023
-LINES_PER_STRATUM = 25
-"""25 lines from each stratum: 50 of the 65."""
+LINES_PER_STRATUM = 65
+"""65 asks for more than either stratum holds, so every one of the 65 lines is drawn."""
 EXPORT_BATCH_SIZE = 5
 """Lines per export batch (each line is its own case)."""
 
@@ -77,7 +77,7 @@ GUIDE_TEXT = f"""# Owner check: the echo gate
 
 The echo gate (`Agents/turn/echo_gate.py`) holds an open-floor line it judges a restatement or
 filler, so the table hears each point once. Its bar was set on open-floor lines that four blind
-Sonnet readers sorted into four kinds. You label {2 * LINES_PER_STRATUM} of those same lines, blind,
+Sonnet readers sorted into four kinds. You label all 65 of those same lines, blind,
 on the readers' scale. Your labels then measure two things:
 
 1. **The readers**: how often their kind matches yours (four-way, A / B / C / D).

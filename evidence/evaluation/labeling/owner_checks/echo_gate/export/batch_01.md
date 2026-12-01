@@ -51,6 +51,40 @@ Rate each of the 1 items above. JSON format:
 
 ---
 
+# Case 10
+
+### s010 (key `voices-03.on:5:player_2:1`)
+
+Speaker: player_2, during the day's discussion.
+
+Earlier days (summary, most recent part):
+yer_4 had barely spoken on day 1, called it a thin read, and said they would hear player_4 out before voting again. Disputed: player_10 asked player_7 whether the vote on player_9 rests on anything beyond the same thin day-2 push.
+[Day 3] player_2 → player_10: player_2 argued player_10 pushed a single day-2 lynch and asked them to explain why before a vote. Defense: player_10 said they did not push anyone on day 2 and abstained, and that the sentinel's watch on them showed no visitors on night 1. (Game record shows player_10 voted to eliminate player_1 on day 2.)
+[Day 3] player_10, player_9 (revealed chanteuse, voted out day 4) → player_7: player_10 asked player_7 whether the vote on player_9 rests on more than the day-2 lynch. player_9 asked the same question about player_7's vote.
+[Day 3] player_1 → player_8: player_1 asked player_8 to say whether they are the vigilante and to name the night they would shoot and why they are holding fire. Defense: player_8 said they held fire on nights 1 and 2, are not claiming yet, and need a real contradiction between two claims before shooting.
+[Day 3] player_1 → player_4: player_1 argued player_4 has been targeted twice without saying anything and should answer directly. Defense: player_4 said they will not claim a role on a thin read, would not name a night they would shoot, and want someone to make a concrete claim first.
+[Day 4] player_7, player_2 → player_9 (revealed chanteuse, voted out day 4): player_7 said player_9 read Suspicious on night 3, so a wolf; player_2 said that check is the only hard result and a Suspicious healer read would be strange. Defense: player_9 claimed to be the healer, protecting player_8 on night 2 and player_2 on night 3 with no attacks, and said one Suspicious read should not decide a lynch. Disputed: player_7 argued player_9's save on player_2 could not stop the night 3 kill on player_10, and only a Chanteuse or Illusionist fits that claim.
+[Day 4] player_5 (revealed illusionist, killed night 4) → player_9 (revealed chanteuse, voted out day 4): player_5 argued player_9's healer claim cannot stand because player_10 was shown to be the healer; later said they spoke too quickly and nothing was announced. Defense: player_9 said player_10's role was hidden with no announced reveal, kept the healer claim, and asked player_5 for their night 1 and 2 results. Disputed: player_5 withdrew the premise, saying nothing was announced about player_10's role, and asked how saves work when no attack came.
+[Day 4] player_9 (revealed chanteuse, voted out day 4) → player_7: player_9 argued that if player_7 checked them Suspicious one of them is lying, and asked why an investigator would wait until day 4 to check someone. Defense: player_7 said they checked player_9 on night 3 and got Suspicious, was blocked on night 2, and preferred a Suspicious read to a guess. Disputed: player_2 said player_7's check is the only hard result on the table, and a Suspicious read on a real healer would be strange.
+
+Today's discussion so far, as the speaker saw it:
+player_8: I'm the vigilante. I held fire on nights 1 and 2, was roleblocked on night 3, and shot player_5 on night 4. I have one bullet left.
+
+THE LINE:
+player_8's claim fits the record: player_5 was shot on night 4, and a shot is the only attack that night. That is consistent, but it is not proof. player_1 and player_4 have both avoided a role claim, so I want a concrete answer from each. If either of you has a night result, say it now so we can check it against the board. My vote leans player_4 for now, mostly for the dodging.
+
+
+## Response for Case 10
+
+Rate each of the 1 items above. JSON format:
+```json
+[
+  {"idx": 1, "key": "voices-03.on", "type": "open_floor_line", "kind": _}
+]
+```
+
+---
+
 # Case 12
 
 ### s012 (key `voices-05.on:4:player_1:1`)
@@ -200,63 +234,5 @@ Rate each of the 1 items above. JSON format:
 ```json
 [
   {"idx": 1, "key": "voices-06.of", "type": "open_floor_line", "kind": _}
-]
-```
-
----
-
-# Case 15
-
-### s015 (key `voices-07.on:3:player_8:2`)
-
-Speaker: player_8, during the day's discussion.
-
-Earlier days (summary, most recent part):
--- The game master's record (exact; it outranks anything a player or a summary says) --
-[Day 1] There is no vote on day 1, so no one voted and no one is eliminated.
-[Day 1] Night of day 1: player_7 was attacked by the serial killer but was saved by the healer!
-[Day 2] Here's the vote result for day 2:
-  player_1 voted to abstain
-  player_2 voted to eliminate player_3
-  player_3 voted to abstain
-  player_4 voted to abstain
-  player_5 voted to eliminate player_2
-  player_6 voted to abstain
-  player_7 voted to abstain
-  player_8 voted to eliminate player_3
-  player_9 voted to abstain
-  player_10 voted to abstain
-The town chose to abstain. No one is eliminated today.
-[Day 2] Night of day 2: player_3 was killed by the wolves last night. Their role is hidden by an illusionist. player_5 was stabbed by the serial killer last night. They were a illusionist.
-
--- Accusations in the day discussion (a summariser's account of what players argued; claims, not facts) --
-None.
-
-Today's discussion so far, as the speaker saw it:
-player_4: Right then, I'm the Sentinel. Last night I watched player_3 and saw player_1, player_5 and player_10 come to them.
-player_1: player_4's report checks out on my end: I did go to player_3 on night 2. That makes player_10's visit to player_3 the interesting part. It was seen, so it wasn't the carrier's kill. player_10, what were you doing there?
-player_10: player_1, I did not visit player_3 on night 2. Whatever player_4's report says about my name, I was not at player_3's door that night. Player_4, if you saw me come to player_3, can you say how that matches what the record shows about player_5's visit?
-player_4: player_10, my watch on player_3 is what it is: you came to them that night, along with player_1 and player_5. I'm not going to argue the names. Player_5 was the illusionist, so their visit is the conceal, and that's why the kill itself didn't show. So what were you visiting player_3 for, if not the kill?
-player_10: player_4, I did not go to player_3 on night 2. I followed player_3 that night and they visited no one, and I went nowhere near their door. A Sentinel watch on player_3 wouldn't show me coming there, so either your report is wrong or it's made up. player_1, you say you went to player_3; what was your reason?
-player_1: player_10, I went to player_3 on night 2 because I'm the Investigator and I checked them. They came back Not suspicious, so player_3 is not a wolf. That's the reason I was there. If you only followed player_3, you wouldn't be at their door, so explain what brought player_4's watch to show you visiting them.
-player_10: player_1, I didn't go to player_3's door, I followed them and they visited no one. That's the true bit: a follow shows where the follower went, and I went to player_3, which is exactly why player_4's watch caught me. So player_4 seems to be telling the truth on my name. Your Investigator claim is the one that doesn't fit, since a check means you visited player_3 too, and that's a visit I can't see from here.
-player_1: Yes, I'm the Investigator. I checked player_3 on night 2: Not suspicious, so they're not a wolf. player_10, following someone is a visit to them, so 'I did not visit player_3' and 'I followed player_3' can't both be true. Which is it?
-player_4: player_10, you can't have it both ways. My watch showed you at player_3's door, and a follow doesn't stop at the door, so 'I followed them and they visited no one' still means you went to them. Did you check player_3 or follow them? Pick one. Player_1, your check claim is also unverified, so I'd like to see the vote on the next lynch before I trust either of you.
-player_10: player_4, you're right, and I was wrong to deny it. I followed player_3 on night 2, and a follow is a visit, so your watch caught me. They visited no one that night. That means your report checks out on my name, and player_1's check on player_3 fits too. Let's see who gets the next lynch.
-player_9: player_10, you first denied going to player_3, then said you followed them. Both can't be the whole truth, and you only changed once pressed. I'd lean toward you for the next lynch unless you give a cleaner account of why you were at player_3's door.
-player_10: player_9, fair to press me. I first said I didn't go to player_3, which was a muddle on my part. What I did was follow player_3 on night 2, and they visited no one. That's why player_4's watch caught me. I'd rather see who people vote for than lean on this, so I'm not pushing anyone yet.
-player_6: player_10, your account has moved twice: first no visit, then a follow that you say ended in a visit to player_3. A Trailseer following player_3 would be seen there, so the follow story is possible, but you need to say which role you hold if that is what you did. Until then I'd vote player_10 with a stated reason: the changing account.
-player_10: player_6, fair question. I'm the Trailseer. Night 1 I followed player_1 and they visited no one. Night 2 I followed player_3, and they visited no one too. That's why my night 2 visit showed up on player_4's watch. Check those against the claims and we'll see who's lying.
-
-THE LINE:
-player_10's account has moved twice now, and player_4's watch lines up with the follow story. I'd like player_4 and player_1 to say whether they trust player_10's Trailseer claim before we pick a lynch. Looking at the record, the vote should go to whoever has the least consistent account.
-
-
-## Response for Case 15
-
-Rate each of the 1 items above. JSON format:
-```json
-[
-  {"idx": 1, "key": "voices-07.on", "type": "open_floor_line", "kind": _}
 ]
 ```

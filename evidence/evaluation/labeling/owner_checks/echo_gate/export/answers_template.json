@@ -8,6 +8,12 @@
       "note": ""
     },
     {
+      "case_index": 10,
+      "key": "voices-03.on:5:player_2:1",
+      "label": null,
+      "note": ""
+    },
+    {
       "case_index": 12,
       "key": "voices-05.on:4:player_1:1",
       "label": null,
@@ -32,6 +38,12 @@
       "note": ""
     },
     {
+      "case_index": 16,
+      "key": "voices-07.on:3:player_6:2",
+      "label": null,
+      "note": ""
+    },
+    {
       "case_index": 17,
       "key": "voices-03.off:2:player_9:1",
       "label": null,
@@ -40,6 +52,18 @@
     {
       "case_index": 18,
       "key": "voices-04.on:4:player_6:1",
+      "label": null,
+      "note": ""
+    },
+    {
+      "case_index": 22,
+      "key": "voices-02.on:3:player_7:1",
+      "label": null,
+      "note": ""
+    },
+    {
+      "case_index": 23,
+      "key": "voices-07.off:3:player_9:1",
       "label": null,
       "note": ""
     },
@@ -80,8 +104,20 @@
       "note": ""
     },
     {
+      "case_index": 37,
+      "key": "voices-05.on:2:player_8:1",
+      "label": null,
+      "note": ""
+    },
+    {
       "case_index": 38,
       "key": "voices-05.off:6:player_2:1",
+      "label": null,
+      "note": ""
+    },
+    {
+      "case_index": 41,
+      "key": "voices-02.on:4:player_1:2",
       "label": null,
       "note": ""
     },
@@ -110,8 +146,26 @@
       "note": ""
     },
     {
+      "case_index": 57,
+      "key": "voices-02.on:3:player_6:1",
+      "label": null,
+      "note": ""
+    },
+    {
       "case_index": 62,
       "key": "voices-08.off:3:player_5:1",
+      "label": null,
+      "note": ""
+    },
+    {
+      "case_index": 65,
+      "key": "voices-06.on:2:player_1:2",
+      "label": null,
+      "note": ""
+    },
+    {
+      "case_index": 67,
+      "key": "voices-08.off:2:player_5:1",
       "label": null,
       "note": ""
     },
@@ -134,6 +188,12 @@
       "note": ""
     },
     {
+      "case_index": 75,
+      "key": "voices-04.off:4:player_2:2",
+      "label": null,
+      "note": ""
+    },
+    {
       "case_index": 77,
       "key": "voices-04.off:2:player_3:1",
       "label": null,
@@ -142,6 +202,12 @@
     {
       "case_index": 78,
       "key": "voices-06.off:2:player_7:1",
+      "label": null,
+      "note": ""
+    },
+    {
+      "case_index": 81,
+      "key": "voices-04.on:3:player_2:2",
       "label": null,
       "note": ""
     },
@@ -166,6 +232,12 @@
     {
       "case_index": 93,
       "key": "voices-03.off:3:player_10:1",
+      "label": null,
+      "note": ""
+    },
+    {
+      "case_index": 94,
+      "key": "voices-03.off:5:player_3:2",
       "label": null,
       "note": ""
     },
@@ -230,6 +302,12 @@
       "note": ""
     },
     {
+      "case_index": 122,
+      "key": "voices-02.off:4:player_5:1",
+      "label": null,
+      "note": ""
+    },
+    {
       "case_index": 123,
       "key": "voices-03.on:3:player_5:1",
       "label": null,
@@ -266,6 +344,12 @@
       "note": ""
     },
     {
+      "case_index": 142,
+      "key": "voices-03.on:4:player_5:2",
+      "label": null,
+      "note": ""
+    },
+    {
       "case_index": 144,
       "key": "voices-01.off:3:player_7:1",
       "label": null,
@@ -280,6 +364,12 @@
     {
       "case_index": 146,
       "key": "voices-08.off:2:player_1:2",
+      "label": null,
+      "note": ""
+    },
+    {
+      "case_index": 148,
+      "key": "voices-06.on:3:player_10:2",
       "label": null,
       "note": ""
     },

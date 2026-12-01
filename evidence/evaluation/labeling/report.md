@@ -65,7 +65,7 @@ Three models labelled 863 cases. Review began with the 244 split decisions. Disc
 
 The review covered 617 cases; 246 unanimous keeps remained accepted without review. The reversals came from an owner-and-model review, not an independent benchmark. They showed why review must include agreed cases before consensus can justify accepting labels automatically.
 
-A later relevance-labelling panel mixed vendors but still produced groups of models that disagreed with one another, without a human check of that round. The detailed review, later panels and resulting protocol are in [the labelling record](experiment_log.md), §3a–3c, and [Why unanimous model labels still needed review](../../../writeup/evaluation/reference_labels/model_panel_review.md).
+A later relevance-labelling panel mixed vendors but still produced groups of models that disagreed with one another, without a human check of that round. The detailed review, later panels and resulting protocol are in [the labelling record](experiment_log.md), §3a–3c, and [Why unanimous model labels still needed review](../../../writeup/5_evaluation/reference_labels/model_panel_review.md).
 
 Model assistance can also propose reference answers for an existing evaluator. For the ten-player memory store, model readers identified 65 groups of duplicate lessons. Those groups became reference cases for a dry run of the dedup judge. They belong here because their answers were used to check another evaluator; their human validation remains outstanding. The original construction is recorded in [the v8 memory log](../../memory_system/v8/experiment_log.md).
 
