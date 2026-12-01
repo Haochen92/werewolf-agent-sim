@@ -30,5 +30,5 @@
 <text x="44" y="488" font-size="16" font-weight="bold" fill="#111827" text-anchor="start">The guard (syncPending)</text>
 <text x="44" y="514" font-size="14.5" fill="#1f2937" text-anchor="start">A status may change a request only if it could have seen it: request seq ≤ the status&#x27;s last_seq.</text>
 <text x="44" y="537" font-size="14.5" fill="#1f2937" text-anchor="start">Here 120 &gt; 118, so the late answer is ignored and the turn stays open; the next poll confirms it.</text>
-<text x="44" y="560" font-size="14.5" fill="#1f2937" text-anchor="start">The same check stops an older status copying the previous turn&#x27;s passed deadline onto the new one.</text>
+<text x="44" y="560" font-size="14.5" fill="#1f2937" text-anchor="start">The status no longer touches the deadline: the stream&#x27;s deadline message carries it (2026-11-23).</text>
 </svg>

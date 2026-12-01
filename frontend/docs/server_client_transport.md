@@ -843,6 +843,15 @@ dawn's deaths.
 knowledge only, one padded unit per living seat since 2026-10-11, so the ban above on progress
 read from the engine stands (`event_derivation.md`, "Ephemeral pacing channel").]
 
+[2026-11-23: a second ephemeral message, `turn_deadline` on the `deadline` channel
+(`server/schemas/events.py::TurnDeadline`), carries the deadline now in force for a seat's
+open turn, to that seat's own streams only. `input_request.deadline` is the value the turn was
+asked with and is never rewritten, while the seat's clock moves afterwards
+(`server/game/seat_clocks.py`), so the page counts down to the latest `turn_deadline` and
+reads the event's field only to know whether the turn is timed. Before this, a player who came
+back to a game that had waited with nobody connected had their turn shut by the old deadline
+(`improvements.md` row 67).]
+
 This is the general division of labor at its sharpest: **the wire promises truth and order;
 pacing and drama are the client's job** — the dawn-reveal beat (client may hold rendering
 night deaths until the dawn `phase_change`), the typewriter effect, and the night-idle

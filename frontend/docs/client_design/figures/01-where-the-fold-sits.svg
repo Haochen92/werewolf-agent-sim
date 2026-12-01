@@ -57,23 +57,23 @@
 
   <!-- replay -->
   <rect x="396" y="302" width="290" height="102" rx="10" class="store"/>
-  <text x="412" y="328" class="h">Replay: the fold cache</text>
-  <text x="412" y="350" class="s">the same fold, run up to the scene</text>
-  <text x="412" y="367" class="s">the viewer is on (figure 5)</text>
-  <text x="412" y="390" class="c">ReplayTheatre · createFoldCache</text>
+  <text x="412" y="328" class="h">The stage&#x27;s fold cache</text>
+  <text x="412" y="350" class="s">the same fold, run up to the beat on</text>
+  <text x="412" y="367" class="s">screen; live and replay (figures 5, 8)</text>
+  <text x="412" y="390" class="s">fed by the store&#x27;s events, or the replay</text>
 
   <!-- readers -->
   <path d="M686,196 L752,196" class="arrow"/>
   <path d="M686,350 L752,350" class="arrow"/>
   <rect x="756" y="64" width="190" height="340" rx="10" class="box"/>
   <text x="772" y="92" class="h">The stage</text>
-  <text x="772" y="116" class="s">Components read the</text>
-  <text x="772" y="133" class="s">slice of the view they</text>
-  <text x="772" y="150" class="s">draw: seat strip,</text>
-  <text x="772" y="167" class="s">transcript, ballots.</text>
+  <text x="772" y="116" class="s">Scenes draw the view</text>
+  <text x="772" y="133" class="s">at the beat on screen;</text>
+  <text x="772" y="150" class="s">the turn and notices</text>
+  <text x="772" y="167" class="s">read the store&#x27;s view.</text>
   <text x="772" y="204" class="c">beatsFor</text>
   <text x="772" y="224" class="s">cuts the log into</text>
-  <text x="772" y="241" class="s">scenes, each naming</text>
+  <text x="772" y="241" class="s">beats, each naming</text>
   <text x="772" y="258" class="s">how far into the log</text>
   <text x="772" y="275" class="s">it shows.</text>
 
