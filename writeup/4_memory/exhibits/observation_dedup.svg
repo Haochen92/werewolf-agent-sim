@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 546" width="720" height="546" font-family="Helvetica, Arial, sans-serif">
+<title>Deduplicating a new observation: metadata filtering, candidate retrieval, full-text comparison, then retain, discard or an LLM judge</title>
+<rect width="720" height="546" fill="#ffffff"/>
+
+<!-- Steps -->
+<rect x="130" y="16" width="460" height="62" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="360" y="42" font-size="15" font-weight="bold" text-anchor="middle" fill="#374151">New observation</text>
+<text x="360" y="62" font-size="13" text-anchor="middle" fill="#333">Situation · action · outcome</text>
+<path d="M360,78 L360,102" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,103 355,94 365,94" fill="#4b5563"/>
+
+<rect x="130" y="104" width="460" height="62" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="360" y="130" font-size="15" font-weight="bold" text-anchor="middle" fill="#374151">Structured metadata filtering</text>
+<text x="360" y="150" font-size="13" text-anchor="middle" fill="#333">Same role and phase; materially different circumstances excluded</text>
+<path d="M360,166 L360,190" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,191 355,182 365,182" fill="#4b5563"/>
+
+<rect x="130" y="192" width="460" height="62" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="360" y="218" font-size="15" font-weight="bold" text-anchor="middle" fill="#374151">Semantic candidate retrieval</text>
+<text x="360" y="238" font-size="13" text-anchor="middle" fill="#333">Up to five nearest situations among the entries that remain</text>
+<path d="M360,254 L360,278" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,279 355,270 365,270" fill="#4b5563"/>
+
+<rect x="130" y="280" width="460" height="62" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="360" y="306" font-size="15" font-weight="bold" text-anchor="middle" fill="#374151">Full-text embedding comparison</text>
+<text x="360" y="326" font-size="13" text-anchor="middle" fill="#333">Compare situation, action and outcome</text>
+
+<!-- Three-way branch -->
+<path d="M360,342 L360,372 M120,372 L600,372 M120,372 L120,438 M360,372 L360,438 M600,372 L600,438" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="120,439 115,430 125,430" fill="#4b5563"/>
+<polygon points="360,439 355,430 365,430" fill="#4b5563"/>
+<polygon points="600,439 595,430 605,430" fill="#4b5563"/>
+<rect x="68" y="390" width="104" height="22" fill="#ffffff"/>
+<text x="120" y="406" font-size="13" text-anchor="middle" fill="#333">Low similarity</text>
+<rect x="322" y="390" width="76" height="22" fill="#ffffff"/>
+<text x="360" y="406" font-size="13" text-anchor="middle" fill="#333">Uncertain</text>
+<rect x="534" y="390" width="132" height="22" fill="#ffffff"/>
+<text x="600" y="406" font-size="13" text-anchor="middle" fill="#333">Very high similarity</text>
+
+<!-- Outcomes -->
+<rect x="30" y="440" width="180" height="56" rx="8" fill="#dcf0df" stroke="#5f9a6b" stroke-width="1.6"/>
+<text x="120" y="473" font-size="15" font-weight="bold" text-anchor="middle" fill="#27552f">Retain</text>
+
+<rect x="270" y="440" width="180" height="56" rx="8" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text x="360" y="464" font-size="15" font-weight="bold" text-anchor="middle" fill="#5c4410">LLM judge</text>
+<text x="360" y="483" font-size="13" text-anchor="middle" fill="#333">Retain or discard</text>
+
+<rect x="510" y="440" width="180" height="56" rx="8" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="600" y="473" font-size="15" font-weight="bold" text-anchor="middle" fill="#374151">Discard</text>
+
+<text x="360" y="528" font-size="13" text-anchor="middle" fill="#333">A discarded duplicate adds to the surviving entry's count.</text>
+</svg>

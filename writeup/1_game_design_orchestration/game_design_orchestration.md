@@ -43,7 +43,7 @@ incomplete: whether a player reads as suspicious, who visited a player, and wher
 game never reports a false result, so a lie has to be spoken: evil players now plan a cover role with
 a story for each night, and claim it rather than deny.
 
-*Explore: [Designing evidence worth debating](evidence_design/evidence_design.md) →*
+*Explore: [Enabling richer strategic interactions](strategic_interactions/strategic_interactions.md) →*
 
 Those rules set the engineering problem for the rest of this chapter: ten separately called language
 models must play one game, each with different information, and every decision must stay within the
@@ -55,8 +55,7 @@ For social deduction to work, players must hold different information: their own
 anything their faction shares, and public claims that may be true or false.
 
 In a human game, the moderator controls this separation: role cards are dealt privately, night results
-are given privately, and announcements reach the whole table. Online games such as Town of Salem do
-the same through each player's screen.
+are given privately, and announcements reach the whole table. Online games such as Town of Salem has their own engine to isolate which is shown to each players on screen. 
 
 With agents, there is no table and no moderator. One program holds everyone's roles, actions and
 results, because it needs them to apply the rules. Each agent, by contrast, knows only what is in the
@@ -65,7 +64,7 @@ shortcut would be to send every agent the whole game and tell it to ignore what 
 know. A model cannot unsee its input, though: anything in the prompt can shape its reply, so one private
 result in the wrong prompt gives that player knowledge it could never have obtained in play.
 
-So I use **context isolation**: controlling which information enters each agent's context. For every
+So **context isolation**, controlling which information enters each agent's context is critical. For every
 turn I build that player's input from the full state, selecting only what it is entitled to, before the
 prompt is written. A model can still lie about what it knows, but it is never given
 what it should not have. After test games, I also check every input that was sent for a private record
@@ -110,6 +109,8 @@ owing a reply, which goes ahead of every other turn: A accuses B, B answers, and
 both. A player accused by several others answers them together. When nobody owes a reply, the floor
 goes to players who have not yet spoken, so someone holding private evidence gets a chance to share it.
 
+![The scheduler gives the next turn to a player who owes a reply, otherwise to a player who has not spoken yet, and chooses again after every line](exhibits/discussion_scheduler_overview.svg)
+
 Stopping rules keep one argument from taking over the day. Repeated pressure on a player who has not
 yet answered adds no extra turns, and exchanges between the same pair are capped. Discussion ends once
 owed replies are answered and everyone has had a turn, under a cap of three lines per living player; if
@@ -117,7 +118,7 @@ the cap comes first, open questions get one last answer. Players accused by at l
 get a closing defence before the vote. **Code decides who speaks and when; the model decides what to
 say.**
 
-*Explore: [Orchestrating the conversation](conversation/conversation.md) →*
+*For the page on the full details of the design Explore: [Orchestrating the conversation](conversation/conversation.md) →*
 
 #### Running the game: coordinating phases and player decisions
 
@@ -228,8 +229,13 @@ Section 1: the bullet list of what a player receives, and "wolves receive their 
 context_isolation (GETS / NEVER GETS per seat). Kept in prose: the human-table contrast, why the full
 state cannot be sent, where the boundary sits.
 Section 2: the human-vs-agent table → its content is in the two paragraphs before it (the owner's "A
-model can do none of that" wording restored). "Conversational causality" → the plain requirement. No
-diagram here, so the scheduler's reasoning stays in prose, merged from nine paragraphs into two.
+model can do none of that" wording restored). "Conversational causality" → the plain requirement. The
+scheduler's reasoning was merged from nine paragraphs into two. Diagram added 2026-11-28:
+discussion_scheduler_overview (the one from the earlier overview draft) after the reply paragraph. The
+paragraph stays whole because it carries the reasons the diagram lacks: later speakers hear both, and
+a player with private evidence gets a turn. The stopping rules stay in prose because the diagram leaves
+them out. The detailed discussion_scheduler stays on Level 2, since its sweeps and echo gate are not
+explained on this page.
 Section 3: the wolves' exception → phase_execution ("the exception: they agree first"); "a dedicated
 resolution step… morning report" → the diagram's resolution and morning boxes. Kept in prose: why
 discussion is sequential, why decisions are parallel, why the night waits.

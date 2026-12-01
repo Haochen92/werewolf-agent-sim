@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1052" width="720" height="1052" font-family="Helvetica, Arial, sans-serif">
+<title>Two deduplication passes: a check as each observation is written, and a batch pass over clusters in the learning cycle</title>
+<rect width="720" height="1052" fill="#ffffff"/>
+
+<!-- Panel A: the write pass -->
+<rect x="12" y="16" width="696" height="624" rx="12" fill="#f3f8fe" stroke="#91acce" stroke-width="1.4"/>
+<text x="32" y="43" font-size="13" font-weight="bold" fill="#1f4e79" letter-spacing="0.6">AS AN OBSERVATION IS WRITTEN</text>
+<rect x="452" y="30" width="20" height="15" rx="4" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.4"/>
+<text x="480" y="42" font-size="12.5" fill="#333">Model call; other steps are code</text>
+
+<rect x="150" y="58" width="420" height="58" rx="8" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="360" y="83" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f4e79">New observation</text>
+<text x="360" y="102" font-size="13" text-anchor="middle" fill="#333">Situation · move · outcome</text>
+<path d="M360,116 L360,140" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,141 355,132 365,132" fill="#4b5563"/>
+
+<rect x="150" y="142" width="420" height="58" rx="8" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="360" y="167" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f4e79">Filter by metadata</text>
+<text x="360" y="186" font-size="13" text-anchor="middle" fill="#333">Same role and kind of decision, and the same context</text>
+<path d="M360,200 L360,224" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,225 355,216 365,216" fill="#4b5563"/>
+
+<rect x="150" y="226" width="420" height="58" rx="8" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="360" y="251" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f4e79">Retrieve similar situations</text>
+<text x="360" y="270" font-size="13" text-anchor="middle" fill="#333">Up to five nearest among the entries that remain</text>
+<path d="M360,284 L360,308" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,309 355,300 365,300" fill="#4b5563"/>
+
+<rect x="150" y="310" width="420" height="58" rx="8" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="360" y="335" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f4e79">Compare the observation text</text>
+<text x="360" y="354" font-size="13" text-anchor="middle" fill="#333">Situation, move and outcome together</text>
+
+<!-- Three-way branch -->
+<path d="M360,368 L360,396 M130,396 L590,396 M130,396 L130,556 M590,396 L590,556 M360,396 L360,446" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="130,557 125,548 135,548" fill="#4b5563"/>
+<polygon points="590,557 585,548 595,548" fill="#4b5563"/>
+<polygon points="360,447 355,438 365,438" fill="#4b5563"/>
+<rect x="66" y="410" width="128" height="22" fill="#f3f8fe"/>
+<text x="130" y="426" font-size="13" text-anchor="middle" fill="#333">No close candidate</text>
+<rect x="324" y="408" width="72" height="20" fill="#f3f8fe"/>
+<text x="360" y="423" font-size="13" text-anchor="middle" fill="#333">Uncertain</text>
+<rect x="542" y="410" width="96" height="22" fill="#f3f8fe"/>
+<text x="590" y="426" font-size="13" text-anchor="middle" fill="#333">Near-identical</text>
+
+<!-- Judge and its two answers -->
+<rect x="250" y="448" width="220" height="58" rx="8" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text x="360" y="473" font-size="15" font-weight="bold" text-anchor="middle" fill="#5c4410">Model judge</text>
+<text x="360" y="492" font-size="13" text-anchor="middle" fill="#333">Keep or discard</text>
+<path d="M250,477 L132,477 M470,477 L588,477" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="131,477 140,472 140,482" fill="#4b5563"/>
+<polygon points="589,477 580,472 580,482" fill="#4b5563"/>
+
+<!-- Outcomes -->
+<rect x="30" y="558" width="200" height="62" rx="8" fill="#dcf0df" stroke="#5f9a6b" stroke-width="1.6"/>
+<text x="130" y="584" font-size="15" font-weight="bold" text-anchor="middle" fill="#27552f">Keep</text>
+<text x="130" y="604" font-size="13" text-anchor="middle" fill="#333">Stored as a new entry</text>
+
+<rect x="490" y="558" width="200" height="62" rx="8" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="590" y="584" font-size="15" font-weight="bold" text-anchor="middle" fill="#374151">Discard</text>
+<text x="590" y="604" font-size="13" text-anchor="middle" fill="#333">The stored entry's count rises</text>
+
+<!-- Panel B: the batch pass -->
+<rect x="12" y="664" width="696" height="372" rx="12" fill="#f7f3fd" stroke="#b4a0d0" stroke-width="1.4"/>
+<text x="32" y="691" font-size="13" font-weight="bold" fill="#4a3670" letter-spacing="0.6">BATCH PASS IN THE LEARNING CYCLE</text>
+
+<rect x="150" y="706" width="420" height="58" rx="8" fill="#e9dff8" stroke="#8f77b8" stroke-width="1.5"/>
+<text x="360" y="731" font-size="15" font-weight="bold" text-anchor="middle" fill="#4a3670">Accumulated store</text>
+<text x="360" y="750" font-size="13" text-anchor="middle" fill="#333">With its new entries identified</text>
+<path d="M360,764 L360,788" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,789 355,780 365,780" fill="#4b5563"/>
+
+<rect x="150" y="790" width="420" height="58" rx="8" fill="#e9dff8" stroke="#8f77b8" stroke-width="1.5"/>
+<text x="360" y="815" font-size="15" font-weight="bold" text-anchor="middle" fill="#4a3670">Small clusters of similar entries</text>
+<text x="360" y="834" font-size="13" text-anchor="middle" fill="#333">Every member resembles the cluster's seed entry</text>
+<path d="M360,848 L360,872" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,873 355,864 365,864" fill="#4b5563"/>
+
+<rect x="150" y="874" width="420" height="58" rx="8" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text x="360" y="899" font-size="15" font-weight="bold" text-anchor="middle" fill="#5c4410">One judge call per cluster</text>
+<text x="360" y="918" font-size="13" text-anchor="middle" fill="#333">Proposes survivors and duplicates</text>
+<path d="M360,932 L360,956" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,957 355,948 365,948" fill="#4b5563"/>
+
+<rect x="150" y="958" width="420" height="58" rx="8" fill="#e9dff8" stroke="#8f77b8" stroke-width="1.5"/>
+<text x="360" y="983" font-size="15" font-weight="bold" text-anchor="middle" fill="#4a3670">Apply permitted discards</text>
+<text x="360" y="1002" font-size="13" text-anchor="middle" fill="#333">Old entries are preserved and take the combined counts</text>
+</svg>

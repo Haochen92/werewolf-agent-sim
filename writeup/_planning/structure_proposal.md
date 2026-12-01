@@ -2,7 +2,7 @@
 
 Status: second version, 2026-10-26, after one external review and the owner's corrections. Not yet
 adopted. Once agreed, it goes into `writeup/_planning/map.md` "Organisation" as the starting arrangement, and
-each chapter gets a content plan like `writeup/evaluation/content_plan.md`. Subsections below are
+each chapter gets a content plan like `writeup/5_evaluation/content_plan.md`. Subsections below are
 first cuts; a chapter's content plan tests them against the map's blocks.
 
 ## The model this follows (agreed earlier; `writeup/_planning/map.md`, "The model", "Page levels")
@@ -66,7 +66,7 @@ every game the batch runner plays; the nightly job for games played on the site 
 its status, owner 2026-10-30). The deduction engine's view is held to the same rule. Optional Level 3:
 "Private fields in the wrong agent inputs". It ends with one line pointing to chapter 8: what each
 viewer's screen is sent is decided separately on the server. The Level 1 plan is
-`writeup/information_boundaries/content_plan.md`.
+`writeup/2_information_boundaries/content_plan.md`.
 
 Main sources: `agent_boundaries/`; `evaluation/deterministic_audits` (cross-referenced with
 Evaluation's code checks); `gameplay/deduction` (the seat's view).
@@ -121,7 +121,7 @@ Each addressed a different limitation and needed its own evidence. The results d
 
 ## Group C. Knowing whether it worked
 
-### 5. Evaluation (first draft done: `writeup/evaluation/`, commit `abfdf984`)
+### 5. Evaluation (first draft done: `writeup/5_evaluation/`, commit `abfdf984`)
 
 - **Level 2 pages:** code checks, factual errors, fair comparisons, LLM judges, model admission, play
   metrics, reference labels, replays and games.
@@ -148,7 +148,7 @@ Main sources: `caching/`, the batch extraction records.
 ### 7. Running it in production
 
 No subtitle (owner, 2026-10-29): the group titles carry the chapter. Groups renamed 2026-10-30 (owner); the
-Level 1 plan is `writeup/running_in_production/content_plan.md`.
+Level 1 plan is `writeup/7_running_in_production/content_plan.md`.
 
 | Group | Level 2 pages |
 |---|---|

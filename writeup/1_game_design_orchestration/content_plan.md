@@ -42,7 +42,7 @@ portfolio.
 
 | Chapter page section | Level 2 page | Why it deserves a page | Blocks |
 |---|---|---|---|
-| The game (opening) | **1. Designing evidence worth debating** | Diagnoses thin talk from one exact source that nobody contested. Then a cast design (partial observers; an engine that never reports a false result) and an evil contest through claims, with the chapter's strongest controlled result | 131–139 |
+| The game (opening) | **1. Enabling richer strategic interactions** | Diagnoses thin talk from one exact source that nobody contested. Then a cast design (partial observers; an engine that never reports a false result) and an evil contest through claims, with the chapter's strongest controlled result | 131–139 |
 | Keeping each player's information separate | Chapter 2 (information boundaries); until it exists, the agent boundaries report | Chapter 2 owns the implementation and the checks; this chapter states the requirement and the mechanism | 1–5, 47 |
 | Giving players opportunities to discuss and respond | **2. Orchestrating the conversation** | Turn order computed by code from the speakers' own tags. Silence traced to three sources. A publication filter moved after the line on calibration evidence. Each decision has its own failure and fix | 117–130 |
 | Running the game: coordinating phases and player decisions | **3. Multi-Agent Game Orchestration** | The graph's shape (subgraph versus named node), parallel versus sequential steps, state fold-back, shared records and the step budget. These are the multi-agent orchestration decisions themselves | 102, 107–110, 112–114, 116 |
@@ -132,13 +132,13 @@ Proposed files:
 
 | # | Level 2 page · Level 3 pages |
 |---|---|
-| 1 | `evidence_design/evidence_design.md` |
+| 1 | `strategic_interactions/strategic_interactions.md` |
 | 2 | `conversation/conversation.md` |
 | 3 | `day_and_night/day_and_night.md` |
 | 4 | `agent_turn/agent_turn.md` |
 | 5 | `human_in_the_loop/human_in_the_loop.md` · Level 3: `human_in_the_loop/cache_key.md` |
 
-### 1. Designing evidence worth debating
+### 1. Enabling richer strategic interactions
 
 **Reader question:** how do you design a hidden-role game so that model players have competing evidence
 to weigh, and so that the evil side can actually contest it?

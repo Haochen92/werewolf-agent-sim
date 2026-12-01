@@ -431,7 +431,7 @@ Outside the files in scope: SG-60 says to move artefacts generated elsewhere (fo
 | PT-06 | PT, opening table | Choose the opening from what the reader is missing. | — | reference only |
 | PT-07 | PT, opening | Parent context does not prohibit a concise definition. | — | reference only |
 | PT-08 | PT, opening | Use the chapter plan as a routing aid. | — | reference only |
-| PT-09 | PT, Adapt | Worked adaptations (day_and_night, evidence_design, human_in_the_loop, silence policy). | — | reference only |
+| PT-09 | PT, Adapt | Worked adaptations (day_and_night, strategic_interactions, human_in_the_loop, silence policy). | — | reference only |
 | PT-10 | PT, Adapt | For a hybrid, record the main purpose in the brief; no section per mode. | — | reference only |
 | PT-11 | PT, Same principles | Distinguish observation, interpretation, intent, implementation and validated behaviour. | — | duplicate of L2-41 |
 | PT-12 | PT, Same principles | Logs and reproduction instructions are separate deliverables; do not force them through the workflow. | — | reference only |

@@ -1,6 +1,6 @@
 # Orchestrating the conversation
 
-*Level 2 · [Game design and orchestration](../game_design_orchestration.md) · previous: [Designing evidence worth debating](../evidence_design/evidence_design.md) · next: [Multi-Agent Game Orchestration](../day_and_night/day_and_night.md) · status: page copy drafted 2026-10-26 with the level prompts; for the owner's review.*
+*Level 2 · [Game design and orchestration](../game_design_orchestration.md) · previous: [Enabling richer strategic interactions](../strategic_interactions/strategic_interactions.md) · next: [Multi-Agent Game Orchestration](../day_and_night/day_and_night.md) · status: page copy drafted 2026-10-26 with the level prompts; for the owner's review.*
 
 ## Original drafting brief
 
@@ -73,7 +73,7 @@ While easy to implement, this simple design had multiple weaknesses. Because eve
 
 The simplest alternative solution was to make everyone speak in predetermined fixed sequence, in either position or random order. However, this could leave accusations unanswered until much later, breaking the natural flow of conversation.
 
-The first solution was to create a scheduler that combines proactive and reactive speaking opportunities. A small number of players are invited to speak sequentially when no response is outstanding (proactive turns), while every players who have been questioned or accused are given priority and required to respond (reactive turns). This allows the speaking order to adapt to the conversation as it unfolds. Later testing revealed some agents did not get a chance to speak when they need to. This led to the introduction of an opening round and closing defence round, each serving a distinct purpose. 
+The first part of the solution was a scheduler that combines proactive and reactive speaking opportunities. A small number of players are invited to speak sequentially when no response is outstanding (proactive turns), while every players who have been questioned or accused are given priority and required to respond (reactive turns). This allows the speaking order to adapt to the conversation as it unfolds. Later testing revealed some agents did not get a chance to speak when they need to. This led to the introduction of an opening round and closing defence round, each serving a distinct purpose. 
 
 The resulting design combines parallel and sequential execution, with different speaking rules and publication mechanisms at each stage to balance participation, responsiveness and repetition. 
 
@@ -179,104 +179,102 @@ drain: #decision-19 and #decision-20 in the same report.
 - Design intent: the accused player's last word before the vote, as in Town of Salem, without a second
   vote. -->
 
-### Why silence needed more than one fix
 
-The earlier sequential design ended discussion after three consecutive passes. A separate novelty
-judge could also withhold a generated line. Reviewing 28 nine-seat games revealed three different
-causes of silence:
 
-- **Held:** the judge withheld 367 of 517 recorded passes.
-- **Never offered:** the stopping rule ended every first-day discussion after only three players had
-  been offered turns.
-- **Chose to pass:** players voluntarily declined to speak in the remaining 150 passes.
+### Managing repetitive dialogue
 
-Most recorded passes therefore came from withheld speech, not players choosing silence. Players who
-never received a turn were a separate scheduling failure.
+Giving every player a chance to speak does not make the discussion productive. Agents often repeat a
+suspicion, question or argument that is already on the table, and each repeat uses up part of the
+day's cap on published lines.
 
-The rebuild addressed these causes separately. An opening round gives every player a turn, and sweeps
-replace the three-pass stopping rule. Deciding whether speech is worth publishing happens after
-generation, through the checks described above. The calibration below explains why that decision moved
-out of the player's own choice to pass.
+Two things work against this. Each agent's prompt carries a silence rule that tells it when to
+speak. Separate model calls then check a finished line before it is published: one check for the
+opening round and one for open-floor turns.
 
-Deciding which lines reach the table
+#### The silence rule and its limits
 
-An opportunity to speak does not guarantee publication. Openings are generated together, so one model
-call checks the batch for permitted content and repetition. It checks the kind of statement, not its
-truth: a false role claim can still be published.
+The silence rule tells an agent to speak only when it has something new to contribute, and otherwise
+to pass its turn.
 
-Open-floor turns arrive one at a time. After generation, an echo gate compares each line with the
-day's discussion, holding repetition and filler while keeping new facts, reasoned interpretations and
-questions. This separate check was introduced because players' own decisions to pass did not reliably
-distinguish useful speech from repetition.
+To test whether agents made that choice well, I took 65 open-floor turns from recorded games. On 25
+of them the agent had spoken. On the other 40 it had passed, so I replayed each of those turns with
+the same inputs and an added instruction to speak. A separate model then read all 65 lines without
+knowing which group each came from. It judged a line worthwhile if the line added a new fact, a new
+reading of known facts, or a new question or test, and repetitive otherwise.
 
-Human lines bypass both checks, and direct replies are exempt from the echo gate. Both checks fail
-open: an error keeps the line. A held line and its accompanying private note are discarded; its tags
-create no reply obligation, and its author gets no further turn that day. This keeps unpublished
-speech from affecting play, but makes a mistaken hold costly.
+| Where the line came from | Judged worthwhile |
+|---|---:|
+| A turn the agent had passed, replayed with an instruction to speak | 23 of 40 (58%) |
+| A turn on which the agent chose to speak | 13 of 25 (52%) |
 
-<!-- Supporting notes (moved out of the page copy 2026-10-28; interview defence, not page text).
-Source: ../../../evidence/gameplay/discussion_evidence.md §2.4 (the pass breakdown) and the
-never-offered table (line ~978); records = June design, Gemini 3.5 Flash-Lite, played 2026-09-17.
-- Held = 71% of passes (367 of 517): the table saw only a player who said nothing.
-- Never offered: day 1 ended after the first three players passed in 28 of 28 games (8 of 9 games on
-  the website); on 8 of 96 voting days a living player was never offered a turn.
-- Did players read silence as behaviour? Less than expected: a read of 25 sampled accusations put
-  quietness behind roughly one accusation in eight; a keyword search found speaking order cited as
-  evidence on 5 of 95 days (never checked by a judge). The moderator-order rule is now on the page
-  under "Choosing the next speaker".
-- Silence was not why the talk was thin: that came from one exact source of information nobody
-  contested, taken up in ../evidence_design/evidence_design.md. -->
+The two rates are close. An agent's choice to pass or to speak therefore did not separate the turns
+on which it had something worthwhile to say from the turns on which it did not.
 
-### Testing who should judge a contribution
+These labels came from a model, not a person. A second blind pass over the same 65 lines, in which I
+decided or confirmed 24 labels and a second frontier model reader gave the other 41, agreed with the first on
+whether a line was worthwhile or repetitive for 56 lines. Under the second labels the two rates
+above change by one line.
 
-In a small replay study, model readers judged many lines generated from previously passed turns
-worthwhile, raising doubts about players' decisions to pass. Removing the pass instruction encouraged
-more speech on turns whose earlier lines had been labelled both worthwhile and repetitive. The new
-lines were not relabelled, so this measured willingness to speak rather than their quality.
+The choice is therefore no longer left to the agent alone. On the open floor the prompt asks for a
+contribution, and a separate check judges the finished line.
 
-This motivated revising the existing check after generation. On the calibration sample, the revised echo gate caught
-some repetition without withholding any lines judged worthwhile. It still missed substantial
-repetition, and the labels came from model readers rather than validated human judgements. The checks
-support the design choice, but do not establish better reasoning or game quality.
+#### The opening round's filter
 
-[Deciding when an agent should speak](silence_calibration.md) explains the silence policy, its
-implementation and the calibration that informed it, including where the gate cannot detect repetition.
+As described earlier, an opening may contain only a role claim, a night action or result the table
+has not heard, or a challenge to an earlier claim. The restriction is what makes it workable to
+write the openings at the same time: general observations written in parallel come out alike, while
+claims and night results differ from player to player.
 
-<!-- Supporting notes (moved out of the page copy 2026-10-28; interview defence, not page text).
-The L3 silence_calibration.md explains the policy and selected evidence. Full variant tables remain
-in evidence/gameplay/data/silence_calibration/README.md.
-- Who decides: turns sampled from 16 ten-seat games, passes replayed with an instruction to speak,
-  blind model readers (one Sonnet reader per line). Open floor: 23 of 40 forced lines judged
-  worthwhile against 13 of 25 posted lines.
-- Pass-rule wording barely moved decisions; cutting "a pass costs nothing here" raised open-floor
-  speech from 20 of 64 turns to 41 of 64, for both worthwhile and restating turns (a volume knob).
-- The shipped gate on 65 judged open-floor lines: held 10 of 29 restatements and 0 of 36 worthwhile
-  lines; the previous gate held none of either.
-- Four games on the deals of four earlier games: published open-floor turns 41 of 100 → 54 of 93; all
-  seven held lines repeated a recent contribution.
-- Limits: one model reader per line, never checked against a person; forced speech may differ from
-  voluntary speech; the prompt comparisons reused the original line's judgement (a turn's value is its
-  first-step verdict) rather than judging each newly generated line.
-- Trade-off accepted: an extra checking call and substantial remaining repetition, to reduce the chance
-  that useful contributions stay unheard. -->
+Agents do not always follow the restriction. One model call therefore reads the whole batch of
+openings before any is published. It labels the kind of each line, and holds a line that is outside
+the three kinds or that only repeats an earlier opening.
 
-### An opening can still distort the discussion
+The filter judges the kind of statement, not whether it is true. Two players who claim the same
+role are both published, because weighing conflicting claims is what the game is about.
 
-In its first games (nine-seat, Gemini 3.5 Flash-Lite, 2026-10-07), every investigator who claimed in
-a day-2 opening was voted out that day: three of three, 7 votes to 1 each time. Reading the games
-showed a chain:
+#### The open-floor echo gate
 
-1. Night-1 targets fell on seat 1: with nothing to go on, the model takes the lowest player number. In
-   all four test games the investigator checked player_1.
-2. So the investigator's first result was about the player most likely to be dead by morning, and the
-   opening rule told it to announce that result even when the morning had already revealed it.
-3. Everyone else passed, so the investigator's was the only name on the table, and the open floor and
-   the vote piled onto it.
+An open-floor turn allows more than an opening does: suspicions, deductions, questions and
+proposals.
 
-Two fixes followed. The opening rule now says a result the morning already made public is not news.
-And on night 1 the engine draws a default target by lot, described on [the day and night
-page](../day_and_night/day_and_night.md). The record lists the fixes, not a later
-lynch rate for claimants.
+I first tried having each agent rate the novelty of its own line as part of its structured answer.
+The ratings were unreliable, so the check became a separate model call that reads the finished
+line. This check is the echo gate. It compares the line with the lines already published that day:
+
+| Published | Held |
+|---|---|
+| A fact the table has not heard | A restatement of an earlier line or of the game record |
+| A new reading, with its reason | Agreement with no new reason |
+| A question or test nobody has asked | A request that was already made |
+| The speaker confirming or denying what was said about them | Filler |
+
+I set the gate's bar on the 65 labelled lines described above:
+
+| Lines the readers judged | Held by the earlier gate | Held by the current gate |
+|---|---:|---:|
+| Repetitive | 0 of 29 | 10 of 29 |
+| Worthwhile | 0 of 36 | 0 of 36 |
+
+The current gate held no line judged worthwhile, and it let 19 of the 29 repetitive lines through.
+Under the second set of labels the result is nearly the same: 10 of 28 repetitive lines held, and
+none of the 37 worthwhile ones. The gate was tuned on these lines, so the figures describe the
+sample it was fitted to, not new games.
+
+Two kinds of line skip the gate. A reply turn is never checked, because letting a questioned or
+accused player answer matters more than avoiding a repeat; the same applies to an open-floor line
+that answers a player who named the speaker. A human player's line is never held by either check.
+
+A held line stays in the game record, but no prompt shows it, its author's included. The private
+note written with it is discarded, and its tags open no reply debt. A player whose line the echo
+gate held is not given the open floor again that day.
+
+Both checks publish the line if their model call fails.
+
+The cost is one more model call for each checked line, and most repetition still gets through. I
+accepted that to keep the chance of silencing a useful line low.
+
+How the pass instruction was tested and how the gate's bar was set are described in
+[Deciding when an agent should speak](silence_calibration.md).
 
 ### Giving characters a voice
 

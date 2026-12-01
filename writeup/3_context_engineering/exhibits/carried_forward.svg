@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420" font-family="Helvetica, Arial, sans-serif">
+<title>What carries forward between turns: a day summary, a checked claim ledger and the player's own strategy note</title>
+<rect width="880" height="420" fill="#ffffff"/>
+
+<!-- Legend -->
+<rect x="20" y="16" width="22" height="16" rx="4" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.5"/>
+<text x="50" y="29" font-size="13" fill="#333">A model call</text>
+<rect x="170" y="16" width="22" height="16" rx="4" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.5"/>
+<text x="200" y="29" font-size="13" fill="#333">Rule in code, no model call</text>
+<rect x="410" y="16" width="22" height="16" rx="4" fill="#e3f0fb" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="440" y="29" font-size="13" fill="#333">Record in a later prompt</text>
+
+<!-- Column headings -->
+<text x="20" y="66" font-size="14.5" fill="#222" font-weight="bold">From earlier turns</text>
+<text x="300" y="66" font-size="14.5" fill="#222" font-weight="bold">Carried by</text>
+<text x="640" y="66" font-size="14.5" fill="#222" font-weight="bold">In a later turn's prompt</text>
+
+<!-- Row 1: discussion -> summariser -> day summary -->
+<rect x="20" y="80" width="230" height="70" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.6"/>
+<text x="34" y="104" font-size="14" fill="#374151" font-weight="bold">Earlier days' discussion</text>
+<text x="34" y="124" font-size="12.5" fill="#333">Hundreds of lines by later days</text>
+<path d="M250,115 L299,115" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="299,115 290,110 290,120" fill="#4b5563"/>
+<rect x="300" y="80" width="290" height="70" rx="8" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text x="314" y="104" font-size="14" fill="#5c4410" font-weight="bold">Summariser</text>
+<text x="314" y="123" font-size="12.5" fill="#333">Records what was said and by whom;</text>
+<text x="314" y="139" font-size="12.5" fill="#333">does not judge whether it is true</text>
+<path d="M590,115 L639,115" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="639,115 630,110 630,120" fill="#4b5563"/>
+<rect x="640" y="80" width="220" height="70" rx="8" fill="#e3f0fb" stroke="#3b78b5" stroke-width="1.6"/>
+<text x="654" y="104" font-size="14" fill="#1f4e79" font-weight="bold">Day summaries</text>
+<text x="654" y="124" font-size="12.5" fill="#333">Today's lines stay in full</text>
+
+<!-- Row 2: claim fields -> code check -> claim ledger -->
+<rect x="20" y="170" width="230" height="70" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.6"/>
+<text x="34" y="194" font-size="14" fill="#374151" font-weight="bold">Claim fields</text>
+<text x="34" y="213" font-size="12.5" fill="#333">Each speaker states its claimed</text>
+<text x="34" y="229" font-size="12.5" fill="#333">role and night actions</text>
+<path d="M250,205 L299,205" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="299,205 290,200 290,210" fill="#4b5563"/>
+<rect x="300" y="170" width="290" height="70" rx="8" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.6"/>
+<text x="314" y="194" font-size="14" fill="#3d2a5c" font-weight="bold">Check against the game</text>
+<text x="314" y="213" font-size="12.5" fill="#333">Compares each claim with what the game</text>
+<text x="314" y="229" font-size="12.5" fill="#333">announced: settled, or still a claim</text>
+<path d="M590,205 L639,205" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="639,205 630,200 630,210" fill="#4b5563"/>
+<rect x="640" y="170" width="220" height="70" rx="8" fill="#e3f0fb" stroke="#3b78b5" stroke-width="1.6"/>
+<text x="654" y="194" font-size="14" fill="#1f4e79" font-weight="bold">Claim ledger</text>
+<text x="654" y="214" font-size="12.5" fill="#333">Who claimed what, and its status</text>
+
+<!-- Row 3: strategy note -> private -> strategy note -->
+<rect x="20" y="260" width="230" height="70" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.6"/>
+<text x="34" y="284" font-size="14" fill="#374151" font-weight="bold">Strategy note</text>
+<text x="34" y="304" font-size="12.5" fill="#333">The player's assessment and plan</text>
+<path d="M250,295 L639,295" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="639,295 630,290 630,300" fill="#4b5563"/>
+<text x="445" y="285" font-size="12.5" fill="#555" text-anchor="middle">Passed back unchanged, to the same player only</text>
+<rect x="640" y="260" width="220" height="70" rx="8" fill="#e3f0fb" stroke="#3b78b5" stroke-width="1.6"/>
+<text x="654" y="284" font-size="14" fill="#1f4e79" font-weight="bold">Last strategy note</text>
+<text x="654" y="304" font-size="12.5" fill="#333">Private to this player</text>
+
+<!-- Footer -->
+<text x="20" y="372" font-size="13" fill="#333" font-weight="bold">Design goal: keep established game facts, player claims and private assessments distinct.</text>
+<text x="20" y="396" font-size="12.5" fill="#444">The summariser and the check keep a claim marked as a claim; they reduce, but do not rule out, a summary that misstates one.</text>
+</svg>

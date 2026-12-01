@@ -9,7 +9,7 @@ was updated; its narrative was preserved.
 
 | Page | Revised explanatory path | Material shortened or moved to an existing source |
 |---|---|---|
-| Evidence design | Problem with exact evidence → partial observations → trustworthy engine results → competing claims → replay and game evidence → balance limits | Full role roster and role-intention inventory replaced with a three-observer comparison; detailed balance batches remain in the roles report |
+| Enabling richer strategic interactions | Problem with exact evidence → partial observations → trustworthy engine results → competing claims → replay and game evidence → balance limits | Full role roster and role-intention inventory replaced with a three-observer comparison; detailed balance batches remain in the roles report |
 | Conversation | Sequential discussion → opportunities to speak → publication checks → stopping and closing → silence diagnosis and calibration → failure cases | Detailed calibration belongs to the existing Level 3 page; voice studies summarised with their limitations and source links |
 | Day and night | Game graph → phase structure → collection and resolution → restricted inputs → state merging → shared records → execution bounds and checks | Factory history condensed and linked; the private-note overwrite remains the worked state-management example |
 | Agent turn | Input → contract → validation → retry/fallback → hand-off → structured-response rationale | System-wide decision table removed; tool-loop comparison narrowed to the decision this turn needs |
@@ -146,7 +146,7 @@ audit. Checked local page-copy links and Markdown fences; no runtime behaviour c
 
 ## 2026-10-28: Evidence-design explanation
 
-Rewrote `evidence_design/evidence_design.md` around the agreed six-section progression: diagnosis,
+Rewrote `strategic_interactions/strategic_interactions.md` around the agreed six-section progression: diagnosis,
 partial and testable evidence, explicit cover instructions, frozen-turn comparison, whole games,
 and remaining evaluation. Retained the observer table and selected comparisons; preserved prior
 page copy in an HTML comment for source context. Detailed role and balance records remain linked.

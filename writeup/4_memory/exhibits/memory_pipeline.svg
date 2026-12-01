@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 810" width="720" height="810" font-family="Helvetica, Arial, sans-serif">
+<title>The memory pipeline: offline learning writes lessons into a store, gameplay retrieves them, and offline curation prunes them</title>
+<rect width="720" height="810" fill="#ffffff"/>
+
+<!-- Panel 1: offline learning -->
+<rect x="40" y="16" width="640" height="290" rx="12" fill="#f7f3fd" stroke="#b4a0d0" stroke-width="1.4"/>
+<text x="58" y="42" font-size="13" font-weight="bold" fill="#4a3670" letter-spacing="0.6">OFFLINE LEARNING</text>
+
+<rect x="170" y="58" width="380" height="60" rx="7" fill="#e9dff8" stroke="#8f77b8" stroke-width="1.5"/>
+<text x="360" y="83" font-size="15" font-weight="bold" text-anchor="middle" fill="#4a3670">Completed game records</text>
+<text x="360" y="103" font-size="13" text-anchor="middle" fill="#333">Including hidden roles and private actions</text>
+<path d="M360,118 L360,142" stroke="#4b5563" stroke-width="1.6"/>
+
+<rect x="170" y="144" width="380" height="60" rx="7" fill="#e9dff8" stroke="#8f77b8" stroke-width="1.5"/>
+<text x="360" y="169" font-size="15" font-weight="bold" text-anchor="middle" fill="#4a3670">Extract and review observations</text>
+<text x="360" y="189" font-size="13" text-anchor="middle" fill="#333">Situation · decision · consequences</text>
+<path d="M360,204 L360,228" stroke="#4b5563" stroke-width="1.6"/>
+
+<rect x="170" y="230" width="380" height="60" rx="7" fill="#e9dff8" stroke="#8f77b8" stroke-width="1.5"/>
+<text x="360" y="255" font-size="15" font-weight="bold" text-anchor="middle" fill="#4a3670">Deduplication and synthesis</text>
+<text x="360" y="275" font-size="13" text-anchor="middle" fill="#333">Produce reusable strategic lessons</text>
+<path d="M360,290 L360,338" stroke="#4b5563" stroke-width="1.6"/>
+
+<!-- Lesson store -->
+<rect x="210" y="340" width="300" height="84" rx="10" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text x="360" y="366" font-size="16" font-weight="bold" text-anchor="middle" fill="#5c4410">Lesson store</text>
+<text x="360" y="388" font-size="13" text-anchor="middle" fill="#333">Situation + recommended strategy</text>
+<text x="360" y="408" font-size="12.5" text-anchor="middle" fill="#333">Organised by role and decision phase</text>
+
+<!-- Panel 2: during gameplay -->
+<rect x="40" y="452" width="640" height="224" rx="12" fill="#f3f8fe" stroke="#91acce" stroke-width="1.4"/>
+<text x="58" y="478" font-size="13" font-weight="bold" fill="#1f4e79" letter-spacing="0.6">DURING GAMEPLAY</text>
+<path d="M480,424 L480,496" stroke="#4b5563" stroke-width="1.6"/>
+
+<rect x="60" y="498" width="270" height="62" rx="7" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="195" y="524" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f4e79">Describe the current situation</text>
+<text x="195" y="544" font-size="13" text-anchor="middle" fill="#333">Only what the player may know</text>
+<path d="M330,529 L373,529" stroke="#4b5563" stroke-width="1.6"/>
+
+<rect x="375" y="498" width="285" height="62" rx="7" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="517.5" y="524" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f4e79">Retrieve relevant lessons</text>
+<text x="517.5" y="544" font-size="13" text-anchor="middle" fill="#333">Role · phase · semantic similarity</text>
+<path d="M480,560 L480,590" stroke="#4b5563" stroke-width="1.6"/>
+
+<rect x="60" y="592" width="600" height="62" rx="7" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="360" y="618" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f4e79">Agent evaluates the advice and makes a decision</text>
+<text x="360" y="638" font-size="13" text-anchor="middle" fill="#333">Reports each lesson as followed · overridden · not relevant</text>
+<path d="M360,654 L360,712" stroke="#4b5563" stroke-width="1.6"/>
+
+<!-- Offline curation -->
+<rect x="130" y="714" width="460" height="76" rx="10" fill="#dcf0df" stroke="#5f9a6b" stroke-width="1.6"/>
+<text x="360" y="741" font-size="13" font-weight="bold" text-anchor="middle" fill="#27552f" letter-spacing="0.6">OFFLINE MEMORY CURATION</text>
+<text x="360" y="764" font-size="14" text-anchor="middle" fill="#333">Decision-level evaluation and lesson pruning</text>
+<text x="360" y="781" font-size="12" text-anchor="middle" fill="#333">After the game, against decisions made without memory</text>
+
+<!-- Feedback: curation removes lessons from the store -->
+<path d="M130,752 L20,752 L20,382 L208,382" fill="none" stroke="#3f7d4c" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="124" y="374" font-size="12" text-anchor="middle" fill="#27552f">Removes weak lessons</text>
+<!-- Arrowheads -->
+<polygon points="360,143 355,134 365,134" fill="#4b5563"/>
+<polygon points="360,229 355,220 365,220" fill="#4b5563"/>
+<polygon points="360,339 355,330 365,330" fill="#4b5563"/>
+<polygon points="480,497 475,488 485,488" fill="#4b5563"/>
+<polygon points="374,529 365,524 365,534" fill="#4b5563"/>
+<polygon points="480,591 475,582 485,582" fill="#4b5563"/>
+<polygon points="360,713 355,704 365,704" fill="#4b5563"/>
+<polygon points="209,382 200,377 200,387" fill="#3f7d4c"/>
+</svg>

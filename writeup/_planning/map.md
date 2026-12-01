@@ -49,7 +49,7 @@ carries four fields:
   "Design principle", "debugging" and "honest gaps" are not standalone capability tags. A skill that collects enough blocks across topics may earn its own
   section at the end; otherwise it stays inside the topics it appeared in. The tags are also the
   evidence behind the hub's capability tags; they are not published wholesale.
-- **Exhibit form**, as in [`../evaluation/exhibits/eval_exhibits.md`](../evaluation/exhibits/eval_exhibits.md): **content** (prose, a number, a
+- **Exhibit form**, as in [`../evaluation/exhibits/eval_exhibits.md`](../5_evaluation/exhibits/eval_exhibits.md): **content** (prose, a number, a
   table on the page), **export** (an interactive piece fed by script-generated JSON), **link** (a
   replay on the live site or a folder or file on GitHub). A real example is always lifted from the
   record, never invented.
@@ -216,7 +216,7 @@ The earlier five-section, single-page outline is superseded.*
 
 **Title:** Evaluation: assessing the agents and the systems around them.
 
-The detailed [Evaluation content plan](../evaluation/content_plan.md) assesses all 15 reports, recommends
+The detailed [Evaluation content plan](../5_evaluation/content_plan.md) assesses all 15 reports, recommends
 eight Level 2 pages in three chapter groups, and specifies their subsections, examples, exhibits,
 limits and optional Level 3 investigations. These are proposed content destinations, not built pages.
 Repository reports remain evidence underneath the portfolio at every level.
@@ -300,7 +300,7 @@ Level 1 page has an introduction and eight sections, one per subject, each a sho
 finding ending in a link to its Level 2 page. The introduction carries a compact form of the hub's "Why
 evaluating an LLM system is different" table (four or five rows, each naming the section that answers it).
 The sections sit under three question subheadings, the hub's three questions; these are headings on the
-page, never pages or navigation items. The [existing draft](../evaluation/evaluation.md) supplies the introduction and
+page, never pages or navigation items. The [existing draft](../5_evaluation/evaluation.md) supplies the introduction and
 an opening failure story; its quote pair, four-version table and diagnosis move to the first Level 2
 page as its featured story. The project overview gets a separate shorter introduction.
 
@@ -318,7 +318,7 @@ breadcrumbs back to Evaluation and previous/next links between subjects; they ar
 items.
 
 **Level 2:** complete subject pages, not summaries of source folders. Page-by-page outlines and the
-reason for every split or combination are in the [content plan](../evaluation/content_plan.md).
+reason for every split or combination are in the [content plan](../5_evaluation/content_plan.md).
 
 **Level 3 selected candidates:** the metric-transfer study, the memory-search field audit, the model-panel
 label review and the paired baseline reanalysis. These remain portfolio pages with connected prose and
@@ -617,7 +617,7 @@ Folder walk: `tracing/` and `tracing/fingerprinting/` → done 2026-10-26, block
 ### Topic: factual errors, measuring and containing them (skill topic, provisional, opened 2026-10-22 as "hallucination"; renamed 2026-10-23 by the owner, with hallucination as one subtopic; "how do you deal with hallucination?" is a common interview question and the project has measured answers)
 
 *2026-10-25: this topic's blocks feed the Evaluation chapter's first Level 2 page, "Finding and fixing
-factual errors" ([content plan](../evaluation/content_plan.md), page 1); it is not a separate page.*
+factual errors" ([content plan](../5_evaluation/content_plan.md), page 1); it is not a separate page.*
 
 A factual error is a statement the game record contradicts: a grounding failure, where what the agent
 says no longer matches the true state of the game. The project measured the symptom; causes were

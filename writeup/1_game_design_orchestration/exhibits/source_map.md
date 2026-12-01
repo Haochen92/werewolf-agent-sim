@@ -38,7 +38,7 @@ Paths are from the repository root.
 | HS-pause-diagram | A pause and resume inside a parallel step: the wrapper node, the subgraph's vote step with AI and human seats, the checkpoint, the resume re-running the wrapper, the AI seats replayed from the cache, the human seat through its uncached node. Caption and footer state that reuse depends on cache entries surviving. File: `pause_and_resume.svg` | diagram | `frontend/docs/server_encountered_challenges.md` §2–5; `evidence/gameplay/orchestration/report.md`, decision 12 and "Human seats" | drafted |
 | HS-cache-incident | The attributed cross-game replay and the scripted control's 5 → 0, summarised on page 5. Game identifiers and the side-by-side account belong to the Level 3 page | content | `evidence/gameplay/orchestration/report.md`, decision 12 ("The cross-game cache bug") and "What is not established"; `frontend/docs/deploy_log.md`, 2026-10-26 | drafted (prose); Level 3 table planned |
 
-## Level 2: [Designing evidence worth debating](../evidence_design/evidence_design.md)
+## Level 2: [Enabling richer strategic interactions](../strategic_interactions/strategic_interactions.md)
 
 | Id | Exhibit | Form | Source | State |
 |---|---|---|---|---|

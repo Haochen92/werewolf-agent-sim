@@ -354,7 +354,7 @@ returned another game's failure (`config/langgraph.py::turn_cache_key`; code; `e
 commit `fd07c0f8`; deployed 2026-10-26, nothing observed since).
 
 **Read.** `server_talking_points.md`, "Walk me through a player submitting a turn";
-`writeup/game_design_orchestration/human_in_the_loop/cache_key.md`.
+`writeup/1_game_design_orchestration/human_in_the_loop/cache_key.md`.
 
 **Checks.** *Transfer:* an agent must wait for a manager's approval that may arrive in three days,
 across two deploys. Design the pause, the resume, and what must be true of the steps before the pause.

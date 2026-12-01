@@ -20,7 +20,7 @@ The portfolio also needs chapter and detail routes. The owner's reading structur
 
 All selected explanations stay on the portfolio. Repository links provide supporting records and code;
 they are not Level 3 and must not be required to understand the work. For Evaluation, use
-[`../evaluation/content_plan.md`](../evaluation/content_plan.md) for the proposed eight subject pages and
+[`../evaluation/content_plan.md`](../5_evaluation/content_plan.md) for the proposed eight subject pages and
 selected deep dives. Do not turn its entire outline into one long project page.
 
 Suggested route pattern (publish only pages with reviewed content):
@@ -31,9 +31,9 @@ Suggested route pattern (publish only pages with reviewed content):
 /projects/werewolf-agent-sim/evaluation/{subject}/{investigation}
 ```
 
-The drafts mirror these routes: `writeup/evaluation/evaluation.md` (chapter),
-`writeup/evaluation/{subject}/{subject}.md` and `writeup/evaluation/{subject}/{investigation}.md`;
-exhibits and their sources are listed in `writeup/evaluation/exhibits/source_map.md`.
+The drafts mirror these routes: `writeup/5_evaluation/evaluation.md` (chapter),
+`writeup/5_evaluation/{subject}/{subject}.md` and `writeup/5_evaluation/{subject}/{investigation}.md`;
+exhibits and their sources are listed in `writeup/5_evaluation/exhibits/source_map.md`.
 
 Provide breadcrumbs, previous/next links between subject pages, direct section anchors and descriptive
 internal links. Subject pages are reached from their chapter page's sections, not the main navigation; a
@@ -190,7 +190,7 @@ the AI-generated training scripts as implementation they deeply own. Emphasize u
 trade-offs and historical findings, not current production training expertise.
 
 **Authoring sources:**
-- `/home/ubuntu/projects/werewolf-agent-sim/writeup/evaluation/exhibits/eval_exhibits.md`
+- `/home/ubuntu/projects/werewolf-agent-sim/writeup/5_evaluation/exhibits/eval_exhibits.md`
 - `/home/ubuntu/projects/werewolf-agent-sim/interview_prep/server_talking_points.md`
 - `/home/ubuntu/projects/werewolf-agent-sim/evidence/credit/blindspot_fix/experiment_log.md`
   (research closure §⑥, reasoning-scope addendum §⑦)
