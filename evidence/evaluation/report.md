@@ -77,6 +77,47 @@ not automatically hold for the other.
 | | Namespace augmentation (built, parked) | Re-mines one role and phase of a finished game | Not evaluated |
 | **Measuring** | LLM judges, the labelling panel, blind model readers | Label or score the other calls' outputs | [llm_judge](llm_judge/report.md), [labeling](labeling/report.md), [sampled reads](labeling/sampled_reads/report.md) |
 
+**Coverage by component.** This report is organised by method. The companion page
+[component_coverage.md](component_coverage.md) is organised by component: for each call above and each
+piece of evaluated code, it gives the objective, the definition of a good output, the constraints
+checked, the cases, the instrument, how the instrument was checked, how versions were compared, and
+whether the component was tested by its effect on play. Every component has a stated objective, and all
+but the addressing classifier have an instrument. The two weakest elements are checks of the instrument
+against a person on the ten-seat game, and tests of a component by its effect on play.
+
+## Why evaluate at all
+
+**The code does not determine what a model call does.** The project supplies instructions, information
+and constraints; the model decides how to use them. Reading a prompt therefore cannot establish how the
+system behaves. Running it and examining the outputs is the only way to find out. Two consequences
+follow, each seen in this project.
+
+- **A wrong answer looks like a right one.** A model that is wrong raises no error; its reply is as
+  fluent and well-formed as a correct one. In a live game the investigator announced a check it had
+  never made, and the village voted out an innocent player. Nothing in the call signalled the fault.
+  It was found by reading the game ([factual_errors](factual_errors/report.md)).
+- **The effect of a change cannot be predicted from its design.** On night 1, unguided actions fell
+  mostly on the lowest-numbered seat. Shuffling the player list was the obvious fix. A replay of 32
+  nine-seat boards on one model showed that it changed nothing: the target stayed on the
+  lowest-numbered other seat in 95 of 96 calls, because the model followed the seat number and not the
+  list order ([turn replays](evaluation_scopes/turn/report.md), "Night-1 target check"). A change is a
+  guess about how the model will respond until it is measured.
+
+Evaluation serves five purposes here. Each is covered by a section below.
+
+| Purpose | The question | Where in this report |
+|---|---|---|
+| **Characterise** | How does the system behave now, and where does it fall short? | Play metrics; Factual errors, step 1 |
+| **Diagnose** | Why did it fail? | Factual errors, step 3; Evaluation scopes (one frozen turn) |
+| **Compare versions** | Did a change help? | Evaluation scopes; Experimental controls |
+| **Prevent regressions** | Has a known failure returned after a later change? | Factual errors, step 4; Experimental controls |
+| **Choose under a budget** | Which model or setting is worth its cost and speed? | Model admission |
+
+The three questions under "What the evaluation is for" group these purposes. Characterising and
+diagnosing belong to "does each part do its job"; comparing versions, preventing regressions and
+choosing under a budget belong to "does a change make it better". "Can the checks be trusted" applies
+to all five, because each relies on a check that can itself be wrong.
+
 ## Why evaluating an LLM system is different
 
 Many conventional unit tests use a fixed input, a known expected output and a deterministic check. Model
@@ -509,7 +550,8 @@ does emit, but evidence about useful conclusions it misses comes from only a few
 also have a coverage limit: many samples of one turn still represent only one situation.
 
 **What is not running.** The nightly leak audit of games on the website is built but not installed, and the
-tests run only by hand, with no continuous integration.
+tests run only by hand, with no continuous integration. Games played on the website are not checked for
+play quality or factual errors: every method on this page runs offline, on recorded games.
 
 **Recurring interpretation errors.**
 
@@ -542,7 +584,10 @@ code cannot resolve. It would not replace the need for broader game samples, reg
 automatic execution of the existing checks; each addresses a different gap.
 
 *Rewritten 2026-10-24 as a standalone overview; restructured 2026-10-25 into one block per method page, then
-rewritten the same day to explain the methods conceptually, with the numbers left to the method pages. Every
+rewritten the same day to explain the methods conceptually, with the numbers left to the method pages.
+2026-11-30: added the section "Why evaluate at all" (the premise, two consequences and a table of
+purposes) and one line under "What is not running" on live games; added the companion page
+[component_coverage.md](component_coverage.md) and a paragraph pointing to it. Every
 earlier version is kept whole in the [experiment log](experiment_log.md). The memory campaign's verdicts live
 in [`memory_system/report.md`](../memory_system/report.md) and
 [`../memory_system/v7/execution_plan/report.md`](../memory_system/v7/execution_plan/report.md).*
