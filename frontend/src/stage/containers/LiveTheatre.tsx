@@ -61,7 +61,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useGameSession, type PacingBar } from '@/game/store';
+import { selectPending, useGameSession, type PacingBar } from '@/game/store';
 import { serverNow, useCountdown } from '@/hooks/useCountdown';
 import { useLedger } from '@/hooks/useLedger';
 import { useReplayFiled } from '@/hooks/useReplayFiled';
@@ -111,6 +111,7 @@ import {
   actSent,
   awayNotice,
   curtainReplay,
+  deadlineInForce,
   historyEnd as historyEndOf,
   historyLanding,
   initialLiveState,
@@ -275,6 +276,7 @@ export function LiveTheatre({
   const caughtUpTo = useGameSession((s) => s.caughtUpTo);
   const liveBefore = useGameSession((s) => s.liveBefore);
   const pacing = useGameSession((s) => s.pacing);
+  const turnDeadline = useGameSession((s) => s.turnDeadline);
   const connection = useGameSession((s) => s.connection);
   const clearPending = useGameSession((s) => s.clearPending);
 
@@ -379,7 +381,7 @@ export function LiveTheatre({
   }, [events, me]);
 
   // --- the seated human's turn ---------------------------------------------------
-  const pending = view.me.pending;
+  const pending = useGameSession(selectPending);
   const [turn, turnDispatch] = useReducer(turnReducer, initialTurnState);
   const pendingSeq = pending?.seq ?? null;
   useEffect(() => {
@@ -397,9 +399,8 @@ export function LiveTheatre({
   }, [pendingSeq, liveSeqs]);
 
   const mine = turn.seq !== null && turn.seq === pendingSeq;
-  // a draft credits its wait back to the clock: its deadline is the newer one
-  const deadline =
-    mine && turn.deadline !== undefined ? turn.deadline : (pending?.deadline ?? null);
+  // the stream's, not the request's: the server moves a seat's clock after asking
+  const deadline = deadlineInForce(pending, turnDeadline);
   const countdown = useCountdown(deadline);
   const active = requestIsActive(pending, me, status) && view.me.alive && !xray;
   const open = active && mine && !turn.answered && !countdown.expired;
@@ -408,6 +409,11 @@ export function LiveTheatre({
     if (active && mine && countdown.expired && pendingSeq !== null)
       turnDispatch({ type: 'expired', seq: pendingSeq });
   }, [active, mine, countdown.expired, pendingSeq]);
+  useEffect(() => {
+    // it ran out here, and then the server sent a later deadline: the turn is still the seat's
+    if (active && mine && turn.ranOut && deadline !== null && !countdown.expired)
+      turnDispatch({ type: 'extended', seq: turn.seq! });
+  }, [active, mine, turn.ranOut, turn.seq, deadline, countdown.expired]);
 
   const refresh = useCallback(
     () => queryClient.invalidateQueries({ queryKey: queryKeys.games.status(gameId) }),
@@ -475,7 +481,6 @@ export function LiveTheatre({
           seq,
           draft: r.draft,
           draftsLeft: r.drafts_left,
-          deadline: r.deadline ?? null,
         });
       } catch (err) {
         const f = failure(err);

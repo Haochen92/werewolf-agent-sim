@@ -105,7 +105,18 @@ function status(lastSeq: number, over: Record<string, unknown> = {}) {
   };
 }
 
-const frame = (e: WireEvent) => `id: ${e.seq}\nevent: game\ndata: ${JSON.stringify(e)}\n\n`;
+/**
+ * One event as the server writes it. A seat's request on a clock comes with the deadline now in
+ * force, sent just before it on its own channel and never saved: the page counts down to that
+ * one, not to the deadline on the request. `now` is the server's current deadline where it has
+ * moved since the request was asked; left out, the request's own.
+ */
+const frame = (e: WireEvent, now?: string) => {
+  const game = `id: ${e.seq}\nevent: game\ndata: ${JSON.stringify(e)}\n\n`;
+  if (e.type !== 'input_request' || !e.deadline) return game;
+  const sent = { type: 'turn_deadline', player: e.player, deadline: now ?? e.deadline };
+  return `event: deadline\ndata: ${JSON.stringify(sent)}\n\n${game}`;
+};
 
 function cors(req: Request) {
   return {
@@ -125,6 +136,8 @@ const isApi = (route: Route) => {
 interface Mock {
   status: Record<string, unknown>;
   stream: WireEvent[];
+  /** The deadline the server now has for the seat's turn, where it is not the request's own. */
+  deadlineNow?: string;
   /** The bodies POSTed to /turns and /draft, as sent. */
   posted?: { path: string; body: unknown }[];
   draft?: Record<string, unknown>;
@@ -165,7 +178,8 @@ async function mockApi(page: Page, mock: Mock) {
   });
   await page.route(`**/games/${GAME}/events*`, async (route) => {
     // one body: a long retry keeps the browser from asking again while the test runs
-    const body = `retry: 3600000\n\n${mock.stream.map(frame).join('')}`;
+    const frames = mock.stream.map((e) => frame(e, mock.deadlineNow));
+    const body = `retry: 3600000\n\n${frames.join('')}`;
     await route.fulfill({
       status: 200,
       headers: { ...cors(route.request()), 'content-type': 'text/event-stream' },
@@ -685,6 +699,29 @@ test('live: seat 7’s turn to speak, the dock at the foot', async ({ page }) =>
   await expect(page).toHaveScreenshot('live-your-turn-d3.png');
 });
 
+test('live: back at a game that waited with nobody connected, the turn is open on its new deadline', async ({
+  page,
+}) => {
+  // The request was asked three hours ago and the game then waited with nobody connected. The
+  // event still carries that first deadline; the seat's return gave it a new two minutes, which
+  // the stream sends. Counting down to the event's own shut a turn the server was waiting on
+  // (improvements 67, 2026-11-23).
+  await page.clock.install({ time: T0 });
+  const asked = new Date(T0 - 3 * 3600_000).toISOString();
+  await mockApi(page, {
+    // the status has seen the request (201): it arrives as history
+    status: status(201, { pending_seats: [ME], pending_input: true }),
+    stream: [...upTo(200), { ...yourTurn(201), deadline: asked }],
+    deadlineNow: new Date(T0 + 120_000).toISOString(),
+  });
+  await page.goto(`/games/${GAME}`, { waitUntil: 'networkidle' });
+  const dock = page.locator('[data-dock="discuss"]');
+  await expect(dock).toBeVisible({ timeout: 20_000 });
+  await expect(dock.getByRole('button', { name: 'Pass', exact: true })).toBeEnabled();
+  // on the new deadline: under two minutes left, and counting
+  await expect(dock.getByText(/1:\d\d/)).toBeVisible();
+});
+
 test('live: “your card” opens the seat’s card over the stage; a tap or Esc closes it', async ({
   page,
 }) => {
@@ -740,7 +777,8 @@ test('live: a steered draft lands in the composer’s box; the dock’s Send sen
   const posted: Mock['posted'] = [];
   await mockApi(page, {
     status: status(200, { pending_seats: [ME], pending_input: true }),
-    stream: [...upTo(200), yourTurn(201)],
+    // a solo game's turn: no deadline on the request, so nothing on the clock
+    stream: [...upTo(200), { ...yourTurn(201), deadline: null }],
     posted,
     draft: { draft: 'Seat 8 keeps dodging the question.', drafts_left: 2, deadline: null },
   });
@@ -762,7 +800,7 @@ test('live: a steered draft lands in the composer’s box; the dock’s Send sen
     'Seat 8 keeps dodging the question.',
   );
   await expect(composer.getByText('2 drafts left')).toBeVisible();
-  // the draft came back with no deadline (a solo game's): no count
+  // a solo game's turn has no deadline: no count, after a draft as before one
   await expect(composer.getByText(/\d:\d\d/)).toHaveCount(0);
   // closed, the dock previews the line, and its own Send sends it
   await page.keyboard.press('Escape');

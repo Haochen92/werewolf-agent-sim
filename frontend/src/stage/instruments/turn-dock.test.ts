@@ -82,7 +82,6 @@ describe('the speaking turn’s composer: one Draft button', () => {
       seq: 201,
       draft: 'Why did seat 5 vote before anyone spoke?',
       draftsLeft: 2,
-      deadline: null,
     });
     expect(t).toMatchObject({
       text: 'Why did seat 5 vote before anyone spoke?',
@@ -108,7 +107,6 @@ describe('the speaking turn’s composer: one Draft button', () => {
       seq: 201,
       draft: '',
       draftsLeft: 2,
-      deadline: null,
     });
     // nothing is put in the box: what was typed there stays
     expect(t).toMatchObject({
@@ -123,7 +121,6 @@ describe('the speaking turn’s composer: one Draft button', () => {
       seq: 201,
       draft: 'x',
       draftsLeft: 1,
-      deadline: null,
     });
     expect(t).toMatchObject({ text: 'x', landed: 1, error: null });
   });

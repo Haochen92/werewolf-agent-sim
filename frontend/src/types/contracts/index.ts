@@ -95,6 +95,19 @@ export interface PhaseProgress {
   total: number;
 }
 
+/**
+ * Transcribed by hand from `server/schemas/events.py::TurnDeadline`. The deadline now in
+ * force for this seat's open turn, on the `deadline` SSE channel; never saved. The request
+ * event keeps the deadline it was asked with, and the seat's clock moves afterwards, so the
+ * current value travels by itself and the latest one sent is the one that counts.
+ */
+export interface TurnDeadline {
+  type: 'turn_deadline';
+  player: string;
+  /** ISO-8601 UTC; null while the game waits with nobody connected (no clock running). */
+  deadline: string | null;
+}
+
 // --- live game / rooms (P2–P3 surfaces; typed now so the wire layer is complete) ---
 
 export type GameStatus = S['GameStatus'];

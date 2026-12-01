@@ -4,8 +4,9 @@
  * The live wire: snapshot, then stream (build_plan §5).
  *
  *   1. GET /games/{id} seeds status — state, `you`, `last_seq`, deadlines.
- *   2. EventSource(/games/{id}/events?last_seq=N) carries two frame kinds: `game`
- *      (durable, folded) and `pacing` (ephemeral, monotonic-max).
+ *   2. EventSource(/games/{id}/events?last_seq=N) carries three frame kinds: `game`
+ *      (durable, folded), `pacing` (ephemeral, monotonic-max) and `deadline` (ephemeral,
+ *      the latest replaces the one before: the deadline now in force for this seat's turn).
  *   3. A status poll runs alongside while the game is running. It is not redundant: a dead
  *      game task emits NO stream signal — heartbeats keep flowing and `state` stays
  *      "running" — so the poll's `error` field is the ONLY way to detect it.
@@ -35,6 +36,7 @@ import {
   briefDrop,
   catchUpBatch,
   catchUpBoundary,
+  isBacklog,
   reopenNow,
   streamStalled,
 } from './catch-up-boundary';
@@ -44,6 +46,7 @@ import type {
   GameState,
   GameStatus,
   PhaseProgress,
+  TurnDeadline,
 } from '@/types/contracts';
 
 export interface GameStream {
@@ -61,8 +64,10 @@ export interface GameStream {
 export function useGameStream(gameId: string, enabled = true): GameStream {
   const hydrate = useGameSession((s) => s.hydrate);
   const applyLive = useGameSession((s) => s.applyLive);
+  const applyLiveBlock = useGameSession((s) => s.applyLiveBlock);
   const applyCatchUp = useGameSession((s) => s.applyCatchUp);
   const applyPacing = useGameSession((s) => s.applyPacing);
+  const applyDeadline = useGameSession((s) => s.applyDeadline);
   const syncPending = useGameSession((s) => s.syncPending);
   const setConnection = useGameSession((s) => s.setConnection);
   const setMySeat = useGameSession((s) => s.setMySeat);
@@ -83,7 +88,7 @@ export function useGameStream(gameId: string, enabled = true): GameStream {
     refetchOnMount: 'always',
     // A waiting room has no stream, so this poll is how joiners see the roster fill and
     // the host press start: keep it quick. Once running the stream carries the game and
-    // the poll is only the dead-game detector and the deadline refresh, so it can relax.
+    // the poll is only the dead-game detector, so it can relax.
     refetchInterval: (query) => {
       const state = query.state.data?.state;
       if (state === 'waiting') return 3_000;
@@ -105,13 +110,8 @@ export function useGameStream(gameId: string, enabled = true): GameStream {
     recordServerClock(status.server_time);
     setMySeat(seat);
     // InputRequest owns the form shape; status owns whether that request is still current.
-    // This clears historical requests after catch-up and refreshes the live deadline.
-    syncPending(
-      seat,
-      status.pending_seats ?? [],
-      status.deadlines ?? {},
-      status.last_seq ?? 0,
-    );
+    // This clears historical requests after catch-up. The deadline is the stream's to send.
+    syncPending(seat, status.pending_seats ?? [], status.last_seq ?? 0);
   }, [status, setMySeat, syncPending]);
 
   useEffect(() => {
@@ -123,6 +123,9 @@ export function useGameStream(gameId: string, enabled = true): GameStream {
     // Frozen at connect time; every seq at or below it is history, not news (until a reconnect).
     const boundary = catchUpBoundary(status.last_seq ?? 0);
     const history = catchUpBatch(applyCatchUp);
+    // the events withheld until game_over arrive a frame each, below what the page holds:
+    // gathered like catch-up so the reveal is not one fold and one render per event
+    const backlog = catchUpBatch(applyLiveBlock);
     hydrate([], { gameId, mySeat: status.you ?? null });
     setConnection('connecting');
 
@@ -168,8 +171,11 @@ export function useGameStream(gameId: string, enabled = true): GameStream {
             (message as MessageEvent<string>).data,
           ) as DurableGameEvent;
           if (boundary.isHistory(event.seq)) history.add(event);
+          else if (isBacklog(event.seq, useGameSession.getState().view.lastSeq))
+            backlog.add(event);
           else {
             history.flush();
+            backlog.flush();
             applyLive(event);
           }
         } catch {
@@ -184,6 +190,15 @@ export function useGameStream(gameId: string, enabled = true): GameStream {
           applyPacing(JSON.parse((message as MessageEvent<string>).data) as PhaseProgress);
         } catch {
           /* pacing is decorative — never worth breaking a session over */
+        }
+      });
+
+      source.addEventListener('deadline', (message) => {
+        hear();
+        try {
+          applyDeadline(JSON.parse((message as MessageEvent<string>).data) as TurnDeadline);
+        } catch {
+          // Without it the turn shows no count and stays open; the server still keeps time.
         }
       });
 
@@ -211,6 +226,7 @@ export function useGameStream(gameId: string, enabled = true): GameStream {
       hear();
       source.close();
       history.flush();
+      backlog.flush();
       setConnection('reconnecting');
       const at = useGameSession.getState().view.lastSeq;
       source = connect(at > 0 ? `${url}?last_seq=${at}` : url);
@@ -231,6 +247,7 @@ export function useGameStream(gameId: string, enabled = true): GameStream {
       tryNow.current = null;
       source.close();
       history.drop();
+      backlog.drop();
       setConnection('idle');
     };
     // Reconnect when seat identity changes. Rejoin sets a NEW cookie, but an EventSource's

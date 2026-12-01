@@ -20,6 +20,7 @@ import {
   historyEnd,
   historyLanding,
   initialLiveState,
+  deadlineInForce,
   initialTurnState,
   keepSame,
   liveReducer,
@@ -1170,7 +1171,7 @@ describe('the turn’s body, by request kind', () => {
 describe('the turn’s state: the line, the drafts, the answer', () => {
   const opened = turnReducer(initialTurnState, { type: 'open', seq: 201 });
 
-  it('a draft lands in the box, counts down the drafts and brings the new deadline', () => {
+  it('a draft lands in the box and counts down the drafts', () => {
     let t = turnReducer(opened, { type: 'drafting', seq: 201 });
     expect(t.drafting).toBe(true);
     t = turnReducer(t, {
@@ -1178,14 +1179,12 @@ describe('the turn’s state: the line, the drafts, the answer', () => {
       seq: 201,
       draft: 'Seat 8 keeps dodging the question.',
       draftsLeft: 2,
-      deadline: '2026-09-25T10:02:10Z',
     });
     expect(t).toMatchObject({
       drafting: false,
       text: 'Seat 8 keeps dodging the question.',
       landed: 1,
       draftsLeft: 2,
-      deadline: '2026-09-25T10:02:10Z',
     });
   });
 
@@ -1197,7 +1196,6 @@ describe('the turn’s state: the line, the drafts, the answer', () => {
         seq: 150,
         draft: 'x',
         draftsLeft: 0,
-        deadline: null,
       }),
     ).toBe(t);
     const next = turnReducer(t, { type: 'open', seq: 230 });
@@ -1275,6 +1273,21 @@ describe('the turn’s state: the line, the drafts, the answer', () => {
     expect(turnReducer(sent, { type: 'expired', seq: 201 })).toBe(sent);
   });
 
+  it('a later deadline reopens a turn that ran out here, and no other', () => {
+    // A phone slept through its deadline while the game waited with nobody connected. On
+    // waking, the page's own clock has run out; then the server sends the seat a new deadline.
+    const ranOut = turnReducer(opened, { type: 'expired', seq: 201 });
+    expect(turnReducer(ranOut, { type: 'extended', seq: 201 })).toMatchObject({
+      answered: false,
+      byAgent: [],
+    });
+    // a turn this page sent, or handed to the agent, is not reopened by a later deadline
+    const sent = turnReducer(opened, { type: 'sent', seq: 201, delegated: true });
+    expect(turnReducer(sent, { type: 'extended', seq: 201 })).toBe(sent);
+    // nor is an older request
+    expect(turnReducer(ranOut, { type: 'extended', seq: 150 })).toBe(ranOut);
+  });
+
   it('tells the plate: shut and "sending" on its way, in once the server took it, open again with the words on a failure', () => {
     const sending = turnReducer(opened, { type: 'sending', seq: 201 });
     expect(actSent(opened)).toEqual({ sent: null, sendError: null, sending: false });
@@ -1315,6 +1328,27 @@ describe('the turn’s clock and whose line it was', () => {
     expect(msLeft('2026-09-25T10:02:00Z', end - 30_000)).toBe(30_000);
     expect(msLeft('2026-09-25T10:02:00Z', end + 5000)).toBe(0);
     expect(msLeft(null, end)).toBeNull();
+  });
+
+  it('counts down to the deadline the stream sent, never to the one on the request', () => {
+    // A request that came as history after the game waited with nobody connected: the event
+    // still carries the deadline it was asked with, hours ago. Counting down to it shut a turn
+    // the server had just given a new 120 seconds (read in code 2026-11-23, improvements 67).
+    const asked = {
+      seq: 201,
+      day: 3,
+      actionKind: 'discuss' as const,
+      candidates: [],
+      deadline: '2026-09-25T07:00:00Z',
+      round: null,
+      bodies: [],
+    };
+    // nothing sent yet on this connection: no count, and so no expiry
+    expect(deadlineInForce(asked, null)).toBeNull();
+    expect(deadlineInForce(asked, '2026-09-25T10:02:00Z')).toBe('2026-09-25T10:02:00Z');
+    // a solo game's request has no clock, whatever the stream last said
+    expect(deadlineInForce({ ...asked, deadline: null }, '2026-09-25T10:02:00Z')).toBeNull();
+    expect(deadlineInForce(null, '2026-09-25T10:02:00Z')).toBeNull();
   });
 
   it('is active while the status says so, or while the request is newer than the status', () => {

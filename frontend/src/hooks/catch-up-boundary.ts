@@ -78,6 +78,14 @@ export function streamStalled(
   return silentMs > STREAM_SILENT_MS || (readyState === 2 && silentMs > STREAM_RETRY_MS);
 }
 
+/**
+ * Whether a frame that is news belongs to the backlog the server sends after `game_over`: the
+ * events it withheld during the game, whose seqs are all below the newest one the page holds.
+ * A frame of the game in progress is always above it. The backlog is gathered into blocks like
+ * catch-up (`catchUpBatch`), and unlike catch-up it is still marked live.
+ */
+export const isBacklog = (seq: number, newestHeld: number): boolean => seq < newestHeld;
+
 /** How long the first held catch-up frame waits for those arriving behind it, in ms. */
 export const CATCH_UP_GATHER_MS = 50;
 
