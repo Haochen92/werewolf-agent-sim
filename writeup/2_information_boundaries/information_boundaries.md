@@ -1,8 +1,8 @@
 # Information boundaries chapter (draft)
 
 *Level 1 page copy, first draft 2026-10-30, revised the same day after the editorial and claims reviews. The chapter has no Level 2 pages; its structure is in
-[`content_plan.md`](content_plan.md) and the authoring brief in
-[`_authoring/information_boundaries.brief.md`](_authoring/information_boundaries.brief.md). Presentation revised following owner review.*
+`content_plan.md` (removed 2026-12-01; in git history) and the authoring brief in
+`_authoring/information_boundaries.brief.md` (removed 2026-12-01; in git history). Presentation revised following owner review.*
 
 ---
 

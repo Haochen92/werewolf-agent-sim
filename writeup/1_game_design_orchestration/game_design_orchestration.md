@@ -1,8 +1,8 @@
 # Game design and orchestration chapter (draft)
 
-Level 1 page copy. The chapter's structure is in [`content_plan.md`](content_plan.md); each Level 2 page
+Level 1 page copy. The chapter's structure is in `content_plan.md` (removed 2026-12-01; in git history); each Level 2 page
 has its own folder here, with its Level 3 pages beside it; exhibits and where they come from are in
-[`exhibits/source_map.md`](exhibits/source_map.md). All five Level 2 pages and two Level 3 investigations are drafted; their editorial revision is recorded in [editorial_notes.md](editorial_notes.md).
+[`exhibits/source_map.md`](exhibits/source_map.md). All five Level 2 pages and two Level 3 investigations are drafted; their editorial revision is recorded in editorial_notes.md (removed 2026-12-01; in git history).
 This revision integrates the Level 2 links into the chapter narrative; the content plan records
 this structure (updated 2026-10-26).
 

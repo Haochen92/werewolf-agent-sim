@@ -1,6 +1,6 @@
 # Making prompt caching work across providers
 
-*Level 3 · [Cost and latency](cost_and_latency_codex.md) · first draft 2026-10-31, revised the same day after an editorial and a claims review; for the owner's review.*
+*Level 3 · [Cost and latency](cost_and_latency.md) · first draft 2026-10-31, revised the same day after an editorial and a claims review; for the owner's review.*
 
 ## Page copy (draft)
 

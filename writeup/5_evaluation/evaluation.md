@@ -1,7 +1,7 @@
 # Evaluation: Assessing agents and their supporting systems
 
 *Level 1 page copy · the owner's version of 30 November 2026, adopted as pasted · awaiting the owner's
-final read. Earlier drafts are in [`_authoring/`](_authoring/). Sources are in the comment at the end.
+final read. Earlier drafts are in `_authoring/` (removed 2026-12-01; in git history). Sources are in the comment at the end.
 The skill's fresh-reader reviews have not been run on this version.*
 
 ---

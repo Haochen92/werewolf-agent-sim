@@ -126,7 +126,7 @@ setting remains an open cost decision.
 Neither lever is free, and neither replaces the other. The fields make the reasoning visible and connect
 it to the action; thinking changes how much reasoning there is. Today's field order has not been tested
 for message quality, and these replays do not measure the combined prompt across whole games. The prices
-themselves are in [Cost and latency](../../6_cost_and_latency/cost_and_latency_codex.md).
+themselves are in [Cost and latency](../../6_cost_and_latency/cost_and_latency.md).
 
 <!-- Sources for the page copy (checked 2026-10-31):
 Opening: the three failures and the written-assessment scope follow the Level 1 section and the
@@ -366,7 +366,7 @@ The earlier model, at its then-default level, reported no reasoning tokens at al
 36 of its 89 cases improved and 4 worsened, and it runs at the higher level wherever it is still used.
 Today's model improved on 12 of the 16 vote cases and worsened on 1, the higher level still led in the
 text mode, and its discussion turns did not change, so votes and discussion need separate decisions. Every seat turn still runs at the lower level; moving votes up is an open
-decision whose cost side is in [Cost and latency](../../6_cost_and_latency/cost_and_latency_codex.md).
+decision whose cost side is in [Cost and latency](../../6_cost_and_latency/cost_and_latency.md).
 
 
 
@@ -568,7 +568,7 @@ Today's field order has not been tested for message quality, and these selected 
 measure the combined prompt's effect across whole games. The useful distinction remains between
 getting an assessment written, making the action agree with it, and improving the decision itself.
 The cost of output mode and thinking settings is developed in
-[Cost and latency](../../6_cost_and_latency/cost_and_latency_codex.md).
+[Cost and latency](../../6_cost_and_latency/cost_and_latency.md).
 
 
 -->

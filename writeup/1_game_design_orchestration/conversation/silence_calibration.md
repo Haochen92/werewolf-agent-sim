@@ -6,9 +6,9 @@
 
 This brief records the earlier investigation-only outline. The current page also explains the
 implemented silence policy. Revision scope and verification questions are recorded in
-[the editorial notes](../editorial_notes.md); the brief below is historical, not the current page specification.
+the editorial notes (removed 2026-12-01; in git history); the brief below is historical, not the current page specification.
 
-Copied from [`../content_plan.md`](../content_plan.md), "Level 3 candidates", "Possible", condensed; the
+Copied from `../content_plan.md` (removed 2026-12-01; in git history), "Level 3 candidates", "Possible", condensed; the
 plan keeps its copy until the owner moves it.
 
 **Reader question:** can a model player's own choice to pass be tuned into a filter for useful speech?

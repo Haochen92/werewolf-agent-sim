@@ -7,7 +7,7 @@ supplied: its structure and wording, with facts checked against the records. The
 [event stream and client synchronisation](event_stream_and_sync/event_stream_and_sync.md),
 [per-viewer authorization](viewer_authorization/viewer_authorization.md) and
 [rendering](rendering/rendering.md). The authoring brief is
-[`_authoring/frontend.brief.md`](_authoring/frontend.brief.md).*
+`_authoring/frontend.brief.md` (removed 2026-12-01; in git history).*
 
 ---
 
@@ -208,7 +208,7 @@ as a cause of the crash, and no crash log was available.
 - **Crash recovery:** recovering a game and its viewers' connections after the server restarts.
   [Crash recovery](../7_running_in_production/restart_recovery/restart_recovery.md).
 - **Cost and latency:** how long a line takes to appear, and how the pace of the show hides
-  model latency. [Cost and latency](../6_cost_and_latency/cost_and_latency_codex.md).
+  model latency. [Cost and latency](../6_cost_and_latency/cost_and_latency.md).
 
 <!-- Sources.
 Cut to uneven section lengths on 2026-11-26 (owner: not every section deserves the same length). Moved to the Level 2 pages only: how the events were defined, the skip before a player's own turn, the progress bar's timer and remaining limit, the four-row side-channel table, the seat token, the two React problems told separately.

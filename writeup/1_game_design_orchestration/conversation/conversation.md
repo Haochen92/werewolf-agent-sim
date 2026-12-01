@@ -5,9 +5,9 @@
 ## Original drafting brief
 
 This brief records the earlier outline. The 2026-10-27 editorial revision and verification questions
-are recorded in [the editorial notes](../editorial_notes.md).
+are recorded in the editorial notes (removed 2026-12-01; in git history).
 
-Copied from [`../content_plan.md`](../content_plan.md), "Level 2 page briefs", section 2 (condensed); the
+Copied from `../content_plan.md` (removed 2026-12-01; in git history), "Level 2 page briefs", section 2 (condensed); the
 plan keeps its copy until the owner moves it.
 
 **Reader question:** when every player is a model call, how does the engine decide who speaks, what gets

@@ -216,7 +216,7 @@ The earlier five-section, single-page outline is superseded.*
 
 **Title:** Evaluation: assessing the agents and the systems around them.
 
-The detailed [Evaluation content plan](../5_evaluation/content_plan.md) assesses all 15 reports, recommends
+The detailed Evaluation content plan (removed 2026-12-01; in git history) assesses all 15 reports, recommends
 eight Level 2 pages in three chapter groups, and specifies their subsections, examples, exhibits,
 limits and optional Level 3 investigations. These are proposed content destinations, not built pages.
 Repository reports remain evidence underneath the portfolio at every level.
@@ -318,7 +318,7 @@ breadcrumbs back to Evaluation and previous/next links between subjects; they ar
 items.
 
 **Level 2:** complete subject pages, not summaries of source folders. Page-by-page outlines and the
-reason for every split or combination are in the [content plan](../5_evaluation/content_plan.md).
+reason for every split or combination are in the content plan (removed 2026-12-01; in git history).
 
 **Level 3 selected candidates:** the metric-transfer study, the memory-search field audit, the model-panel
 label review and the paired baseline reanalysis. These remain portfolio pages with connected prose and
@@ -617,7 +617,7 @@ Folder walk: `tracing/` and `tracing/fingerprinting/` → done 2026-10-26, block
 ### Topic: factual errors, measuring and containing them (skill topic, provisional, opened 2026-10-22 as "hallucination"; renamed 2026-10-23 by the owner, with hallucination as one subtopic; "how do you deal with hallucination?" is a common interview question and the project has measured answers)
 
 *2026-10-25: this topic's blocks feed the Evaluation chapter's first Level 2 page, "Finding and fixing
-factual errors" ([content plan](../5_evaluation/content_plan.md), page 1); it is not a separate page.*
+factual errors" (content plan (removed 2026-12-01; in git history), page 1); it is not a separate page.*
 
 A factual error is a statement the game record contradicts: a grounding failure, where what the agent
 says no longer matches the true state of the game. The project measured the symptom; causes were

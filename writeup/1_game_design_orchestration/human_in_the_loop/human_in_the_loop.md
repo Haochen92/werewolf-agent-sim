@@ -7,9 +7,9 @@
 ## Original drafting brief
 
 This brief records the earlier outline. The 2026-10-27 editorial revision and verification questions
-are recorded in [the editorial notes](../editorial_notes.md).
+are recorded in the editorial notes (removed 2026-12-01; in git history).
 
-Copied from [`../content_plan.md`](../content_plan.md), "Level 2 page briefs", section 5 (agreed with the
+Copied from `../content_plan.md` (removed 2026-12-01; in git history), "Level 2 page briefs", section 5 (agreed with the
 owner 2026-10-26); the plan keeps its copy until the owner moves it.
 
 **Reader question:** what does it take to seat a human at a table of AI agents, when the game must stop

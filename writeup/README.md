@@ -13,7 +13,7 @@ The overview page above the chapters (Level 0) is [`overview.md`](overview.md): 
 for now, 2026-12-01.
 
 The arrangement is [`_planning/structure_proposal.md`](_planning/structure_proposal.md) (v2): eight
-chapters in four groups, under one overview page. Status as of 2026-10-31.
+chapters in four groups, under one overview page. Status as of 2026-10-31, except chapter 6 (2026-12-01).
 
 | # | Chapter | Folder | Status |
 |---|---|---|---|
@@ -26,7 +26,7 @@ chapters in four groups, under one overview page. Status as of 2026-10-31.
 | | **C. Knowing whether it worked** | | |
 | 5 | Evaluation | [`evaluation/`](5_evaluation/evaluation.md) | Level 1 page approved 2026-10-25; eight Level 2 pages and four Level 3 pages drafted |
 | | **D. Serving it to people** | | |
-| 6 | Cost and latency | [`cost_and_latency/`](6_cost_and_latency/cost_and_latency.md) | Self-contained Level 1 drafted (direction approved 2026-10-30); no Level 2; one Level 3 (caching across providers) drafted 2026-10-31, owner's review pending |
+| 6 | Cost and latency | [`cost_and_latency/`](6_cost_and_latency/cost_and_latency.md) | Self-contained Level 1 rewritten by the owner 2026-12-01; no Level 2; one Level 3 (caching across providers) drafted 2026-10-31 |
 | 7 | Running it in production | [`running_in_production/`](7_running_in_production/running_in_production.md) | Level 1 page and four Level 2 pages drafted (2026-11-22) |
 | 8 | Client-server architecture: streaming a live game to the browser | [`frontend/`](8_frontend/frontend.md) | Level 1 page and three Level 2 pages (event stream, per-viewer authorization, performance on a phone) drafted 2026-11-22 and revised with the owner 2026-11-26; no fresh-reader review yet. Source material in [`../frontend/docs/`](../frontend/docs/README.md) |
 
@@ -34,10 +34,10 @@ chapters in four groups, under one overview page. Status as of 2026-10-31.
 
 - `<chapter>.md`: the Level 1 page.
 - `<subject>/<subject>.md`: a Level 2 page, with its Level 3 pages beside it in the same folder.
-- `content_plan.md`: the chapter's page plan; `editorial_notes.md`: claim changes made in editing.
 - `exhibits/`: figures, and `source_map.md` saying where each exhibit comes from.
-- `<subject>/_authoring/`: the writing skill's brief for a page (frame, evidence selection, open
-  questions). Authoring material, never page copy.
+- Working files are not kept in the folders. The content plans, editorial notes, authoring briefs,
+  review outputs and earlier drafts were removed on 2026-12-01; they are in git history at
+  `39a98749`.
 
 ## Elsewhere
 

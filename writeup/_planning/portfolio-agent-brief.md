@@ -20,7 +20,7 @@ The portfolio also needs chapter and detail routes. The owner's reading structur
 
 All selected explanations stay on the portfolio. Repository links provide supporting records and code;
 they are not Level 3 and must not be required to understand the work. For Evaluation, use
-[`../evaluation/content_plan.md`](../5_evaluation/content_plan.md) for the proposed eight subject pages and
+`../evaluation/content_plan.md` (removed 2026-12-01; in git history) for the proposed eight subject pages and
 selected deep dives. Do not turn its entire outline into one long project page.
 
 Suggested route pattern (publish only pages with reviewed content):

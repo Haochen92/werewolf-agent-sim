@@ -1,8 +1,8 @@
 # Running it in production chapter (draft)
 
 *Level 1 page copy. Introduction and section bodies rewritten by the owner on 2026-11-22; Claude then corrected facts against the reports, removed the first-person pronoun (owner's ruling), linked the four Level 2 pages ([restart recovery](restart_recovery/restart_recovery.md), [the stalled model call](stalled_model_call/stalled_model_call.md), [observability](observability/observability.md), [keys and player messages](keys_and_player_messages/keys_and_player_messages.md)) and cut two section openings that repeated the introduction. The observability section and four linked Level 2 pages were subsequently revised. The topics are in
-[`content_plan.md`](content_plan.md) and the authoring brief in
-[`_authoring/running_in_production.brief.md`](_authoring/running_in_production.brief.md).*
+`content_plan.md` (removed 2026-12-01; in git history) and the authoring brief in
+`_authoring/running_in_production.brief.md` (removed 2026-12-01; in git history).*
 
 ---
 
