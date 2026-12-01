@@ -27,18 +27,18 @@ correction notes. An inaccessible path is not source material: supply the file c
 For this project's current task:
 
 - Structure: the chapter's `content_plan.md` and the brief at the top of the target page's file
-  (for Evaluation, `writeup/evaluation/`).
+  (for Evaluation, `writeup/5_evaluation/`).
 - Constraints and corrections: the chapter outline in `writeup/_planning/map.md`, including its "Handle with care"
   list, which is a required input: it names what stays off the page.
 - Evidence: the method reports and the more specific records cited in the page brief.
-- References: Level 1, `writeup/evaluation/evaluation.md`; Level 2,
-  `writeup/evaluation/factual_errors/factual_errors.md`; Level 3,
-  `writeup/evaluation/code_checks/field_audit.md` (each file's "Page copy" section).
+- References: Level 1, `writeup/5_evaluation/evaluation.md`; Level 2,
+  `writeup/5_evaluation/factual_errors/factual_errors.md`; Level 3,
+  `writeup/5_evaluation/code_checks/field_audit.md` (each file's "Page copy" section).
 
 After approval, record the revision of both the prompt and exemplar below. Keep the embedded example
 aligned with the approved prose; do not silently change the reference when editing a later chapter.
 
-- Level 1 reference: approved by the owner 2026-10-25 (`writeup/evaluation/evaluation.md`).
+- Level 1 reference: approved by the owner 2026-10-25 (`writeup/5_evaluation/evaluation.md`).
 - Level 2 reference: drafted 2026-10-25, pending owner review (`factual_errors/factual_errors.md`).
 - Level 3 reference: drafted 2026-10-25, pending owner review (`code_checks/field_audit.md`).
 - Approved prompt revision: pending owner review.

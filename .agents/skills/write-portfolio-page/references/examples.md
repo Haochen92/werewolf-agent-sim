@@ -6,9 +6,9 @@ direct rewrite used for its opening and selection choices, not an independently 
 Select by explanatory need rather than matching the page level.
 They are examples of a process, not templates: do not copy their headings, section count or rhythm.
 
-- A: `writeup/game_design_orchestration/day_and_night/day_and_night.md` (Multi-Agent Game Orchestration)
-- B: `writeup/game_design_orchestration/evidence_design/evidence_design.md` (Designing evidence worth debating)
-- C: `writeup/evaluation/llm_judges/llm_judges.md` (Defining and choosing an evaluation approach; limitations noted below)
+- A: `writeup/1_game_design_orchestration/day_and_night/day_and_night.md` (Multi-Agent Game Orchestration)
+- B: `writeup/1_game_design_orchestration/strategic_interactions/strategic_interactions.md` (Enabling richer strategic interactions)
+- C: `writeup/5_evaluation/llm_judges/llm_judges.md` (Defining and choosing an evaluation approach; limitations noted below)
 
 ## Why their structures differ
 
@@ -84,7 +84,7 @@ example is a template or an exemption from checking scope and clarity.
 
 ## C: introducing an approach before evaluating it
 
-Page: `writeup/evaluation/llm_judges/llm_judges.md`, 2026-10-29 direct revision.
+Page: `writeup/5_evaluation/llm_judges/llm_judges.md`, 2026-10-29 direct revision.
 
 - **Opening:** defines LLM judging, then explains code vs interpretation, volume and checkability.
   The reader understands why the method is chosen before meeting its historical failures.

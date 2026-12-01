@@ -5,8 +5,8 @@ over every day. The owner asked whether one average per role and phase is fair w
 particular moments. It was not. Both abstain lessons on the curating page fired early (the June villager
 lesson on day 2 every time; the July Vigilante lesson on days 2 and 3), and early days grade very
 differently from late ones. *Note, 2026-10-28:* the June lesson is now in step 3 of the curating page
-(`writeup/memory/curating_lessons/curating_lessons.md`); the July lesson has its own page,
-[`abstention_credit.md`](../../../writeup/memory/curating_lessons/abstention_credit.md).
+(`writeup/4_memory/curating_lessons/curating_lessons.md`); the July lesson has its own page,
+[`abstention_credit.md`](../../../writeup/4_memory/curating_lessons/abstention_credit.md).
 
 Code: `evaluation/experiments/credit_day_matched_check.py` (nine-seat grader `credit_backfill`, no model
 calls). Output: `results.json`.
@@ -39,6 +39,6 @@ protected lists were identical. At a floor of 10, 47 of 148 scores moved and 2 m
 5, 117 moved, but buckets of 5–12 decisions are too thin to trust. The day matching takes effect once there
 are roughly 20 or more memory-off games per role. The curating page's June example became the "comparing like with
 like" section. *Note, 2026-10-28:* that section no longer exists; the June example is in step 3 of the
-curating page, with its table in `writeup/memory/curating_lessons/baseline_matching.md`, and the July example
-is on [`abstention_credit.md`](../../../writeup/memory/curating_lessons/abstention_credit.md). A paired replay of the followed turns (with and without the lesson) would test the score
+curating page, with its table in `writeup/4_memory/curating_lessons/baseline_matching.md`, and the July example
+is on [`abstention_credit.md`](../../../writeup/4_memory/curating_lessons/abstention_credit.md). A paired replay of the followed turns (with and without the lesson) would test the score
 itself; it is not built for ten seats.

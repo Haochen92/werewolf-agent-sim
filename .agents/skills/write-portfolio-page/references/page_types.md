@@ -60,7 +60,7 @@ Choose one main question, then borrow another mode locally if needed.
 
 - `day_and_night.md` is primarily architecture: execution dependencies determine the order. The
   private-note bug is a local diagnostic example, not a reason to recount the whole development.
-- `evidence_design.md` combines design decisions with evaluation: explain why partial evidence and
+- `strategic_interactions.md` combines design decisions with evaluation: explain why partial evidence and
   competing claims matter, then distinguish replay evidence from whole-game evidence.
 - `human_in_the_loop.md` explains a mechanism through a reliability incident: human turn → replay
   failure → reuse and safe updates → persistence limits. The incident gives the mechanism a purpose.
