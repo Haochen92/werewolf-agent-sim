@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 252" width="900" height="252" font-family="Helvetica, Arial, sans-serif">
+<title>A day&#x27;s conversation: opening round, opening filter, discussion, closing defence</title>
+<rect width="900" height="252" fill="#ffffff"/>
+<rect x="20" y="16" width="22" height="16" rx="4" fill="#e3e8f5" stroke="#4a5a8c" stroke-width="1.5"/>
+<text xml:space="preserve" x="50" y="29" font-size="13" fill="#333">All at once: each player writes blind</text>
+<rect x="337.0" y="16" width="22" height="16" rx="4" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.5"/>
+<text xml:space="preserve" x="367.0" y="29" font-size="13" fill="#333">One at a time: each sees the lines before</text>
+<rect x="682.0" y="16" width="22" height="16" rx="4" fill="#e0f2ea" stroke="#2f7d62" stroke-width="1.5"/>
+<text xml:space="preserve" x="712.0" y="29" font-size="13" fill="#333">Judge call</text>
+<rect x="8" y="62" width="195" height="124" rx="8" fill="#e3e8f5" stroke="#4a5a8c" stroke-width="1.6"/>
+<text xml:space="preserve" x="22" y="90" font-size="15" fill="#26325a" font-weight="bold">Opening round</text>
+<text xml:space="preserve" x="22" y="115" font-size="13" fill="#333">All living players are given</text>
+<text xml:space="preserve" x="22" y="132" font-size="13" fill="#333">a chance to speak.</text>
+<rect x="238" y="62" width="195" height="124" rx="8" fill="#e0f2ea" stroke="#2f7d62" stroke-width="1.6"/>
+<text xml:space="preserve" x="252" y="90" font-size="15" fill="#1d4f3e" font-weight="bold">Opening filter</text>
+<text xml:space="preserve" x="252" y="115" font-size="13" fill="#333">A separate LLM call filters</text>
+<text xml:space="preserve" x="252" y="132" font-size="13" fill="#333">openings based on permitted</text>
+<text xml:space="preserve" x="252" y="149" font-size="13" fill="#333">contribution types and</text>
+<text xml:space="preserve" x="252" y="166" font-size="13" fill="#333">repetition.</text>
+<path d="M204,124.0 L237,124.0" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="237,124.0 228,119.0 228,129.0" fill="#4b5563"/>
+<rect x="468" y="62" width="195" height="124" rx="8" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text xml:space="preserve" x="482" y="90" font-size="15" fill="#5c4410" font-weight="bold">Discussion</text>
+<text xml:space="preserve" x="482" y="115" font-size="13" fill="#333">Reply-driven scheduling,</text>
+<text xml:space="preserve" x="482" y="132" font-size="13" fill="#333">open-floor turns and echo</text>
+<text xml:space="preserve" x="482" y="149" font-size="13" fill="#333">filtering.</text>
+<path d="M434,124.0 L467,124.0" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="467,124.0 458,119.0 458,129.0" fill="#4b5563"/>
+<rect x="698" y="62" width="195" height="124" rx="8" fill="#e3e8f5" stroke="#4a5a8c" stroke-width="1.6"/>
+<text xml:space="preserve" x="712" y="90" font-size="15" fill="#26325a" font-weight="bold">Closing defence</text>
+<text xml:space="preserve" x="712" y="115" font-size="13" fill="#333">Up to two most-accused</text>
+<text xml:space="preserve" x="712" y="132" font-size="13" fill="#333">players get a last word.</text>
+<path d="M664,124.0 L697,124.0" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="697,124.0 688,119.0 688,129.0" fill="#4b5563"/>
+<text xml:space="preserve" x="893" y="204" font-size="12" fill="#555" text-anchor="end">Only if a player has two or more accusers</text>
+<text xml:space="preserve" x="8" y="238" font-size="12.5" fill="#444">Day 1 has no discussion and no closing defence.</text>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 354" width="100%" font-family="Helvetica, Arial, sans-serif" font-weight="400" fill="currentColor" style="color:#333333">
+  <title>Three evaluation scopes, each with examples and measures, resting on shared experimental controls and measurement validation</title>
+  <rect width="350" height="354" fill="#ffffff"/>
+  <text x="175" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Evaluation scopes</text>
+
+  <!-- Component -->
+  <rect x="5" y="32" width="108" height="157" rx="6" fill="#648bba" fill-opacity=".06" stroke="#648bba" stroke-opacity=".6"/>
+  <rect x="5" y="32" width="108" height="31" rx="6" fill="#648bba" fill-opacity=".14"/>
+  <g text-anchor="middle" fill="currentColor">
+    <text x="59" y="51" font-size="11.5" font-weight="600">Component</text>
+    <text x="59" y="77" font-size="9" opacity=".7">Individual function</text>
+    <text x="59" y="98" font-size="9" font-weight="600">EXAMPLES</text>
+    <text x="59" y="113" font-size="9.5">Day summariser</text>
+    <text x="59" y="127" font-size="9.5">Memory retrieval</text>
+    <path d="M15 137 H103" stroke="currentColor" stroke-opacity=".15"/>
+    <text x="59" y="151" font-size="9" font-weight="600">MEASURES</text>
+    <text x="59" y="166" font-size="9.5">Faithfulness</text>
+    <text x="59" y="179" font-size="9.5">Retrieval relevance</text>
+  </g>
+
+  <!-- Frozen turn -->
+  <rect x="121" y="32" width="108" height="157" rx="6" fill="#648bba" fill-opacity=".06" stroke="#648bba" stroke-opacity=".6"/>
+  <rect x="121" y="32" width="108" height="31" rx="6" fill="#648bba" fill-opacity=".14"/>
+  <g text-anchor="middle" fill="currentColor">
+    <text x="175" y="51" font-size="11.5" font-weight="600">Frozen turn</text>
+    <text x="175" y="77" font-size="9" opacity=".7">Agent decision</text>
+    <text x="175" y="98" font-size="9" font-weight="600">EXAMPLES</text>
+    <text x="175" y="113" font-size="9.5">Recorded turn</text>
+    <text x="175" y="127" font-size="9.5">Regenerated response</text>
+    <path d="M131 137 H219" stroke="currentColor" stroke-opacity=".15"/>
+    <text x="175" y="151" font-size="9" font-weight="600">MEASURES</text>
+    <text x="175" y="166" font-size="9.5">Factual consistency</text>
+    <text x="175" y="179" font-size="9.5">Decision quality</text>
+  </g>
+
+  <!-- Whole game -->
+  <rect x="237" y="32" width="108" height="157" rx="6" fill="#648bba" fill-opacity=".06" stroke="#648bba" stroke-opacity=".6"/>
+  <rect x="237" y="32" width="108" height="31" rx="6" fill="#648bba" fill-opacity=".14"/>
+  <g text-anchor="middle" fill="currentColor">
+    <text x="291" y="51" font-size="11.5" font-weight="600">Whole game</text>
+    <text x="291" y="77" font-size="9" opacity=".7">Interacting agents</text>
+    <text x="291" y="98" font-size="9" font-weight="600">EXAMPLES</text>
+    <text x="291" y="113" font-size="9.5">Games with and</text>
+    <text x="291" y="127" font-size="9.5">without memory</text>
+    <path d="M247 137 H335" stroke="currentColor" stroke-opacity=".15"/>
+    <text x="291" y="151" font-size="9" font-weight="600">MEASURES</text>
+    <text x="291" y="166" font-size="9.5">Voting accuracy</text>
+    <text x="291" y="179" font-size="9.5">Faction win rate</text>
+  </g>
+
+  <!-- Connectors -->
+  <path d="M59 189 V203 M175 189 V203 M291 189 V203 M59 203 H291" stroke="currentColor" stroke-opacity=".35" fill="none"/>
+  <path d="M175 203 V215" stroke="currentColor" stroke-opacity=".35"/>
+
+  <!-- Experimental controls -->
+  <rect x="5" y="215" width="340" height="56" rx="6" fill="#888888" fill-opacity=".07" stroke="#888888" stroke-opacity=".6"/>
+  <g text-anchor="middle" fill="currentColor">
+    <text x="175" y="233" font-size="11" font-weight="600">Experimental controls</text>
+    <text x="175" y="249" font-size="10">Matched inputs · Consistent configuration</text>
+    <text x="175" y="262" font-size="10">Repeated sampling · Same-window baselines</text>
+  </g>
+
+  <!-- Measurement validation -->
+  <rect x="5" y="281" width="340" height="65" rx="6" fill="#888888" fill-opacity=".07" stroke="#888888" stroke-opacity=".6"/>
+  <g text-anchor="middle" fill="currentColor">
+    <text x="175" y="299" font-size="11" font-weight="600">Measurement validation</text>
+    <text x="175" y="316" font-size="10">Evaluator accuracy and calibration</text>
+    <text x="175" y="331" font-size="10">Validity of metrics against intended objectives</text>
+  </g>
+</svg>

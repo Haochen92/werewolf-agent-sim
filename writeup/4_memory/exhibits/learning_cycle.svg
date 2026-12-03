@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" font-family="Helvetica, Arial, sans-serif">
+<title>One generation of the learning cycle: play games with the current store, extract observations, synthesise lessons, grade followed decisions, prune weak lessons, and use the updated store for the next generation</title>
+<rect width="720" height="300" fill="#ffffff"/>
+
+<!-- Top row, left to right -->
+<rect x="20" y="24" width="210" height="66" rx="8" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="125" y="52" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f4e79">Play a generation</text>
+<text x="125" y="72" font-size="13" text-anchor="middle" fill="#333">Games with the current store</text>
+<path d="M230,57 L253,57" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="254,57 245,52 245,62" fill="#4b5563"/>
+
+<rect x="255" y="24" width="210" height="66" rx="8" fill="#e9dff8" stroke="#8f77b8" stroke-width="1.5"/>
+<text x="360" y="52" font-size="15" font-weight="bold" text-anchor="middle" fill="#4a3670">Extract observations</text>
+<text x="360" y="72" font-size="13" text-anchor="middle" fill="#333">From the finished games</text>
+<path d="M465,57 L488,57" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="489,57 480,52 480,62" fill="#4b5563"/>
+
+<rect x="490" y="24" width="210" height="66" rx="8" fill="#e9dff8" stroke="#8f77b8" stroke-width="1.5"/>
+<text x="595" y="52" font-size="15" font-weight="bold" text-anchor="middle" fill="#4a3670">Synthesise lessons</text>
+<text x="595" y="72" font-size="13" text-anchor="middle" fill="#333">From comparable observations</text>
+
+<!-- Down the right side -->
+<path d="M595,90 L595,206" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="595,207 590,198 600,198" fill="#4b5563"/>
+
+<!-- Bottom row, right to left -->
+<rect x="490" y="208" width="210" height="66" rx="8" fill="#dcf0df" stroke="#5f9a6b" stroke-width="1.5"/>
+<text x="595" y="236" font-size="15" font-weight="bold" text-anchor="middle" fill="#27552f">Assign credit</text>
+<text x="595" y="256" font-size="13" text-anchor="middle" fill="#333">Grade the followed decisions</text>
+<path d="M490,241 L467,241" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="466,241 475,236 475,246" fill="#4b5563"/>
+
+<rect x="255" y="208" width="210" height="66" rx="8" fill="#dcf0df" stroke="#5f9a6b" stroke-width="1.5"/>
+<text x="360" y="236" font-size="15" font-weight="bold" text-anchor="middle" fill="#27552f">Prune weak lessons</text>
+<text x="360" y="256" font-size="13" text-anchor="middle" fill="#333">Low score after enough follows</text>
+<path d="M255,241 L232,241" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="231,241 240,236 240,246" fill="#4b5563"/>
+
+<rect x="20" y="208" width="210" height="66" rx="8" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text x="125" y="236" font-size="15" font-weight="bold" text-anchor="middle" fill="#5c4410">Updated lesson store</text>
+<text x="125" y="256" font-size="13" text-anchor="middle" fill="#333">Used by the next generation</text>
+
+<!-- Up the left side -->
+<path d="M125,208 L125,92" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="125,91 120,100 130,100" fill="#4b5563"/>
+
+<text x="360" y="154" font-size="13" text-anchor="middle" fill="#333">One generation; the cycle then repeats</text>
+</svg>

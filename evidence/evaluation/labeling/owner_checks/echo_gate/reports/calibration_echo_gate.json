@@ -1,0 +1,197 @@
+{
+  "model_source": "echo_gate",
+  "items": 65,
+  "agreeing_items": 47,
+  "agreement_rate": 0.7230769230769231,
+  "agreement_ci": [
+    0.5980988186504532,
+    0.8268996405980903
+  ],
+  "cohens_kappa": 0.38743455497382195,
+  "confusion": {
+    "D": {
+      "D": 10,
+      "not D": 18
+    },
+    "not D": {
+      "D": 0,
+      "not D": 37
+    }
+  },
+  "label_rows": [
+    {
+      "label": "D",
+      "human_count": 28,
+      "model_count": 10,
+      "both_count": 10,
+      "precision": 1.0,
+      "recall": 0.35714285714285715
+    },
+    {
+      "label": "not D",
+      "human_count": 37,
+      "model_count": 55,
+      "both_count": 37,
+      "precision": 0.6727272727272727,
+      "recall": 1.0
+    }
+  ],
+  "stratum_rows": [
+    {
+      "stratum": "A-C",
+      "items": 36,
+      "agreeing_items": 32,
+      "agreement_rate": 0.8888888888888888
+    },
+    {
+      "stratum": "D",
+      "items": 29,
+      "agreeing_items": 15,
+      "agreement_rate": 0.5172413793103449
+    }
+  ],
+  "disagreements": [
+    {
+      "key": "voices-01.off:2:player_6:1",
+      "stratum": "A-C",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-01.on:2:player_1:1",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-02.off:3:player_3:1",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-02.off:4:player_5:1",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-02.on:3:player_6:1",
+      "stratum": "A-C",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-03.off:2:player_9:1",
+      "stratum": "A-C",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-03.off:3:player_10:1",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-03.off:5:player_3:2",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-03.on:3:player_5:1",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-04.off:2:player_3:1",
+      "stratum": "A-C",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-04.off:4:player_2:2",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-05.on:4:player_5:1",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-06.off:2:player_7:1",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-07.off:2:player_3:1",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-07.off:2:player_6:2",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-07.on:2:player_1:1",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-07.on:5:player_9:1",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    },
+    {
+      "key": "voices-08.on:2:player_6:1",
+      "stratum": "D",
+      "human_label": "D",
+      "model_label": "not D"
+    }
+  ],
+  "bias_test": {
+    "positive_label": "D",
+    "human_positive_rate": 0.4307692307692308,
+    "model_positive_rate": 0.15384615384615385,
+    "human_only_positive": 18,
+    "model_only_positive": 0,
+    "p_value": 7.62939453125e-6
+  },
+  "bias_test_skipped_reason": null,
+  "keys_without_model_label": [],
+  "gate": [
+    {
+      "name": "agreement",
+      "threshold": 0.8,
+      "observed": 0.7230769230769231,
+      "status": "failed",
+      "explanation": "agreement 72.3% < 80.0%"
+    },
+    {
+      "name": "ci_lower_bound",
+      "threshold": 0.75,
+      "observed": 0.5980988186504532,
+      "status": "failed",
+      "explanation": "95% interval lower bound 59.8% < 75.0%"
+    },
+    {
+      "name": "no_directional_bias",
+      "threshold": 0.05,
+      "observed": 7.62939453125e-6,
+      "status": "failed",
+      "explanation": "McNemar p = 0.000 < 0.05 (false alarms: 0, misses: 18): the model says 'D' less often than the person"
+    }
+  ],
+  "accepted": false
+}

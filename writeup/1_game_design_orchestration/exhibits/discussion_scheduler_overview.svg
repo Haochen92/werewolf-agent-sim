@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 486" width="840" height="486" font-family="Helvetica, Arial, sans-serif">
+<title>The reply-driven scheduler: a reply that is owed comes first, then a player who has not spoken</title>
+<rect width="840" height="486" fill="#ffffff"/>
+<rect x="20" y="16" width="22" height="16" rx="4" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.5"/>
+<text xml:space="preserve" x="50" y="29" font-size="13" fill="#333">Rule in code, no model call</text>
+<rect x="267.0" y="16" width="22" height="16" rx="4" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.5"/>
+<text xml:space="preserve" x="297.0" y="29" font-size="13" fill="#333">A player&#x27;s turn</text>
+<rect x="20" y="128" width="170" height="64" rx="8" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.6"/>
+<text xml:space="preserve" x="105" y="154" font-size="14.5" fill="#3d2a5c" font-weight="bold" text-anchor="middle">Scheduler</text>
+<text xml:space="preserve" x="105" y="175" font-size="12.5" fill="#333" text-anchor="middle">Reads the day&#x27;s lines</text>
+<polygon points="340,110 458,160 340,210 222,160" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.6"/>
+<text xml:space="preserve" x="340" y="156" font-size="13" fill="#3d2a5c" text-anchor="middle">Does a player</text>
+<text xml:space="preserve" x="340" y="172" font-size="13" fill="#3d2a5c" text-anchor="middle">owe a reply?</text>
+<polygon points="340,250 458,300 340,350 222,300" fill="#ede7f6" stroke="#6a4c93" stroke-width="1.6"/>
+<text xml:space="preserve" x="340" y="296" font-size="13" fill="#3d2a5c" text-anchor="middle">Has a player not</text>
+<text xml:space="preserve" x="340" y="312" font-size="13" fill="#3d2a5c" text-anchor="middle">spoken yet today?</text>
+<path d="M190,160 L221,160" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="221,160 212,155 212,165" fill="#4b5563"/>
+<path d="M340,210 L340,249" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="340,249 335,240 345,240" fill="#4b5563"/>
+<text xml:space="preserve" x="350" y="234" font-size="12.5" fill="#333">No</text>
+<rect x="540" y="118" width="232" height="84" rx="8" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text xml:space="preserve" x="554" y="143" font-size="14.5" fill="#5c4410" font-weight="bold">Reply turn</text>
+<text xml:space="preserve" x="554" y="164" font-size="12.5" fill="#333">The questioned or accused player</text>
+<text xml:space="preserve" x="554" y="180" font-size="12.5" fill="#333">answers. Newest question first.</text>
+<path d="M458,160 L539,160" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="539,160 530,155 530,165" fill="#4b5563"/>
+<text xml:space="preserve" x="482" y="152" font-size="12.5" fill="#333">Yes</text>
+<rect x="540" y="258" width="232" height="84" rx="8" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text xml:space="preserve" x="554" y="283" font-size="14.5" fill="#5c4410" font-weight="bold">Open-floor turn</text>
+<text xml:space="preserve" x="554" y="304" font-size="12.5" fill="#333">The next player who has not</text>
+<text xml:space="preserve" x="554" y="320" font-size="12.5" fill="#333">spoken is given the floor.</text>
+<path d="M458,300 L539,300" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="539,300 530,295 530,305" fill="#4b5563"/>
+<text xml:space="preserve" x="482" y="292" font-size="12.5" fill="#333">Yes</text>
+<rect x="235" y="392" width="210" height="50" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.6"/>
+<text xml:space="preserve" x="340" y="423" font-size="14.5" fill="#374151" font-weight="bold" text-anchor="middle">End of discussion</text>
+<path d="M340,350 L340,391" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="340,391 335,382 345,382" fill="#4b5563"/>
+<text xml:space="preserve" x="350" y="376" font-size="12.5" fill="#333">No</text>
+<path d="M772,300 L806,300" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+<path d="M772,160 L806,160" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+<path d="M806,300 L806,64 L105,64 L105,127" fill="none" stroke="#4b5563" stroke-width="1.6"/><polygon points="105,127 100,118 110,118" fill="#4b5563"/>
+<text xml:space="preserve" x="455" y="56" font-size="12.5" fill="#555" text-anchor="middle">After every line, the scheduler chooses again</text>
+<text xml:space="preserve" x="20" y="472" font-size="12.5" fill="#444">A reply is owed when a published line questions or accuses a player. Limits on repeated exchanges are not shown.</text>
+</svg>

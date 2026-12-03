@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 516" width="720" height="516" font-family="Helvetica, Arial, sans-serif">
+<title>Curating a lesson: the player's report of use, rule-based grades of followed decisions, a comparison with play without memory, then keep, prune or evict</title>
+<rect width="720" height="516" fill="#ffffff"/>
+
+<rect x="130" y="16" width="460" height="62" rx="8" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="360" y="42" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f4e79">Player reports each retrieved lesson</text>
+<text x="360" y="62" font-size="13" text-anchor="middle" fill="#333">Followed · overridden · not relevant</text>
+<path d="M360,78 L360,102" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,103 355,94 365,94" fill="#4b5563"/>
+
+<rect x="130" y="104" width="460" height="62" rx="8" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="360" y="130" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f4e79">Grade the followed decisions</text>
+<text x="360" y="150" font-size="13" text-anchor="middle" fill="#333">By rules, using the roles revealed after the game</text>
+<path d="M360,166 L360,190" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,191 355,182 365,182" fill="#4b5563"/>
+
+<rect x="130" y="192" width="460" height="62" rx="8" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="360" y="218" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f4e79">Compare with decisions made without memory</text>
+<text x="360" y="238" font-size="13" text-anchor="middle" fill="#333">Same role and phase</text>
+<path d="M360,254 L360,278" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360,279 355,270 365,270" fill="#4b5563"/>
+
+<rect x="130" y="280" width="460" height="62" rx="8" fill="#fff4d6" stroke="#c99a2e" stroke-width="1.6"/>
+<text x="360" y="306" font-size="15" font-weight="bold" text-anchor="middle" fill="#5c4410">The lesson's track record</text>
+<text x="360" y="326" font-size="13" text-anchor="middle" fill="#333">Its score against that comparison · how often it was used</text>
+
+<!-- Three outcomes -->
+<path d="M360,342 L360,376 M120,376 L600,376 M120,376 L120,416 M360,376 L360,416 M600,376 L600,416" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="120,417 115,408 125,408" fill="#4b5563"/>
+<polygon points="360,417 355,408 365,408" fill="#4b5563"/>
+<polygon points="600,417 595,408 605,408" fill="#4b5563"/>
+
+<rect x="20" y="418" width="200" height="78" rx="8" fill="#dcf0df" stroke="#5f9a6b" stroke-width="1.6"/>
+<text x="120" y="446" font-size="15" font-weight="bold" text-anchor="middle" fill="#27552f">Keep</text>
+<text x="120" y="468" font-size="12.5" text-anchor="middle" fill="#333">Every other lesson</text>
+
+<rect x="260" y="418" width="200" height="78" rx="8" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="360" y="442" font-size="15" font-weight="bold" text-anchor="middle" fill="#374151">Prune</text>
+<text x="360" y="462" font-size="12.5" text-anchor="middle" fill="#333">Enough follows and a score</text>
+<text x="360" y="479" font-size="12.5" text-anchor="middle" fill="#333">below the threshold</text>
+
+<rect x="500" y="418" width="200" height="78" rx="8" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="600" y="442" font-size="15" font-weight="bold" text-anchor="middle" fill="#374151">Evict</text>
+<text x="600" y="462" font-size="12.5" text-anchor="middle" fill="#333">Shown often, never followed,</text>
+<text x="600" y="479" font-size="12.5" text-anchor="middle" fill="#333">repeatedly overridden</text>
+</svg>

@@ -86,7 +86,7 @@ def build_reactive_queue(
             # creditor discharges — response, mention, or question. A counter-question IS
             # engagement (it opens a fresh debt on the creditor below, so the exchange keeps
             # flowing); excluding it trapped debtors whose replies were tagged all-question
-            # in a re-fire loop of near-duplicate turns (reactive turns bypass the novelty
+            # in a re-fire loop of near-duplicate turns (reactive turns bypass the echo
             # gate), seen live 2026-07-26: three consecutive player_7 turns re-asserting
             # "you haven't answered", which the table then treated as evidence.
             close_open_debt(target.target, entry.player, entry.seq)

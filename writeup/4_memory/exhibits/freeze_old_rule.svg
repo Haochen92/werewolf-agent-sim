@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350" width="720" height="350" font-family="Helvetica, Arial, sans-serif">
+<title>The batch pass on one cluster with two old entries and one new entry: without the rule an old entry can be discarded into another old entry; with the rule that discard is refused</title>
+<rect width="720" height="350" fill="#ffffff"/>
+
+<!-- Panel: without the rule -->
+<rect x="12" y="16" width="340" height="290" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="30" y="42" font-size="13" font-weight="bold" fill="#374151" letter-spacing="0.6">WITHOUT THE RULE</text>
+
+<rect x="112" y="64" width="140" height="52" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="182" y="86" font-size="14" font-weight="bold" text-anchor="middle" fill="#374151">Old entry A</text>
+<text x="182" y="104" font-size="12" text-anchor="middle" fill="#333">kept by an earlier run</text>
+
+<rect x="32" y="206" width="130" height="52" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="97" y="228" font-size="14" font-weight="bold" text-anchor="middle" fill="#374151">Old entry B</text>
+<text x="97" y="246" font-size="12" text-anchor="middle" fill="#333">kept by an earlier run</text>
+
+<rect x="202" y="206" width="130" height="52" rx="8" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="267" y="228" font-size="14" font-weight="bold" text-anchor="middle" fill="#1f4e79">New entry C</text>
+<text x="267" y="246" font-size="12" text-anchor="middle" fill="#333">arrived since</text>
+
+<path d="M97,206 L150,118" stroke="#b42318" stroke-width="1.8"/>
+<polygon points="150,118 149.7,128.3 141.1,123.1" fill="#b42318"/>
+<text x="110" y="156" font-size="12.5" font-weight="bold" text-anchor="end" fill="#b42318">Old into old</text>
+<text x="110" y="172" font-size="12.5" text-anchor="end" fill="#b42318">applied</text>
+
+<path d="M267,206 L214,118" stroke="#4b5563" stroke-width="1.8"/>
+<polygon points="214,118 222.9,123.1 214.3,128.3" fill="#4b5563"/>
+<text x="254" y="156" font-size="12.5" font-weight="bold" fill="#374151">New into old</text>
+<text x="254" y="172" font-size="12.5" fill="#374151">applied</text>
+
+<text x="182" y="288" font-size="12.5" text-anchor="middle" fill="#333">B is lost, though an earlier run had kept it.</text>
+
+<!-- Panel: with the rule -->
+<rect x="368" y="16" width="340" height="290" rx="12" fill="#f3faf4" stroke="#86ac8d" stroke-width="1.4"/>
+<text x="386" y="42" font-size="13" font-weight="bold" fill="#27552f" letter-spacing="0.6">WITH THE RULE</text>
+
+<rect x="468" y="64" width="140" height="52" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="538" y="86" font-size="14" font-weight="bold" text-anchor="middle" fill="#374151">Old entry A</text>
+<text x="538" y="104" font-size="12" text-anchor="middle" fill="#333">kept by an earlier run</text>
+
+<rect x="388" y="206" width="130" height="52" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="453" y="228" font-size="14" font-weight="bold" text-anchor="middle" fill="#374151">Old entry B</text>
+<text x="453" y="246" font-size="12" text-anchor="middle" fill="#333">kept by an earlier run</text>
+
+<rect x="558" y="206" width="130" height="52" rx="8" fill="#dbeafe" stroke="#3b78b5" stroke-width="1.5"/>
+<text x="623" y="228" font-size="14" font-weight="bold" text-anchor="middle" fill="#1f4e79">New entry C</text>
+<text x="623" y="246" font-size="12" text-anchor="middle" fill="#333">arrived since</text>
+
+<path d="M453,206 L506,118" stroke="#9ca3af" stroke-width="1.8" stroke-dasharray="6 4"/>
+<polygon points="506,118 505.7,128.3 497.1,123.1" fill="#9ca3af"/>
+<path d="M473,155 L486,169 M486,155 L473,169" stroke="#b42318" stroke-width="2.4"/>
+<text x="462" y="156" font-size="12.5" font-weight="bold" text-anchor="end" fill="#374151">Old into old</text>
+<text x="462" y="172" font-size="12.5" text-anchor="end" fill="#b42318">refused</text>
+
+<path d="M623,206 L570,118" stroke="#3f7d4c" stroke-width="1.8"/>
+<polygon points="570,118 578.9,123.1 570.3,128.3" fill="#3f7d4c"/>
+<text x="610" y="156" font-size="12.5" font-weight="bold" fill="#374151">New into old</text>
+<text x="610" y="172" font-size="12.5" fill="#27552f">applied</text>
+
+<text x="538" y="288" font-size="12.5" text-anchor="middle" fill="#333">A and B stay; only C can be discarded.</text>
+
+<text x="360" y="332" font-size="12.5" text-anchor="middle" fill="#333">An arrow is a discard the judge proposes. The rule is applied by code after the judge answers.</text>
+</svg>

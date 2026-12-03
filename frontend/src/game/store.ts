@@ -18,7 +18,7 @@
  */
 import { create } from 'zustand';
 import { liveSeen } from '@/lib/storage';
-import type { DurableGameEvent, PhaseProgress } from '@/types/contracts';
+import type { DurableGameEvent, PhaseProgress, TurnDeadline } from '@/types/contracts';
 import { emptyGameView, foldEvent, foldEvents } from './foldEvents';
 import type { FoldOptions, GameView } from './types';
 
@@ -57,6 +57,22 @@ interface SessionState {
    */
   liveBefore: number | null;
   pacing: Record<string, PacingBar>;
+  /**
+   * The deadline now in force for this seat's open turn, as the stream last sent it; null
+   * before the first one on a connection and while the game waits with nobody connected. The
+   * request event carries the deadline it was asked with, which the server's clock leaves
+   * behind (an absence, a game left waiting, a draft's wait given back), so the count is
+   * never read from the event.
+   */
+  turnDeadline: string | null;
+  /**
+   * The seq up to which this seat's requests are closed; 0 until one is. The status snapshot
+   * (`syncPending`) and the page's own submit (`clearPending`) close a request, and no event
+   * does, so the fold cannot know it. Kept beside the view rather than written into it, so a
+   * full re-fold (an inserted event, `setMySeat`) does not reopen the request. Read it through
+   * `selectPending`.
+   */
+  closedThrough: number;
   connection: ConnectionState;
 
   /** Fold a block of history. Marks nothing live — this is the catch-up path. */
@@ -66,6 +82,16 @@ interface SessionState {
   ) => void;
   /** Fold one event that just arrived on the wire. Marks it live — beats may fire. */
   applyLive: (event: DurableGameEvent) => void;
+  /**
+   * Fold a block of events that arrived as news. Marks each one live, as `applyLive` does.
+   *
+   * After `game_over` the server sends every event it withheld during the game, one frame
+   * each, all with seqs below `game_over`'s: about two thirds of a game's events. Applied one
+   * at a time, each is an insertion, so each sorts and folds the whole log and renders the
+   * stage. The stream gathers them (`useGameStream`) and hands them in here, so the reveal is
+   * one sort, one fold and one render for the block.
+   */
+  applyLiveBlock: (events: readonly DurableGameEvent[]) => void;
   /**
    * Fold a block of events that arrived as CATCH-UP, not as news. Marks nothing live.
    *
@@ -83,11 +109,12 @@ interface SessionState {
   applyCatchUp: (events: readonly DurableGameEvent[]) => void;
   /** Ephemeral pacing snapshot; duplicates and stale values are harmless by design. */
   applyPacing: (progress: PhaseProgress) => void;
+  /** The seat's deadline moved; the latest one sent replaces the one before. */
+  applyDeadline: (sent: TurnDeadline) => void;
   /** Reconcile the folded request with the status snapshot, which owns whether it is active. */
   syncPending: (
     seat: string | null,
     pendingSeats: readonly string[],
-    deadlines?: Readonly<Record<string, string>>,
     snapshotLastSeq?: number,
   ) => void;
   /** Clear immediately after an accepted/already-answered submit; the poll confirms later. */
@@ -157,6 +184,8 @@ const initial = {
   caughtUpTo: 0,
   liveBefore: null as number | null,
   pacing: {} as Record<string, PacingBar>,
+  turnDeadline: null as string | null,
+  closedThrough: 0,
   connection: 'idle' as ConnectionState,
 };
 
@@ -180,6 +209,10 @@ export const useGameSession = create<SessionState>((set, get) => ({
       // Pacing is ephemeral and belongs to one connection. A re-hydrate/rejoin/new game
       // must not inherit a completed strip from the previous stream.
       pacing: {},
+      // The same for the deadline: the server sends the current one on each new stream.
+      turnDeadline: null,
+      // a new log: what was closed in the old one says nothing about its requests
+      closedThrough: 0,
     });
   },
 
@@ -193,16 +226,20 @@ export const useGameSession = create<SessionState>((set, get) => ({
     set(newest > view.lastSeq ? { ...next, caughtUpTo: newest } : next);
   },
 
-  applyLive: (event) => {
-    const { view, events, liveSeqs } = get();
-    const next = addDurable(view, events, [event]);
+  applyLive: (event) => get().applyLiveBlock([event]),
+
+  applyLiveBlock: (arrived) => {
+    const { view, events, liveSeqs, gameId } = get();
     // The server may re-send across a reconnect. Dedupe by membership, NOT by the current
     // high-water mark: the R7 reveal legitimately sends unseen lower seqs after game_over.
+    const fresh = arrived.filter((event) => !holds(events, event.seq));
+    const next = addDurable(view, events, fresh);
     if (!next) return;
     const nextLive = new Set(liveSeqs);
-    nextLive.add(event.seq);
-    const { gameId } = get();
-    if (gameId) liveSeen.note(gameId, event.seq);
+    for (const event of fresh) {
+      nextLive.add(event.seq);
+      if (gameId) liveSeen.note(gameId, event.seq);
+    }
     set({
       ...next,
       liveSeqs: nextLive,
@@ -228,39 +265,28 @@ export const useGameSession = create<SessionState>((set, get) => ({
     });
   },
 
-  syncPending: (
-    seat,
-    pendingSeats,
-    deadlines = {},
-    snapshotLastSeq = Number.MAX_SAFE_INTEGER,
-  ) => {
+  applyDeadline: (sent) => {
+    if (sent.deadline !== get().turnDeadline) set({ turnDeadline: sent.deadline });
+  },
+
+  syncPending: (seat, pendingSeats, snapshotLastSeq = Number.MAX_SAFE_INTEGER) => {
     const { view } = get();
     const pending = view.me.pending;
     const active = seat !== null && pendingSeats.includes(seat);
-    if (!active) {
-      // A status request and SSE race. Never let an older snapshot erase an input_request
-      // whose seq was emitted after that snapshot's high-water mark.
-      if (pending && pending.seq <= snapshotLastSeq) {
-        set({ view: { ...view, me: { ...view.me, pending: null } } });
-      }
-      return;
+    // A status request and SSE race. Never let an older snapshot erase an input_request
+    // whose seq was emitted after that snapshot's high-water mark.
+    if (!active && pending && pending.seq <= snapshotLastSeq) {
+      set({ closedThrough: Math.max(get().closedThrough, pending.seq) });
     }
-    if (!pending) return; // the matching input_request supplies action_kind + candidates
-    // A status taken before this request was asked speaks for the one before it: its deadline
-    // (passed) set on this one made the page call the turn expired while the server still
-    // waited (multiplayer audit, 2026-10-15). Such a status cannot have seen this seq.
-    if (pending.seq > snapshotLastSeq) return;
-    const deadline = deadlines[seat] ?? pending.deadline;
-    if (deadline !== pending.deadline) {
-      set({
-        view: { ...view, me: { ...view.me, pending: { ...pending, deadline } } },
-      });
-    }
+    // The deadline is not the status's to set: the stream sends it (`applyDeadline`). Two
+    // sources for it needed a rule for which was newer, and a status taken before the stream
+    // opened was out of date as soon as the seat's return moved the clock (2026-11-23).
   },
 
   clearPending: () => {
-    const { view } = get();
-    if (view.me.pending) set({ view: { ...view, me: { ...view.me, pending: null } } });
+    const { view, closedThrough } = get();
+    const pending = view.me.pending;
+    if (pending && pending.seq > closedThrough) set({ closedThrough: pending.seq });
   },
 
   setConnection: (connection) => set({ connection }),
@@ -285,6 +311,8 @@ export const useGameSession = create<SessionState>((set, get) => ({
       caughtUpTo: 0,
       liveBefore: null,
       pacing: {},
+      turnDeadline: null,
+      closedThrough: 0,
     }),
 
   isLive: (seq) => get().liveSeqs.has(seq),
@@ -295,7 +323,11 @@ export const useGameSession = create<SessionState>((set, get) => ({
 export const selectView = (s: SessionState) => s.view;
 export const selectDay = (day: number) => (s: SessionState) => s.view.days[day];
 export const selectConnection = (s: SessionState) => s.connection;
-export const selectPending = (s: SessionState) => s.view.me.pending;
+/** The seat's open request: the folded one, unless the status or the page has closed it. */
+export const selectPending = (s: SessionState) => {
+  const pending = s.view.me.pending;
+  return pending && pending.seq > s.closedThrough ? pending : null;
+};
 export const selectPacing =
   (day: number, stage: PhaseProgress['stage']) => (s: SessionState) =>
     s.pacing[pacingKey(day, stage)];

@@ -1,0 +1,186 @@
+{
+  "model_source": "readers",
+  "items": 65,
+  "agreeing_items": 53,
+  "agreement_rate": 0.8153846153846154,
+  "agreement_ci": [
+    0.6997163826053059,
+    0.90080033981516
+  ],
+  "cohens_kappa": 0.7211297819091884,
+  "confusion": {
+    "A": {
+      "A": 1,
+      "B": 0,
+      "C": 0,
+      "D": 0
+    },
+    "B": {
+      "A": 0,
+      "B": 14,
+      "C": 1,
+      "D": 4
+    },
+    "C": {
+      "A": 0,
+      "B": 2,
+      "C": 14,
+      "D": 1
+    },
+    "D": {
+      "A": 1,
+      "B": 2,
+      "C": 1,
+      "D": 24
+    }
+  },
+  "label_rows": [
+    {
+      "label": "A",
+      "human_count": 1,
+      "model_count": 2,
+      "both_count": 1,
+      "precision": 0.5,
+      "recall": 1.0
+    },
+    {
+      "label": "B",
+      "human_count": 19,
+      "model_count": 18,
+      "both_count": 14,
+      "precision": 0.7777777777777778,
+      "recall": 0.7368421052631579
+    },
+    {
+      "label": "C",
+      "human_count": 17,
+      "model_count": 16,
+      "both_count": 14,
+      "precision": 0.875,
+      "recall": 0.8235294117647058
+    },
+    {
+      "label": "D",
+      "human_count": 28,
+      "model_count": 29,
+      "both_count": 24,
+      "precision": 0.8275862068965517,
+      "recall": 0.8571428571428571
+    }
+  ],
+  "stratum_rows": [
+    {
+      "stratum": "A-C",
+      "items": 36,
+      "agreeing_items": 29,
+      "agreement_rate": 0.8055555555555556
+    },
+    {
+      "stratum": "D",
+      "items": 29,
+      "agreeing_items": 24,
+      "agreement_rate": 0.8275862068965517
+    }
+  ],
+  "disagreements": [
+    {
+      "key": "voices-01.off:2:player_6:1",
+      "stratum": "A-C",
+      "human_label": "D",
+      "model_label": "B"
+    },
+    {
+      "key": "voices-02.on:3:player_6:1",
+      "stratum": "A-C",
+      "human_label": "D",
+      "model_label": "A"
+    },
+    {
+      "key": "voices-03.off:2:player_9:1",
+      "stratum": "A-C",
+      "human_label": "D",
+      "model_label": "C"
+    },
+    {
+      "key": "voices-03.off:5:player_8:1",
+      "stratum": "A-C",
+      "human_label": "C",
+      "model_label": "B"
+    },
+    {
+      "key": "voices-03.on:4:player_5:2",
+      "stratum": "D",
+      "human_label": "B",
+      "model_label": "D"
+    },
+    {
+      "key": "voices-03.on:5:player_2:1",
+      "stratum": "A-C",
+      "human_label": "C",
+      "model_label": "B"
+    },
+    {
+      "key": "voices-03.on:5:player_4:1",
+      "stratum": "D",
+      "human_label": "B",
+      "model_label": "D"
+    },
+    {
+      "key": "voices-04.off:2:player_3:1",
+      "stratum": "A-C",
+      "human_label": "D",
+      "model_label": "B"
+    },
+    {
+      "key": "voices-04.off:3:player_3:1",
+      "stratum": "D",
+      "human_label": "C",
+      "model_label": "D"
+    },
+    {
+      "key": "voices-04.off:3:player_7:2",
+      "stratum": "D",
+      "human_label": "B",
+      "model_label": "D"
+    },
+    {
+      "key": "voices-04.on:4:player_6:1",
+      "stratum": "D",
+      "human_label": "B",
+      "model_label": "D"
+    },
+    {
+      "key": "voices-07.off:5:player_2:1",
+      "stratum": "A-C",
+      "human_label": "B",
+      "model_label": "C"
+    }
+  ],
+  "bias_test": null,
+  "bias_test_skipped_reason": "no positive label configured",
+  "keys_without_model_label": [],
+  "gate": [
+    {
+      "name": "agreement",
+      "threshold": 0.8,
+      "observed": 0.8153846153846154,
+      "status": "passed",
+      "explanation": "agreement 81.5% >= 80.0%"
+    },
+    {
+      "name": "ci_lower_bound",
+      "threshold": 0.75,
+      "observed": 0.6997163826053059,
+      "status": "failed",
+      "explanation": "95% interval lower bound 70.0% < 75.0%"
+    },
+    {
+      "name": "no_directional_bias",
+      "threshold": 0.05,
+      "observed": null,
+      "status": "not_applicable",
+      "explanation": "bias test skipped"
+    }
+  ],
+  "accepted": false
+}
