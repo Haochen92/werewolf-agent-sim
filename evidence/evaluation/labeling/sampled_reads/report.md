@@ -107,7 +107,7 @@ October reads drew seeded samples inside each runner instead, mostly from pools 
 | Evil-cover screen, steps 1–5 (10-18) | 4–8 Sonnet subagents per step | 41 turns × 2 samples per version | Claims rose 13 → 33, denials fell 21 → 3 |
 | Voice rewrite (10-18) | 4 Sonnet subagents | 90 rewrites | 19 of 90 changed a fact |
 | Persona line (10-18) | 4 Sonnet subagents | 30 voiced + 10 plain pairs | More natural in 25 of 30, stance no more changed than noise |
-| Visit wording (10-21) | 8 subagents, then 4 fresh ones | 95 lines per version per model | The wording was not the cause |
+| Visit wording (10-21) | 8 subagents, then 4 fresh ones | 95 lines per version per model | Rewording did not help on these frozen turns (corrected 2026-12-06 from "the wording was not the cause"; see the record's day-replay section) |
 
 **The decision-tag read** (ten-seat, 2026-10-13). Every lesson extracted from 40 games was tagged after the
 fact with the decision it describes (2,277 lessons, by Haiku, $0.08). Code checked the tags against the

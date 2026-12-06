@@ -78,7 +78,7 @@ command (joins `key.jsonl`); the sign test counts cases whose rate differs betwe
 | Haiku 5.5 | A visit | 19/95 (20%) | 1/95 (1%) | 22/40 (55%) | |
 | Haiku 5.5 | B target | 28/95 (29%) | 2/95 (2%) | 14/40 (35%) | mech 3 better–6 worse (p=0.51), clear 1–4 (p=0.38) |
 
-**Result: the wording is not the cause.** Swapping "visit/follow" for "target/track" changed nothing on
+**Result: the wording is not the cause.** (Corrected 2026-12-06: this is too strong. It holds only as "rewording did not help on these frozen turns"; see the day replay at the end of this file.) Swapping "visit/follow" for "target/track" changed nothing on
 DeepSeek and was, if anything, worse on Haiku (not significant at this n). The mechanics errors cluster
 on one interaction in both models and both arms: in 2b29bfe8 the Sentinel (player_3) watched player_4
 while the Trailseer (player_4) followed player_3, so the follow showed player_3 going to player_4 while
@@ -109,3 +109,99 @@ replying inside the original transcript (5b2f63 4→4, 83e5f3 3→3, 9c6a0a 2→
 Sentinel's denial and a dozen "they can't both be right" lines; the E19 line loses to that. A replay of
 those turns cannot show the downstream effect of the Sentinel no longer denying, so the react slice
 understates the fix; a live game is the real test.
+
+## Day replay from the start of the day (2026-12-06, exploratory)
+
+**Why it was run.** Every arm above regenerated single turns inside the recorded discussion of game
+2b29bfe8. In most of those turns the Sentinel's denial was already in the prompt, and the players'
+earlier lines still used the word "visit" in arm B. So those arms could show how a seat answers a
+dispute that already exists. They could not show how often the dispute begins. The day replay
+answers that second question.
+
+**What a day replay is here.** The runner reads the exact input the original game gave its day graph
+for day 2. LangGraph saved that input as the day subgraph's first checkpoint, and the runner reads it
+read-only from the server's Postgres. It holds the roles, the living players, every seat's night
+records and notes, and no line of day 2. The runner then runs the real day graph on it through the
+vote. Nothing is rebuilt by hand. The night results are the recorded ones: the Sentinel (player_3)
+has "No one visited player_4 tonight." and the Trailseer (player_4) has "Tonight player_3 visited
+player_4."
+
+**What was compared.** Ten replays of the day on each of three checkouts, all on
+`deepseek/deepseek-flash` (the original game's model) with its catalogue rescue model, memory off,
+persona voices on and the original puppets at each seat:
+
+| Folder | Checkout | How it differs |
+|---|---|---|
+| `day_replay/game_code/` | `5b5a23e4` | The server commit that played the original game on 2026-10-20 |
+| `day_replay/october/` | `1371b5e5` (tag `visit-wording-baseline`) | One day later. Adds `0ec4a653` (the Sentinel sees "Watches left" in its day and vote prompts; a line for each night a seat did not act), `7e36c23a` (the Necromancer cannot be killed on nights 1 and 2) and `7441cd6a` (key storage). No deduction rows A56 or E19 |
+| `day_replay/current/` | `03f72788` | Today's code, with rows A56 and E19 and six weeks of other changes |
+
+The comparison was not planned in advance. The arms were added one at a time as each result came in,
+so this is exploratory work and its result is a set of observations, not a controlled finding.
+
+**What happened.** A day counts as a dispute when the Sentinel or the Trailseer calls the other's
+true report false or invented, and the argument continues over several lines.
+
+| Checkout | Days with the dispute | Town voted out its Sentinel or Trailseer | Sentinel reported its watch in the opening round |
+|---|---|---|---|
+| `5b5a23e4`, the original game's code | 2 of 10 | 2 (the Trailseer, on both dispute days: 8 and 6 of 9 votes) | 9 of 10 |
+| `1371b5e5`, one day later | 0 of 10 | 1 (the Sentinel) | 8 of 10 |
+| `03f72788`, today | 0 of 10 | 1 (the Sentinel) | 8 of 10 |
+
+The two dispute days are `game_code/replay_02.json` and `replay_03.json`. In both, the Sentinel
+accepts that it watched player_4 and rejects the follow, because it pictures the Trailseer walking
+behind it and arriving at the same door:
+
+- replay 2, the Sentinel: "if you trailed me to your own door, you are a visitor there, and you would
+  be on that list. You were not. So either your follow is invented, or…"
+- replay 3, the Sentinel: "A Trailseer who truly followed me would have gone to me, not stayed at
+  home denying it. Your follow is invented".
+
+This differs in form from the original game, where the Sentinel denied going anywhere ("I visited no
+one on night 1"). Both forms reason wrongly about how a watch and a follow on each other combine.
+
+The two days on the later checkouts where the Sentinel was voted out (`october/replay_02.json`,
+`current/replay_01.json`) are not this dispute. In both, the Sentinel hid its role when the Trailseer
+raised the visit, changed its account under questions, and was voted out for the changing account.
+
+**What this shows, and what it does not.**
+
+- *The original dispute recurs on the code that produced it.* It developed on 2 of 10 days. It was
+  neither a single accident nor the usual outcome.
+- *The physical reading of "visit" is a possible cause.* It is what the Sentinel says on both dispute
+  days. No day replay changed the word, so this is consistent with what was seen and is not tested.
+  **The result line above, "the wording is not the cause", is too strong** (dated correction,
+  2026-12-06): arm B showed no improvement on frozen turns that still contained the old word and the
+  existing dispute, which is a narrower statement.
+- *The deduction rows could have helped.* Two results point that way. On frozen turns, arm C cut
+  the errors in a seat's report of its own result from 6 of 40 to 2 of 40. In the day replay,
+  today's code, which has both rows, showed no dispute in 10 days, and on 6 of those days a seat
+  said outright that the watch and the follow fit or confirm each other. The day replay does not
+  isolate the rows, because the checkout from one day later has neither row and also showed no
+  dispute in 10 days.
+- *No change is identified as the remedy.* Two changes between the first two checkouts could matter
+  (`0ec4a653`, `7e36c23a`), and the difference could also be chance: 2 of 10 against 0 of 20 on the
+  two later checkouts has a one-sided Fisher exact probability of 45/435 = 0.10 (newly derived here
+  from those counts).
+
+**Limits.**
+
+- The days were read by the assistant that ran them, for the Sentinel's and Trailseer's lines and
+  for lines that argue about them. They were not judged blind, and the owner has not read them.
+- The original game had a human at player_2 (the Vigilante, who held its fire on night 1). In every
+  replay a model plays that seat.
+- All three checkouts ran today, on today's Python environment and against today's
+  `deepseek-flash`. If the provider changed the model behind that name since October, every arm ran
+  on the changed model.
+- One night pattern from one game. Nothing here says how often a Sentinel and a Trailseer act on
+  each other in play.
+
+**Decision (owner, 2026-12-06).** The word "visit" stays. A rename to "used an ability on" is not
+tested: the dispute appears only on six-week-old code, and today's code showed none in ten days. The
+rates are not firmed up with more replays for now.
+
+**Code and cost.** `evaluation/experiments/visit_day_replay.py` (the two older checkouts ran a copy
+with one difference: the game's model is set through the `GAME_LLM` context variable, which those
+commits used before the graph context carried the models). Each replay file holds the day's lines,
+votes, token counts and the checkout's commit. Cost: $0.41 (today), $0.36 (one day later) and $0.42
+(original game's code), $1.19 in total at DeepSeek's off-peak rate.

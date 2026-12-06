@@ -394,6 +394,15 @@ below.
   errors. That gap is about the size of arm C's gain (23 to 19), so C's sign test (6 better, 2 worse,
   p = 0.29) is direction only. The record notes that the reply slice understates the fix, because the
   original denial is still in every replayed transcript.
+- **Correction, 2026-12-06.** "The wording is not the cause" claimed more than these frozen turns
+  can show: most of them still held the old word in the players' own lines and the dispute itself. A
+  day replay from the start of day 2 (`evaluation/experiments/visit_day_replay.py`, ten days per
+  version, exploratory) found the dispute on 2 of 10 days on the original game's code and on 0 of 10
+  on the October tag and on today's code. On both dispute days the Sentinel reasoned from the
+  physical picture of a visit. The wording is a possible cause, not tested. Arm C's rows could
+  have helped (6 of 40 to 2 of 40 on a seat's own report here, and no dispute in 10 days on today's
+  code), but the day replay does not isolate them: the October tag, without them, also showed none. Full record: the last section of the
+  README linked below.
 - **Code and record.** `evaluation/experiments/visit_wording_cases.py`;
   [`data/visit_wording_ab/README.md`](../../../gameplay/data/visit_wording_ab/README.md)
   (`arm_b.diff`, `judge_rubric.md`, `key.jsonl`, `deepseek/`, `deduction_ac/`).
