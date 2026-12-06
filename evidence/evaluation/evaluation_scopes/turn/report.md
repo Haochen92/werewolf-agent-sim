@@ -47,7 +47,7 @@ in [the hub](../../report.md).
 | Stage-filter replay (ten-seat memory) | 🟡 | One store, 96 lookups, uncalibrated fit labels |
 | Checkpoint replay | 🟡 | Caught the v7 store's harm only on cases from the same games |
 | Tell-book screen, private-note screen, counter-claim vote screen | ⚠️ | Smoke tests: too few cases or too noisy for more than direction |
-| Per-day replay | ⏸ | A design only |
+| Per-day replay | 🟡 | Built and run once |
 
 ✅ sound · 🟡 usable with caveats · ⚠️ smoke test only · ⏸ not built.
 
@@ -151,7 +151,7 @@ better, p = 0.125), a suggestive result that pooling would have hidden.
 | **Night-1 target check** (nine-seat) | Where unguided night-1 choices land, 32 boards, 96 calls per arm | Seat 1 took 78 of 96 actions; with an engine-drawn lot offered, 95 of 96 took it and every seat got 6–16. Shuffling the player list first left the target on the lowest-numbered seat in 95 of 96: the model follows the seat number, not the list order | ✅ falsified the first fix before any game |
 | **Evil cover screen** | What an accused evil seat says, before and after the "claim, never deny" card | Claims rose from 13 to 33 of 82 samples and denials fell from 21 to 3; with the final cover line, 1 of 42 claims could be shown false | 🟡 different readers per step |
 | **Haiku vote replay** | One sentence asking reads to compare the living players, 11 votes from one game | On the target ballot it made things worse: 7 of 10 right without it, 0 of 10 with it (p = 0.003) | 🟡 one game; its own noise floor is large |
-| **Visit-wording A/B** | Whether "visit" wording causes arguments about definitions | Mechanics errors stayed about one line in four on DeepSeek and rose slightly on Haiku (19 → 28 of 95, p = 0.51): the wording is not the cause | 🟡 arm A judged twice gave 19 and 23 |
+| **Visit-wording A/B** | Whether "visit" wording causes arguments about definitions | Mechanics errors stayed about one line in four on DeepSeek and rose slightly on Haiku (19 → 28 of 95, p = 0.51): rewording did not help on these frozen turns. (Corrected 2026-12-06 from "the wording is not the cause": a day replay from the start of the day found the dispute on 2 of 10 days on the original game's code, with the Sentinel reasoning from the physical picture of a visit, and on 0 of 10 on each of two later versions; see the record's last section) | 🟡 arm A judged twice gave 19 and 23 |
 | **Persona line screen** | One sentence of voice in the seat's prompt | Voiced lines judged more natural in 25 of 30 pairs; stance changed in 9 of 30, the same 30% as two plain lines (3 of 10) | 🟡 the noise baseline is only 10 pairs |
 | **Voice rewrite screen** | A second call rewriting a line in a persona's voice | Read better (74 of 90), but 19 of 90 changed something a listener could act on; the fact gate caught 1 of those 19 | 🟡 all 19 confirmed by hand |
 | **Private-note screen** | A three-part rewrite of the private strategy note | No gain: fact or rule errors rose from 15 to 27 of 56; the healer still passed in 7 of 8 under both | ⚠️ blinding partial; no test |
@@ -168,6 +168,29 @@ games. The engine's own correctness is checked by code ([deterministic_audits](.
 | **Counter-claim vote screen** | A line setting two rival claimants' results side by side | Votes did not move overall (12 fake / 16 real without; 12 / 17 with); in its target case it made things worse | ⚠️ 10 turns, 3 samples; cannot be rerun at HEAD |
 
 ## 4. The per-day replay (designed, not built)
+
+**Built and run once since this section was written.** The runner is
+`evaluation/experiments/visit_day_replay.py`; its one use so far is the Sentinel and Trailseer dispute
+(`evidence/gameplay/data/visit_wording_ab/README.md`, last section). The acceptance gate described
+below has not been run. How the runner works:
+
+1. **It reads the day's saved start state.** When a game runs, its main graph hands each day to the
+   day graph, and LangGraph saves that input as a checkpoint in the server's Postgres. The input holds
+   the roles, the living players, every seat's night results and notes, the earlier days' lines and
+   summaries, and no line of the chosen day. The runner reads it read-only, so nothing is rebuilt by
+   hand. A game whose checkpoints are gone cannot be replayed this way.
+2. **It gives every seat to a model.** The list of human seats is emptied, so a seat a person played
+   is played by the model like any other.
+3. **It runs the real day graph on that state**, with a hosted game's settings (memory off, character
+   voices on, the same puppet at each seat): the opening round, the discussion, the day summary and
+   the vote. Each speaker answers what was said in this replay, not the recorded discussion.
+4. **Each replay gets its own copy of the day graph.** The graph caches a round's turns by their
+   input, and every replay starts from the same input, so a shared cache would give the second replay
+   the first one's opening lines.
+5. **It writes one file per replay**: the day's lines, the votes, the token counts and the commit of
+   the code that ran. Reading or judging those files is a separate step.
+6. **To compare versions of the code, the same runner is run from a checkout of each version** (a git
+   worktree on the commit), so every version starts from the identical saved state.
 
 The rung between a frozen turn and a whole game: re-run one whole day of a recorded game under a changed
 condition, with the real scheduler, real lines and live votes, and the earlier days frozen as history.
@@ -198,7 +221,7 @@ repeatedly hit the gap it targets, effects that live in the rest of the day.
 | Cases | **2. Draw cases from the current version, and enough of them** (dozens, not one case sampled many times) | Several screens rested on one case or one game | A rate across situations, not the spread of one prompt |
 | Measure | **3. Prefer a structured field scored by code; when a reader is needed, double-read a slice** | Blind reads by one reader per item | A known agreement rate behind each label count |
 | Record | **4. Run from a commit, and copy samples and the model id into the record** | Several runs on uncommitted trees; two screens never recorded the model | Every screen rerunnable and citable |
-| Scope | **5. Build the per-day replay's acceptance gate** | Designed in July, never built | A tested way to see effects later in the day without whole games |
+| Scope | **5. Build the per-day replay's acceptance gate** | Designed in July; the replay is built and was run once, the gate is not | A tested way to see effects later in the day without whole games |
 
 **Bottom line.** Replays are the project's workhorse for testing a change cheaply and fairly: one change, one
 frozen moment, both versions side by side. They answer whether a change reaches a turn and which way it

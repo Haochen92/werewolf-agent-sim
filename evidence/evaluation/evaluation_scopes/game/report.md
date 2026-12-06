@@ -112,7 +112,7 @@ decision directly, so a few dozen samples show an effect; in a game the change t
 calls, the rest is noise around it, and the games diverge, so many are needed. On pricier models the
 gap grows (one game cost $0.72 on flash-lite and $2.72 on flash).
 
-**The missing middle step: a per-day replay.** Between one turn and a whole game sits replaying one
+**The missing middle step: a per-day replay.** (It has since been built and run once, on the Sentinel and Trailseer dispute (`evidence/gameplay/data/visit_wording_ab/README.md`, last section).) Between one turn and a whole game sits replaying one
 whole day: rebuild a recorded game up to day *k*, then let that day play out live under the change,
 with every turn, the real speaking order and the votes. It would show effects that build within a day
 without the noise of whole games, at about $0.10–0.15 per day. It was designed in July 2026 and never

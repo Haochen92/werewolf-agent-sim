@@ -198,7 +198,7 @@ reader; choosing its scope does not determine how its output should be judged.
 
 | Decision | Available methods | What the choice determines |
 |---|---|---|
-| **Scope: how much of the system runs?** | One frozen turn, one day (designed, not built), or whole games | Whether the test isolates one response or includes later consequences |
+| **Scope: how much of the system runs?** | One frozen turn, one day (built and run once), or whole games | Whether the test isolates one response or includes later consequences |
 | **Scoring: how is the output assessed?** | Code checks, play metrics, LLM judges or human reads | Which facts, behaviours or outcomes the test measures |
 | **Validation: why trust the assessment?** | Human-labelled reference sets, tests of code checks, and checks of metrics against winning | What supports the evaluator's verdict, and where its limitations remain |
 | **Controls: is the comparison fair?** | Matched inputs, contemporaneous runs, configuration guards and noise checks | Whether an observed difference can reasonably be attributed to the intended change |
@@ -358,8 +358,10 @@ the versions are compared by rate.
   not the improvement across ordinary games. It also stops at the response: later turns do not play out
   under the intervention. Repeated samples of one turn measure variation within that situation; they do
   not provide evidence from additional situations.
-- **One day** would replay a day live with the earlier days frozen, to see effects that build within a day.
-  ⏸ It is designed, not built.
+- **One day** replays a day live with the earlier days frozen, to see effects that build within a day.
+  It is built and run once, on the Sentinel and Trailseer dispute. The runner reads the day's start state
+  from the game's saved checkpoint, gives every seat to a model, and runs the real day graph through the
+  vote ([how it works](evaluation_scopes/turn/report.md), section 4).
 - **[Whole games](evaluation_scopes/game/report.md)** play the same deals with and without the change. They
   are the only way to see who wins and effects that cascade across days, and they are noisy and costly, so
   only large effects show at the sizes the project could afford.

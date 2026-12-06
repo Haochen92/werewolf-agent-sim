@@ -93,7 +93,7 @@ computable right answer: the deduction engine and the prompt builder.
   shuffled.
 - **H. Tested by its use.** Partly. The stronger model's gain was smaller in 6 whole games than on
   frozen turns. Play scores were correlated with winning (nine-seat 50 and 180 games; ten-seat 78). A
-  frozen turn stops at the response, and the one-day replay was never built.
+  frozen turn stops at the response, and the one-day replay has been built and run once.
 - **Sources.** [factual_errors](factual_errors/report.md); [metrics](metrics/report.md) §2–4, §6;
   [turn replays](evaluation_scopes/turn/report.md) §1, §2, §4;
   [sampled reads](labeling/sampled_reads/report.md) §3–4; [model_admission](model_admission/report.md)

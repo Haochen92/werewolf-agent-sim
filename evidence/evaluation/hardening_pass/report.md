@@ -44,7 +44,7 @@ reports fit together: [the hub](../report.md).
 | Situation-label audit (item 2; log §5) | Done, RE-OPEN fired | Its labels part waits on a human spot-check |
 | Computed labels (item 3; log §6) | Built | Also fixed two bugs in what players are told |
 | Sampler that picks moments for a human to read (item 4; log §7) | Smoke-tested | Blind to who won by design; not yet used |
-| Per-day replay (item 5; log §3) | Design only | Estimated at ~20–30% of a full game's cost |
+| Per-day replay (item 5; log §3) | Design only (since built and run once) | Estimated at ~20–30% of a full game's cost |
 
 **Bottom line.** The cheap fixes are in, and most of the earlier beliefs stand (see the next
 table). The one big change is that "dimension gating doesn't help" is now unknown, not false, until

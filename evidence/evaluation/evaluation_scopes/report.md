@@ -53,7 +53,7 @@ scoring both, a noise floor before reading an effect. They are in
 
 | Stage | Change | What was done | What it would buy |
 |---|---|---|---|
-| Design | **1. Build the day scope, starting with its acceptance gate** | Designed in July 2026, never built | Effects within a day measured without the noise of whole games |
+| Design | **1. Build the day scope, starting with its acceptance gate** | Designed in July 2026; built and run once since, without the acceptance gate | Effects within a day measured without the noise of whole games |
 | Design | **2. Choose the scope from the question before running** | The October voices question ran as whole games; turn replays answered it more cleanly | Each question asked at the cheapest scope that can see its effect |
 | Analysis | **3. Report a noise floor at every scope** | Done in a few turn screens; whole games relied on paired tests | Every effect read against its own scope's noise |
 
