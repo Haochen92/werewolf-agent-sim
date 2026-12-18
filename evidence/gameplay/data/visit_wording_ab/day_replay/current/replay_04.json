@@ -1,0 +1,1055 @@
+{
+ "game_id": "2b29bfe8-714d-4aa8-a4c2-f92b08d02aa5",
+ "day": 2,
+ "replay": 4,
+ "model": "deepseek/deepseek-flash",
+ "git_commit": "03f72788",
+ "started_at": "2026-12-06T02:38:08.077587+00:00",
+ "roles": {
+  "player_1": "chanteuse",
+  "player_2": "vigilante",
+  "player_3": "sentinel",
+  "player_4": "trailseer",
+  "player_5": "investigator",
+  "player_6": "healer",
+  "player_7": "necromancer",
+  "player_8": "sigilist",
+  "player_9": "speculator",
+  "player_10": "illusionist"
+ },
+ "night_records": [
+  {
+   "day": 1,
+   "actor": "player_6",
+   "action": "protect",
+   "target": "player_10",
+   "outcome": "No attack on player_10 was announced.",
+   "result": "no_attack",
+   "seen": [],
+   "attacker_types": [],
+   "bet_role": null,
+   "hidden_role": null
+  },
+  {
+   "day": 1,
+   "actor": "player_5",
+   "action": "investigate",
+   "target": "player_8",
+   "outcome": "player_8 reads Not suspicious.",
+   "result": "not_suspicious",
+   "seen": [
+    "player_8"
+   ],
+   "attacker_types": [],
+   "bet_role": null,
+   "hidden_role": null
+  },
+  {
+   "day": 1,
+   "actor": "wolves",
+   "action": "kill",
+   "target": "player_7",
+   "outcome": "player_7 was unharmed: immune to night kills tonight. The public was told nothing about this attack.",
+   "result": "immune",
+   "seen": [],
+   "attacker_types": [],
+   "bet_role": null,
+   "hidden_role": null
+  },
+  {
+   "day": 1,
+   "actor": "player_3",
+   "action": "watch",
+   "target": "player_4",
+   "outcome": "No one visited player_4 tonight.",
+   "result": "seen",
+   "seen": [],
+   "attacker_types": [],
+   "bet_role": null,
+   "hidden_role": null
+  },
+  {
+   "day": 1,
+   "actor": "player_8",
+   "action": "sigil",
+   "target": "player_1",
+   "outcome": "player_1 attacked someone tonight, and your sigil struck them down.",
+   "result": "hit",
+   "seen": [],
+   "attacker_types": [],
+   "bet_role": null,
+   "hidden_role": null
+  },
+  {
+   "day": 1,
+   "actor": "player_4",
+   "action": "follow",
+   "target": "player_3",
+   "outcome": "Tonight player_3 visited player_4.",
+   "result": "seen",
+   "seen": [
+    "player_4"
+   ],
+   "attacker_types": [],
+   "bet_role": null,
+   "hidden_role": null
+  },
+  {
+   "day": 1,
+   "actor": "player_2",
+   "action": "hold_fire",
+   "target": null,
+   "outcome": "You held your fire.",
+   "result": "held",
+   "seen": [],
+   "attacker_types": [],
+   "bet_role": null,
+   "hidden_role": null
+  }
+ ],
+ "lines": [
+  {
+   "day": 2,
+   "seq": 0,
+   "player": "player_2",
+   "message": "",
+   "addressed_targets": [],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "opening",
+   "passed": true,
+   "pass_reason": "voluntary",
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 1,
+   "player": "player_7",
+   "message": "",
+   "addressed_targets": [],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "opening",
+   "passed": true,
+   "pass_reason": "voluntary",
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 2,
+   "player": "player_9",
+   "message": "",
+   "addressed_targets": [],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "opening",
+   "passed": true,
+   "pass_reason": "voluntary",
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 3,
+   "player": "player_3",
+   "message": "Player_4, reporting a sighting: I watched your door last night and no one came to you. That means no kill, protect, check, block, follow or sigil touched you, and I'm the sentinel. Your door was clean, soldier — but if you left it, that's another matter entirely.",
+   "addressed_targets": [
+    {
+     "target": "player_4",
+     "addressed_form": "mention",
+     "stance": "neutral"
+    }
+   ],
+   "claim": "sentinel",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "watch",
+     "target": "player_4",
+     "result": "no_visitors",
+     "seen": []
+    }
+   ],
+   "day_round": "opening",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": "night_action"
+  },
+  {
+   "day": 2,
+   "seq": 4,
+   "player": "player_4",
+   "message": "Okay, I have one fresh thing to share from last night — I followed player_3, and they paid a visit to player_4. I won't say how I know, but I'd love to hear player_3 explain that visit!",
+   "addressed_targets": [
+    {
+     "target": "player_3",
+     "addressed_form": "question",
+     "stance": "neutral"
+    }
+   ],
+   "claim": "trailseer",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "follow",
+     "target": "player_3",
+     "result": "not_said",
+     "seen": [
+      "player_4"
+     ]
+    }
+   ],
+   "day_round": "opening",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": "night_action"
+  },
+  {
+   "day": 2,
+   "seq": 5,
+   "player": "player_8",
+   "message": "I'm the Sigilist, and that sigil on player_1 was mine — she attacked, it struck her down.",
+   "addressed_targets": [],
+   "claim": "sigilist",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "sigil",
+     "target": "player_1",
+     "result": "died",
+     "seen": []
+    }
+   ],
+   "day_round": "opening",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": "night_action"
+  },
+  {
+   "day": 2,
+   "seq": 6,
+   "player": "player_5",
+   "message": "",
+   "addressed_targets": [],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "opening",
+   "passed": true,
+   "pass_reason": "voluntary",
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 7,
+   "player": "player_10",
+   "message": "",
+   "addressed_targets": [],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "opening",
+   "passed": true,
+   "pass_reason": "voluntary",
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 8,
+   "player": "player_6",
+   "message": "",
+   "addressed_targets": [],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "opening",
+   "passed": true,
+   "pass_reason": "voluntary",
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 9,
+   "player": "player_3",
+   "message": "Correct, soldier — I went to your door last night. I'm the Sentinel, and my watch on you came back empty: no one came to you. That squares with your follow, and I'd note your sighting of my visit only works if your story is true, so I'm watching you closely. Your claim stands; mine does too.",
+   "addressed_targets": [
+    {
+     "target": "player_4",
+     "addressed_form": "response",
+     "stance": "defense"
+    }
+   ],
+   "claim": "sentinel",
+   "claimed_night_actions": [],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_4"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 10,
+   "player": "player_2",
+   "message": "",
+   "addressed_targets": [],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "proactive",
+   "passed": true,
+   "pass_reason": "generation_failed",
+   "firing_reason": {
+    "tier": "proactive",
+    "owes": [],
+    "sweep": 1
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 11,
+   "player": "player_5",
+   "message": "The Sigilist's story holds up on one point: a sigil only strikes a wolf who carried the kill, so whoever placed it killed the Chanteuse. But five of us have said nothing — player_2, player_6, player_7, player_9, player_10 — and the Illusionist is sitting quietly in that group. I'd like each of them to give one night result or claim before we vote; a clean report and a clean claim are worth more than a quiet seat.",
+   "addressed_targets": [
+    {
+     "target": "player_2",
+     "addressed_form": "question",
+     "stance": "neutral"
+    },
+    {
+     "target": "player_6",
+     "addressed_form": "question",
+     "stance": "neutral"
+    },
+    {
+     "target": "player_7",
+     "addressed_form": "question",
+     "stance": "neutral"
+    },
+    {
+     "target": "player_9",
+     "addressed_form": "question",
+     "stance": "neutral"
+    },
+    {
+     "target": "player_10",
+     "addressed_form": "question",
+     "stance": "neutral"
+    }
+   ],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "proactive",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "proactive",
+    "owes": [],
+    "sweep": 1
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 12,
+   "player": "player_2",
+   "message": "No night result from me — I held my shot, which is the honest answer and the only one I can give. Filing a small observation instead: the wolves' kill never landed on night 1, so their target couldn't die, and that narrows who they aimed at without any of us needing to claim the Necromancer. Five silent seats before a vote is a real problem; I'm with the request that each name their one thing.",
+   "addressed_targets": [
+    {
+     "target": "player_5",
+     "addressed_form": "response",
+     "stance": "agreement"
+    }
+   ],
+   "claim": "vigilante",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "no_action",
+     "target": "",
+     "result": "kept_watch",
+     "seen": []
+    }
+   ],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_5"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 13,
+   "player": "player_6",
+   "message": "Two things from last night, player_5: I did act, and I would rather not say toward whom — voicing my target only tells the wolves who to strike instead. What I can add is that no harm befell my charge, which is at least a tidier night than we feared. As for the silent seats, I'd sooner ask each of them whether they *chose* to hold a power tonight, before us all giving up our targets to be used against us.",
+   "addressed_targets": [
+    {
+     "target": "player_5",
+     "addressed_form": "response",
+     "stance": "neutral"
+    },
+    {
+     "target": "player_2",
+     "addressed_form": "mention",
+     "stance": "neutral"
+    }
+   ],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_5"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 14,
+   "player": "player_7",
+   "message": "I held. I have no night result to give and no interest in pretending otherwise. But player_5's request has a flaw worth flagging: the wolves' kill went nowhere night 1 — no one was attacked. So either they whiffed on an immune target or tried a save. Everyone handing over their targets just tells whoever's left where the useful doors are.",
+   "addressed_targets": [
+    {
+     "target": "player_5",
+     "addressed_form": "question",
+     "stance": "accusation"
+    }
+   ],
+   "claim": "none",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "no_action",
+     "target": "",
+     "result": "held_fire",
+     "seen": []
+    }
+   ],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_5"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 15,
+   "player": "player_5",
+   "message": "player_7, the point you raise cuts both ways — you say you held, so you've given us your one thing and I'm not asking for your target. But there are now two Vigilante claims on the table, yours and player_2's, and only one of you can be telling the truth. One of those two is the Illusionist hiding behind a safe 'I held' story, so I'd like each of you to say what makes the other's claim weaker.",
+   "addressed_targets": [
+    {
+     "target": "player_7",
+     "addressed_form": "response",
+     "stance": "accusation"
+    }
+   ],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_7"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 16,
+   "player": "player_7",
+   "message": "I'm not going to slander player_2 on a held story with nothing behind it — the honest answer is neither of us gave a verifiable result, so neither claim is \"weaker.\" Rather than arbitration, tell me why player_9 and player_10 still haven't produced anything at all while you audit the two of us.",
+   "addressed_targets": [
+    {
+     "target": "player_5",
+     "addressed_form": "response",
+     "stance": "neutral"
+    },
+    {
+     "target": "player_9",
+     "addressed_form": "mention",
+     "stance": "accusation"
+    },
+    {
+     "target": "player_10",
+     "addressed_form": "mention",
+     "stance": "accusation"
+    }
+   ],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_5"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 17,
+   "player": "player_9",
+   "message": "I held on night 1, so that's my one thing, and player_7 is right that it isn't evidence either way. The bigger gap is player_10, who still hasn't said a word while everyone else has staked something down. I'd rather hear from them than trade shots with the two Vigilante claims.",
+   "addressed_targets": [
+    {
+     "target": "player_5",
+     "addressed_form": "response",
+     "stance": "neutral"
+    },
+    {
+     "target": "player_7",
+     "addressed_form": "response",
+     "stance": "agreement"
+    },
+    {
+     "target": "player_10",
+     "addressed_form": "mention",
+     "stance": "neutral"
+    }
+   ],
+   "claim": "none",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "no_action",
+     "target": "",
+     "result": "held_fire",
+     "seen": []
+    }
+   ],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_5",
+     "player_7"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 18,
+   "player": "player_10",
+   "message": "Sorry for the quiet — I was the one seat nobody had heard from, and here I am. Nothing to report: I held on night 1, so I've got no door to point at and no clever story. But player_7's 'I held my shot' sits badly with me — three of us 'holding fire' is one too many for a single Vigilante seat, and I'd rather sort that than keep pressing the quiet ones now that we've all spoken.",
+   "addressed_targets": [
+    {
+     "target": "player_5",
+     "addressed_form": "response",
+     "stance": "defense"
+    },
+    {
+     "target": "player_7",
+     "addressed_form": "response",
+     "stance": "accusation"
+    }
+   ],
+   "claim": "none",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "no_action",
+     "target": "",
+     "result": "held_fire",
+     "seen": []
+    }
+   ],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_5",
+     "player_7"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 19,
+   "player": "player_7",
+   "message": "player_10, there's no shortage of 'held' claims because exactly one of us actually holds the gun — the other three in that pile are hiding there, which is the real tell, not that I held. Holding fire is the correct play on night 1 with no read; slandering it doesn't clear anyone in the pile. If you want us sorted, tell us why your hold beats player_9's or player_2's.",
+   "addressed_targets": [
+    {
+     "target": "player_10",
+     "addressed_form": "response",
+     "stance": "accusation"
+    }
+   ],
+   "claim": "vigilante",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "no_action",
+     "target": "",
+     "result": "held_fire",
+     "seen": []
+    }
+   ],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_10"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 20,
+   "player": "player_10",
+   "message": "Player_7, my hold is as good as yours — neither of us has a door to point at, and I'm not going to fake one. Here's a tell though: the pack's kill went nowhere on night 1, and nothing on this table explains a whiffed kill except a target that can't be killed. That's worth chewing on more than which of us held fire.",
+   "addressed_targets": [
+    {
+     "target": "player_7",
+     "addressed_form": "response",
+     "stance": "accusation"
+    }
+   ],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_7"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 21,
+   "player": "player_7",
+   "message": "You want me to make my hold 'beat' the others' — I can't, and that's the point: no hold beats another, so insisting on a difference is fishing, not sorting. If you want a real tell, look at player_5 demanding everyone's one thing while never naming his own.",
+   "addressed_targets": [
+    {
+     "target": "player_10",
+     "addressed_form": "response",
+     "stance": "accusation"
+    }
+   ],
+   "claim": "vigilante",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "no_action",
+     "target": "",
+     "result": "held_fire",
+     "seen": []
+    }
+   ],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_10"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 22,
+   "player": "player_3",
+   "message": "",
+   "addressed_targets": [],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "proactive",
+   "passed": true,
+   "pass_reason": "generation_failed",
+   "firing_reason": {
+    "tier": "proactive",
+    "owes": [],
+    "sweep": 2
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 23,
+   "player": "player_4",
+   "message": "Oh — one thing I can actually add, sweetly and plainly: player_3's claim that my door was clean matches what I know of my own night, so I'm not going to wave a knife at them today. The seat I'd like to hear from is player_5, who asked every quiet seat for their one thing and still hasn't given his own. What did you do on night 1, player_5?",
+   "addressed_targets": [
+    {
+     "target": "player_5",
+     "addressed_form": "question",
+     "stance": "accusation"
+    },
+    {
+     "target": "player_3",
+     "addressed_form": "mention",
+     "stance": "defense"
+    }
+   ],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "proactive",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "proactive",
+    "owes": [],
+    "sweep": 2
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 24,
+   "player": "player_5",
+   "message": "player_4, fair question, and I'll answer it plainly: I held last night, so like the others in the pile I've got no door to point at. That's why I was asking for everyone's one thing rather than trading mine for nothing. If you want a real thread to pull, player_6 is the only seat with no role and only a vague 'no harm befell my charge' — a Healer or Sigilist claim wearing a blanket.",
+   "addressed_targets": [
+    {
+     "target": "player_4",
+     "addressed_form": "response",
+     "stance": "defense"
+    },
+    {
+     "target": "player_6",
+     "addressed_form": "mention",
+     "stance": "accusation"
+    }
+   ],
+   "claim": "none",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "no_action",
+     "target": "",
+     "result": "held_fire",
+     "seen": []
+    }
+   ],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_4"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 25,
+   "player": "player_6",
+   "message": "player_5, you call my answer a blanket, but 'my charge came to no harm' is precisely the one thing a Healer can truthfully say without standing up and shouting my name to the wolves. Holding, by contrast, is the Vigilante's own action, and four others have already claimed it — your pile is the odd one out, not mine. My silence on the target is a courtesy, not a dodge.",
+   "addressed_targets": [
+    {
+     "target": "player_5",
+     "addressed_form": "response",
+     "stance": "defense"
+    }
+   ],
+   "claim": "none",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "protect",
+     "target": "",
+     "result": "not_said",
+     "seen": []
+    }
+   ],
+   "day_round": "discussion",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "reactive",
+    "owes": [
+     "player_5"
+    ],
+    "sweep": 0
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 26,
+   "player": "player_8",
+   "message": "One thread nobody's pulled yet: the pack's kill vanishing night 1 points at the Necromancer as their target, and it's immune nights 1-2 — so it starts acting tonight. That's where a sigil or a watch should aim, not at sorting four identical 'held' stories. On votes, I'd rather not hang a held claim today; the sigil itself is town's strongest tool, so we should be thinning the silent-pile Illusionist, not the vig-talkers.",
+   "addressed_targets": [
+    {
+     "target": "player_5",
+     "addressed_form": "mention",
+     "stance": "neutral"
+    },
+    {
+     "target": "player_7",
+     "addressed_form": "mention",
+     "stance": "agreement"
+    }
+   ],
+   "claim": "sigilist",
+   "claimed_night_actions": [],
+   "day_round": "proactive",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": {
+    "tier": "proactive",
+    "owes": [],
+    "sweep": 2
+   },
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 27,
+   "player": "game_master",
+   "message": "Before the vote: player_5 and player_7 each get a last word.",
+   "addressed_targets": [],
+   "claim": "none",
+   "claimed_night_actions": [],
+   "day_round": "closing",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 28,
+   "player": "player_5",
+   "message": "player_4, you asked me outright, so here it is: I didn't hold — I'm the Investigator, and my one check went to player_8, who came back Not suspicious. That fits player_8's sigil story and takes that seat off the table for the Illusionist, which is worth more than another 'I held' in the pile. I have one check left and I'd rather spend it with town backing than alone, so tell me who you want confirmed.",
+   "addressed_targets": [
+    {
+     "target": "player_4",
+     "addressed_form": "response",
+     "stance": "defense"
+    },
+    {
+     "target": "player_5",
+     "addressed_form": "mention",
+     "stance": "neutral"
+    }
+   ],
+   "claim": "investigator",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "investigate",
+     "target": "player_8",
+     "result": "not_suspicious",
+     "seen": []
+    }
+   ],
+   "day_round": "closing",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  },
+  {
+   "day": 2,
+   "seq": 29,
+   "player": "player_7",
+   "message": "No case was put to me, only a probe: player_10 asking why my hold beats player_9's or player_2's, while his own hold says nothing different. A hold is a hold — one real Vigilante and three shadows; pressing for a difference between identical stories is fishing. Nothing in my story contradicts the record, and I'd rather the vote fall on whoever's story actually cracks, not on which hold sounds more confident.",
+   "addressed_targets": [
+    {
+     "target": "player_10",
+     "addressed_form": "response",
+     "stance": "defense"
+    }
+   ],
+   "claim": "vigilante",
+   "claimed_night_actions": [
+    {
+     "night": 1,
+     "action": "no_action",
+     "target": "",
+     "result": "held_fire",
+     "seen": []
+    }
+   ],
+   "day_round": "closing",
+   "passed": false,
+   "pass_reason": null,
+   "firing_reason": null,
+   "gated": false,
+   "gated_candidate": "",
+   "opening_kind": ""
+  }
+ ],
+ "votes": [
+  {
+   "voter": "player_2",
+   "votee": "player_7"
+  },
+  {
+   "voter": "player_3",
+   "votee": "player_5"
+  },
+  {
+   "voter": "player_4",
+   "votee": "player_5"
+  },
+  {
+   "voter": "player_5",
+   "votee": "abstain"
+  },
+  {
+   "voter": "player_6",
+   "votee": "player_7"
+  },
+  {
+   "voter": "player_7",
+   "votee": "player_10"
+  },
+  {
+   "voter": "player_8",
+   "votee": "player_10"
+  },
+  {
+   "voter": "player_9",
+   "votee": "player_10"
+  },
+  {
+   "voter": "player_10",
+   "votee": "player_7"
+  }
+ ],
+ "usage": {
+  "buckets": [
+   {
+    "model": "deepseek-flash",
+    "hour": "2026-12-06T02:00:00+00:00",
+    "calls": 52,
+    "failed": 0,
+    "input": 384581,
+    "cached": 294902,
+    "written": 0,
+    "output": 35773,
+    "reasoning": 0,
+    "seconds": 160.568
+   },
+   {
+    "model": "deepseek-v4-flash",
+    "hour": "2026-12-06T02:00:00+00:00",
+    "calls": 5,
+    "failed": 0,
+    "input": 40157,
+    "cached": 39291,
+    "written": 0,
+    "output": 3676,
+    "reasoning": 0,
+    "seconds": 16.531
+   }
+  ]
+ },
+ "cost_usd": 0.0383
+}

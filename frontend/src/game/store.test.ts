@@ -17,7 +17,7 @@ import {
   YOUR_TURN,
 } from '@/stage/containers/live-state';
 import { foldEvents } from './foldEvents';
-import { useGameSession } from './store';
+import { selectPending, useGameSession } from './store';
 import fixture from './__fixtures__/seed-chunk-catalogue.json';
 import liveGame from './__fixtures__/live-ab44887a-p3.json';
 
@@ -148,6 +148,41 @@ describe('reconnect safety', () => {
     expect(Object.keys(state.view.xray.roles)).toHaveLength(9);
     expect(state.isLive(593)).toBe(true);
   });
+
+  it('takes the withheld backlog as one block: one store write, the same view, every one live', () => {
+    const publicTypes = new Set([
+      'game_started',
+      'phase_change',
+      'game_over',
+      'turn_started',
+      'speech',
+      'day_summary',
+      'vote_cast',
+      'gm_message',
+      'lynch_result',
+      'roster_update',
+      'night_result',
+    ]);
+    const publicEvents = events.filter((event) => publicTypes.has(event.type));
+    const heldEvents = events.filter((event) => !publicTypes.has(event.type));
+    for (const event of publicEvents) useGameSession.getState().applyLive(event);
+
+    let writes = 0;
+    const stop = useGameSession.subscribe(() => {
+      writes += 1;
+    });
+    // a re-sent event the page already holds rides in the block and is dropped
+    useGameSession.getState().applyLiveBlock([publicEvents[0], ...heldEvents]);
+    stop();
+
+    const state = useGameSession.getState();
+    expect(writes).toBe(1);
+    expect(state.view).toEqual(foldEvents(events));
+    expect(state.events.map((event) => event.seq)).toEqual(
+      events.map((event) => event.seq),
+    );
+    expect(heldEvents.every((event) => state.isLive(event.seq))).toBe(true);
+  });
 });
 
 describe('pending input reconciliation', () => {
@@ -161,41 +196,85 @@ describe('pending input reconciliation', () => {
     deadline: '2026-08-21T12:00:00Z',
   } as DurableGameEvent;
 
-  it('lets status clear a historical request and refresh its live deadline', () => {
+  it('lets status clear a historical request', () => {
     const store = useGameSession.getState();
     store.hydrate([request], { mySeat: 'player_1' });
     expect(useGameSession.getState().view.me.pending).not.toBeNull();
 
-    store.syncPending('player_1', ['player_1'], {
-      player_1: '2026-08-21T12:01:00Z',
-    });
-    expect(useGameSession.getState().view.me.pending?.deadline).toBe(
-      '2026-08-21T12:01:00Z',
-    );
+    store.syncPending('player_1', ['player_1']);
+    expect(selectPending(useGameSession.getState())).not.toBeNull();
 
     store.syncPending('player_1', []);
-    expect(useGameSession.getState().view.me.pending).toBeNull();
+    expect(selectPending(useGameSession.getState())).toBeNull();
   });
 
   it('does not let an older status response erase a newer SSE request', () => {
     const store = useGameSession.getState();
     store.applyLive(request);
-    store.syncPending('player_1', [], {}, 0);
-    expect(useGameSession.getState().view.me.pending?.seq).toBe(1);
+    store.syncPending('player_1', [], 0);
+    expect(selectPending(useGameSession.getState())?.seq).toBe(1);
   });
 
-  it('does not let an older status response give a newer request its passed deadline', () => {
+  it('keeps a closed request closed when the log is folded again', () => {
+    const later = { ...request, seq: 5 } as DurableGameEvent;
+    const inserted = {
+      seq: 3,
+      day: 1,
+      type: 'gm_message',
+      channel_seq: 1,
+      text: 'The village gathers.',
+    } as DurableGameEvent;
     const store = useGameSession.getState();
+    store.hydrate([request, later], { mySeat: 'player_1' });
+    store.syncPending('player_1', [], 5);
+    expect(selectPending(useGameSession.getState())).toBeNull();
+
+    // an event below the head is an insertion: the whole log is folded again
+    store.applyLive(inserted);
+    let state = useGameSession.getState();
+    expect(state.view).toEqual(foldEvents(state.events, { mySeat: 'player_1' }));
+    expect(state.view.me.pending?.seq).toBe(5);
+    expect(selectPending(state)).toBeNull();
+
+    // naming the seat folds the whole log again too
+    store.setMySeat(null);
+    store.setMySeat('player_1');
+    state = useGameSession.getState();
+    expect(state.view).toEqual(foldEvents(state.events, { mySeat: 'player_1' }));
+    expect(selectPending(state)).toBeNull();
+
+    // a later request is open, and the page's own answer closes it the same way
+    store.applyLive({ ...request, seq: 6 } as DurableGameEvent);
+    expect(selectPending(useGameSession.getState())?.seq).toBe(6);
+    store.clearPending();
+    store.applyLive({ ...inserted, seq: 4 } as DurableGameEvent);
+    expect(selectPending(useGameSession.getState())).toBeNull();
+
+    // a new game starts with nothing closed
+    store.hydrate([request], { mySeat: 'player_1' });
+    expect(selectPending(useGameSession.getState())?.seq).toBe(1);
+  });
+
+  it('keeps the deadline the stream last sent, and a new connection starts with none', () => {
+    const store = useGameSession.getState();
+    expect(useGameSession.getState().turnDeadline).toBeNull();
+    store.applyDeadline({
+      type: 'turn_deadline',
+      player: 'player_1',
+      deadline: '2026-08-21T12:00:30Z',
+    });
+    store.applyDeadline({
+      type: 'turn_deadline',
+      player: 'player_1',
+      deadline: '2026-08-21T12:02:00Z',
+    });
+    expect(useGameSession.getState().turnDeadline).toBe('2026-08-21T12:02:00Z');
+    // the request event keeps the deadline it was asked with: a saved fact is not rewritten
     store.applyLive(request);
-    const asked = useGameSession.getState().view.me.pending?.deadline;
-    // taken before the request (its last seq is 0): the seat owed the turn before, then due
-    store.syncPending('player_1', ['player_1'], { player_1: '2020-01-01T00:00:00Z' }, 0);
-    expect(useGameSession.getState().view.me.pending?.deadline).toBe(asked);
-    // a status that has seen it does move it
-    store.syncPending('player_1', ['player_1'], { player_1: '2030-01-01T00:00:00Z' }, 1);
-    expect(useGameSession.getState().view.me.pending?.deadline).toBe(
-      '2030-01-01T00:00:00Z',
-    );
+    expect(useGameSession.getState().view.me.pending?.deadline).toBe('2026-08-21T12:00:00Z');
+    // a deadline belongs to one connection: the server sends the current one on the next
+    store.hydrate([request], { mySeat: 'player_1' });
+    expect(useGameSession.getState().turnDeadline).toBeNull();
   });
 });
 

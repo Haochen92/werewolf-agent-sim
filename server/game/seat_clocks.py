@@ -58,6 +58,11 @@ class SeatClocks:
       seat_present    is this seat's browser connected right now?
       anyone_present  is any human seat's browser connected right now?
       delegate        hand this seat's current question to its own AI.
+      on_change       tell this seat's streams the deadline now in force. Called each time
+                      a seat's deadline is set, and when it is withdrawn because the game
+                      waits with nobody connected. Not called when the seat answers: the
+                      page closes that turn itself, and a "no deadline" message arriving
+                      first would take the count away from a turn still on screen.
 
     Kept here:
       deadlines   seat -> the moment its clock runs out, as an ISO-8601 string. This is
@@ -75,13 +80,15 @@ class SeatClocks:
                  enabled: bool,
                  seat_present: Callable[[str], bool],
                  anyone_present: Callable[[], bool],
-                 delegate: Callable[[str], None]) -> None:
+                 delegate: Callable[[str], None],
+                 on_change: Callable[[str], None] = lambda seat: None) -> None:
         self._game_id = game_id
         self._pending = pending
         self._enabled = enabled
         self._seat_present = seat_present
         self._anyone_present = anyone_present
         self._delegate = delegate
+        self._on_change = on_change
         self.deadlines: dict[str, str] = {}
         self._thinking: dict[str, datetime] = {}
         self._tasks: dict[str, asyncio.Task] = {}
@@ -110,6 +117,7 @@ class SeatClocks:
             grace = 0.0 if gone else ABSENCE_GRACE_SECONDS
             deadline = min(deadline, _now() + timedelta(seconds=grace))
         self.deadlines[seat] = deadline.isoformat()
+        self._on_change(seat)
         stale = self._tasks.pop(seat, None)
         if stale is not None:
             stale.cancel()
@@ -139,6 +147,7 @@ class SeatClocks:
             return
         if not self._anyone_present():
             self.deadlines.pop(seat, None)  # no countdown while parked
+            self._on_change(seat)
             logger.info("game %s: seat %s AFK on %s and nobody connected — parking",
                         self._game_id, seat, request.phase)
             return

@@ -22,8 +22,8 @@ equally: the game engine, and the evaluation methodology used to judge it.
 - **Whether the loop compounds is still open.** The "v7" self-consolidating loop
   is built and has been run, but the question of whether it produces *compounding*
   gains is not yet settled — the first paid runs were invalidated by the harness's
-  own checks. See [`evidence/v7_final/report.md`](evidence/v7_final/report.md) and
-  the measurement plan in [`evidence/execution_plan/`](evidence/execution_plan/).
+  own checks. See [`evidence/memory_system/v7/report.md`](evidence/memory_system/v7/report.md) and
+  the measurement plan in [`evidence/memory_system/v7/execution_plan/`](evidence/memory_system/v7/execution_plan/).
 
 (All quantitative claims and their caveats live in the evidence reports, not here.)
 
@@ -34,7 +34,6 @@ equally: the game engine, and the evaluation methodology used to judge it.
 | [`Agents/`](Agents/) | The production game engine. `graphs/` holds the LangGraph topology (start at [`graphs/parent.py`](Agents/graphs/parent.py) — the day/night cycle); `nodes/` holds the node bodies; `turn/` is the per-turn decision engine; `memory/` is the memory pipeline (extraction → dedup → store → retrieval). |
 | [`evaluation/`](evaluation/) | The measurement system: replay harnesses, LLM judges, deterministic audits, and the v7 loop driver. [`evaluation/README.md`](evaluation/README.md) is its full map. |
 | [`evidence/`](evidence/) | The experiment record — one folder per experiment, each with logs, data artifacts, and a `report.md`. [`evidence/README.md`](evidence/README.md) is the catalog. |
-| [`writeup/`](writeup/) | The distilled portfolio story (in progress; chapters landing during the evidence read pass). |
 | [`docs/`](docs/) | How-it-works technical references (in progress). |
 | [`scripts/`](scripts/) | Batch-generation entry points: [`run_batch.py`](scripts/run_batch.py) and [`analyze_batch.py`](scripts/analyze_batch.py). |
 | [`tests/`](tests/) | Unit and invariant tests, including prompt-isolation leak checks (`tests/leak_test.py`) that assert one agent's private context never reaches another. |
@@ -70,8 +69,8 @@ The dividing rule: **`evaluation/` holds the reusable measurement code;
 
 ## Where to start, by reader
 
-- **Story first (what and why):** [`writeup/`](writeup/) — until its chapters
-  land, read [`evidence/README.md`](evidence/README.md) and
+- **Story first (what and why):** the portfolio write-up, which is published separately
+  from this repository. Until it is linked here, read [`evidence/README.md`](evidence/README.md) and
   [`evidence/evaluation/report.md`](evidence/evaluation/report.md).
 - **Code first (how it runs):** [`Agents/graphs/parent.py`](Agents/graphs/parent.py)
   for the game topology, then [`Agents/turn/`](Agents/turn/) for how a single

@@ -156,6 +156,17 @@ class RoundOpened(DurableEvent, frozen=True):
     """Who is in the round, in the order their lines will be played."""
 
 
+class WireClaimedNightAction(BaseModel, frozen=True):
+    """One night action a speaker claimed, true or not (Agents' SpokenNightAction)."""
+
+    night: int
+    """The night as the speaker filled it; 0 = not said."""
+    action: str
+    target: str
+    result: str
+    seen: list[str] = Field(default_factory=list)
+
+
 class Speech(DurableEvent, frozen=True):
     type: Literal["speech"] = "speech"
     channel_seq: int
@@ -166,6 +177,9 @@ class Speech(DurableEvent, frozen=True):
     claim: str = "none"
     """The role the speaker's own output claimed in this line, or "none". The claim ledger's
     role lines are built from these; a record from before the field has "none" throughout."""
+    claimed_night_actions: list[WireClaimedNightAction] = Field(default_factory=list)
+    """The night actions the speaker's own output claimed in this line (each named in it). The
+    claim ledger takes them ahead of the day summary's; a record from before the field has none."""
 
 
 class PassMarker(DurableEvent, frozen=True):
@@ -357,9 +371,11 @@ class InputRequest(DurableEvent, frozen=True):
     """For a discuss ask, the round of the day it belongs to, so the composer can label it
     (an opening, the open floor, a last word); None for every other kind."""
     deadline: str | None = None
-    """When the AFK timer will delegate this turn to the seat's agent (ISO-8601 UTC),
-    the client's countdown source. None = no timer armed (solo games — the lone human
-    may think forever). Additive optional field, ruled 2026-08-20."""
+    """The deadline this turn was asked with (ISO-8601 UTC). None = no timer armed (solo
+    games — the lone human may think forever). Additive optional field, ruled 2026-08-20.
+    Since 2026-11-23 the page reads only whether it is set: the time it counts down to is
+    the one in the latest `TurnDeadline` message, because the seat's clock moves after
+    this event is saved."""
 
 
 class DaySummary(DurableEvent, frozen=True):
@@ -574,6 +590,21 @@ class PhaseProgress(EphemeralEvent, frozen=True):
     stage: Literal["night", "day_vote", "opening", "closing"]
     done: int
     total: int
+
+
+class TurnDeadline(BaseModel, frozen=True):
+    """The deadline now in force for one seat's open turn, sent on the stream and never
+    saved. A turn request event is a saved fact and keeps the deadline it was asked with,
+    but the seat's clock moves afterwards (an absence, a game that waited with nobody
+    connected, time given back for a draft), so the current value travels separately. The
+    page keeps the latest one. Sent only to the seat's own streams: at night, the fact that
+    a seat owes a turn names a private actor."""
+
+    type: Literal["turn_deadline"] = "turn_deadline"
+    player: str
+    deadline: str | None
+    """ISO-8601 UTC, or None when no clock is running: the game is waiting with nobody
+    connected."""
 
 
 # --- unions + tier registry --------------------------------------------------

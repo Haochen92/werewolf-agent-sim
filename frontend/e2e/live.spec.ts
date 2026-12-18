@@ -21,8 +21,8 @@
  * (2026-10-01): a departed game plays its deal and the turns after it from the first beat,
  * however much the log held; a queue of beats plays at its normal holds; Reveal and File wait
  * for the stage's ending.
- * A seat's notes stay open (words, caret, the role list) while the beats and scenes go by, and
- * close when the seat dies (2026-10-01). The curtain waits for the replay to be filed: a plaque
+ * A seat's file, opened from its photo, stays the case file's pick while the beats and scenes go
+ * by, its lines kept, its guess gone once the seat dies (2026-10-18). The curtain waits for the replay to be filed: a plaque
  * until the archive answers for it (a picture), then the link in its place.
  *
  * The mocked stream ends when its body does, so the browser reads it as a dropped connection;
@@ -105,7 +105,18 @@ function status(lastSeq: number, over: Record<string, unknown> = {}) {
   };
 }
 
-const frame = (e: WireEvent) => `id: ${e.seq}\nevent: game\ndata: ${JSON.stringify(e)}\n\n`;
+/**
+ * One event as the server writes it. A seat's request on a clock comes with the deadline now in
+ * force, sent just before it on its own channel and never saved: the page counts down to that
+ * one, not to the deadline on the request. `now` is the server's current deadline where it has
+ * moved since the request was asked; left out, the request's own.
+ */
+const frame = (e: WireEvent, now?: string) => {
+  const game = `id: ${e.seq}\nevent: game\ndata: ${JSON.stringify(e)}\n\n`;
+  if (e.type !== 'input_request' || !e.deadline) return game;
+  const sent = { type: 'turn_deadline', player: e.player, deadline: now ?? e.deadline };
+  return `event: deadline\ndata: ${JSON.stringify(sent)}\n\n${game}`;
+};
 
 function cors(req: Request) {
   return {
@@ -125,6 +136,8 @@ const isApi = (route: Route) => {
 interface Mock {
   status: Record<string, unknown>;
   stream: WireEvent[];
+  /** The deadline the server now has for the seat's turn, where it is not the request's own. */
+  deadlineNow?: string;
   /** The bodies POSTed to /turns and /draft, as sent. */
   posted?: { path: string; body: unknown }[];
   draft?: Record<string, unknown>;
@@ -165,7 +178,8 @@ async function mockApi(page: Page, mock: Mock) {
   });
   await page.route(`**/games/${GAME}/events*`, async (route) => {
     // one body: a long retry keeps the browser from asking again while the test runs
-    const body = `retry: 3600000\n\n${mock.stream.map(frame).join('')}`;
+    const frames = mock.stream.map((e) => frame(e, mock.deadlineNow));
+    const body = `retry: 3600000\n\n${frames.join('')}`;
     await route.fulfill({
       status: 200,
       headers: { ...cors(route.request()), 'content-type': 'text/event-stream' },
@@ -603,7 +617,7 @@ test('live: a queue of beats plays at its normal holds, one after another', asyn
   ]);
 });
 
-test('live: game over in the night keeps Reveal and the seats’ files shut until the stage reaches the ending', async ({
+test('live: game over in the night keeps Reveal and the agents’ files shut until the stage reaches the ending', async ({
   page,
 }) => {
   test.setTimeout(150_000); // the stream's fold (landsOn), then the night and the ending
@@ -620,12 +634,13 @@ test('live: game over in the night keeps Reveal and the seats’ files shut unti
   await landsOn(page, 'night.hub');
   const reveal = page.getByRole('button', { name: 'Reveal', exact: true });
   const file = page.getByRole('button', { name: 'File', exact: true });
-  // the File opens all game, on the Record alone: the seats' files wait for the game's end
+  // the File opens all game, on the Record; a seat's tab opens the player's own file on it
+  // (2026-10-18), and the agents' files wait for the game's end
   await file.click();
   await expect(page.locator('[data-film="record"]')).toBeVisible();
-  const seat3 = page.getByRole('tab', { name: 'Seat 3’s file (out)' });
-  await expect(seat3).toBeDisabled();
-  await expect(seat3).toHaveAttribute('title', 'Revealed after the game');
+  await page.getByRole('tab', { name: 'Seat 3’s file (out)' }).click();
+  await expect(page.locator('[data-film="player"] [data-player-file="3"]')).toBeVisible();
+  await expect(page.locator('[data-film="file"]')).toHaveCount(0);
   await file.click();
   // the log holds the game's end, the stage is still in the night: nothing unlocks
   const before: string[] = [];
@@ -666,8 +681,9 @@ test('live: seat 7’s turn to speak, the dock at the foot', async ({ page }) =>
   await expect(dock.getByRole('button', { name: 'Write your line' })).toBeEnabled();
   await expect(dock.getByRole('button', { name: 'Send', exact: true })).toBeDisabled();
   await expect(dock.getByRole('button', { name: 'Pass', exact: true })).toBeEnabled();
-  // the drawer stops at the rail so the dock keeps the whole band; closed, the room is bench 72's
-  await expect(page.locator('[data-drawer]')).toHaveAttribute('data-drawer', 'rail');
+  // the drawer runs full height on a prompt too, the dock beside it (2026-10-19); closed, the
+  // room is bench 72's
+  await expect(page.locator('[data-drawer]')).toHaveAttribute('data-drawer', 'full');
   await page.getByRole('button', { name: 'Transcript', exact: true }).click();
   await expect(page.locator('[data-drawer]')).toHaveCount(0);
   // stop the clock a few seconds in, then let the puppet’s rise and the dock’s fade-in finish
@@ -681,6 +697,29 @@ test('live: seat 7’s turn to speak, the dock at the foot', async ({ page }) =>
   await expect(dock.getByText(/^1:[3-5]\d$/)).toBeVisible();
   await settle(page);
   await expect(page).toHaveScreenshot('live-your-turn-d3.png');
+});
+
+test('live: back at a game that waited with nobody connected, the turn is open on its new deadline', async ({
+  page,
+}) => {
+  // The request was asked three hours ago and the game then waited with nobody connected. The
+  // event still carries that first deadline; the seat's return gave it a new two minutes, which
+  // the stream sends. Counting down to the event's own shut a turn the server was waiting on
+  // (improvements 67, 2026-11-23).
+  await page.clock.install({ time: T0 });
+  const asked = new Date(T0 - 3 * 3600_000).toISOString();
+  await mockApi(page, {
+    // the status has seen the request (201): it arrives as history
+    status: status(201, { pending_seats: [ME], pending_input: true }),
+    stream: [...upTo(200), { ...yourTurn(201), deadline: asked }],
+    deadlineNow: new Date(T0 + 120_000).toISOString(),
+  });
+  await page.goto(`/games/${GAME}`, { waitUntil: 'networkidle' });
+  const dock = page.locator('[data-dock="discuss"]');
+  await expect(dock).toBeVisible({ timeout: 20_000 });
+  await expect(dock.getByRole('button', { name: 'Pass', exact: true })).toBeEnabled();
+  // on the new deadline: under two minutes left, and counting
+  await expect(dock.getByText(/1:\d\d/)).toBeVisible();
 });
 
 test('live: “your card” opens the seat’s card over the stage; a tap or Esc closes it', async ({
@@ -738,7 +777,8 @@ test('live: a steered draft lands in the composer’s box; the dock’s Send sen
   const posted: Mock['posted'] = [];
   await mockApi(page, {
     status: status(200, { pending_seats: [ME], pending_input: true }),
-    stream: [...upTo(200), yourTurn(201)],
+    // a solo game's turn: no deadline on the request, so nothing on the clock
+    stream: [...upTo(200), { ...yourTurn(201), deadline: null }],
     posted,
     draft: { draft: 'Seat 8 keeps dodging the question.', drafts_left: 2, deadline: null },
   });
@@ -760,7 +800,7 @@ test('live: a steered draft lands in the composer’s box; the dock’s Send sen
     'Seat 8 keeps dodging the question.',
   );
   await expect(composer.getByText('2 drafts left')).toBeVisible();
-  // the draft came back with no deadline (a solo game's): no count
+  // a solo game's turn has no deadline: no count, after a draft as before one
   await expect(composer.getByText(/\d:\d\d/)).toHaveCount(0);
   // closed, the dock previews the line, and its own Send sends it
   await page.keyboard.press('Escape');
@@ -818,7 +858,8 @@ test('live: the seat notes go with a draft while ticked; Redraft this revises th
     (game) =>
       localStorage.setItem(
         `notes_${game}`,
-        // kept before 2026-10-14: its suspect mark is no longer read, and not sent
+        // kept before 2026-10-14: its suspect mark is no longer read, and not sent; its free
+        // notes (before 2026-10-18) are the seats' lines on day 1
         JSON.stringify({ notes: { 5: 'jumped on the slip fast', 8: 'quiet' }, suspect: 5 }),
       ),
     GAME,
@@ -862,7 +903,10 @@ test('live: the seat notes go with a draft while ticked; Redraft this revises th
       body: {
         notes: '',
         current: '',
-        seat_notes: { player_5: 'jumped on the slip fast', player_8: 'quiet' },
+        seat_notes: {
+          player_5: 'Day 1: jumped on the slip fast',
+          player_8: 'Day 1: quiet',
+        },
       },
     },
     {
@@ -1669,7 +1713,7 @@ test('live: after game over the ending plays to its curtain', async ({ page }) =
   await expect(page).toHaveScreenshot('live-curtain.png');
 });
 
-test('live: a seat’s notes stay open while the beats and scenes go by, until the seat dies', async ({
+test('live: a seat’s file stays open while the beats and scenes go by, past the seat’s death', async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -1682,12 +1726,16 @@ test('live: a seat’s notes stay open while the beats and scenes go by, until t
   await expect(theatre(page)).toBeAttached();
   await go();
   await landsOn(page, /^vote\./);
-  await page.getByRole('button', { name: 'Seat 5, notes' }).click();
-  const editor = page.getByRole('dialog', { name: 'Seat 5' });
-  const paper = editor.getByRole('textbox', { name: 'Your notes on seat 5' });
-  await expect(paper).toBeFocused();
-  await page.keyboard.type('quiet on day 3');
-  // the beats go by under it, into the night: still open, the words and the caret kept
+  await page.getByRole('button', { name: 'Seat 5’s file' }).click();
+  const file = page.locator('[data-player-file="5"]');
+  await expect(file).toBeVisible();
+  await page.getByRole('textbox', { name: 'Your lines on seat 5, day 3' }).fill('quiet on day 3');
+  await page.getByRole('button', { name: /^I think seat 5 is/ }).click();
+  await page
+    .getByRole('dialog', { name: 'I think seat 5 is' })
+    .getByRole('button', { name: 'Villager' })
+    .click();
+  // the beats go by, into the night and the morning that tells seat 5's death
   const seen: string[] = [(await theatre(page).getAttribute('data-beat'))!];
   const step = async () => {
     await page.clock.runFor(1000);
@@ -1695,31 +1743,17 @@ test('live: a seat’s notes stay open while the beats and scenes go by, until t
     if (seen.at(-1) !== beat) seen.push(beat);
     return beat;
   };
-  while (!(await step()).startsWith('night.')) await expect(editor).toBeVisible();
-  expect(seen.length).toBeGreaterThanOrEqual(3);
-  await expect(editor).toBeVisible();
-  await expect(paper).toBeFocused();
-  await page.keyboard.type(', voted 6');
-  await expect(paper).toHaveValue('quiet on day 3, voted 6');
-  // the guess's listbox, opened, stays open across a beat and still picks
-  await editor.getByRole('button', { name: /I think they are/ }).click();
-  const list = editor.getByRole('listbox');
-  await expect(list).toBeVisible();
-  const at = seen.length;
-  while (seen.length === at) await step();
-  await expect(list).toBeVisible();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
-  await expect(list).toHaveCount(0);
-  await expect(editor.locator('[data-seat-guess="5"]')).toContainText('Villager');
-  // the morning tells seat 5's death: the notes close; what was written is on its card
-  for (let t = 0; t < 120 && (await editor.count()) > 0; t++) await step();
-  await expect(editor).toHaveCount(0);
-  expect(seen.at(-1)).toMatch(/^morning\./);
+  for (let t = 0; t < 160 && !seen.at(-1)!.startsWith('morning.'); t++) await step();
   expect(seen.some((b) => b.startsWith('night.'))).toBe(true);
-  await expect(page.locator('[data-layer="hud"] [data-seat="5"]')).toContainText(
-    'quiet on day 3, voted 6',
-  );
+  expect(seen.at(-1)).toMatch(/^morning\./);
+  // still seat 5's file: its line kept, and, dead, its role stamped on in place of a guess
+  await expect(file).toBeVisible();
+  await page.getByRole('tab', { name: 'Day 3' }).click();
+  await expect(
+    page.getByRole('textbox', { name: 'Your lines on seat 5, day 3' }),
+  ).toHaveValue('quiet on day 3');
+  await expect(page.getByRole('button', { name: /^I think seat 5 is/ })).toHaveCount(0);
+  await expect(file).toContainText('Was');
 });
 
 test('live: the curtain waits for the replay to be filed, then the link comes in its place', async ({
@@ -1763,4 +1797,51 @@ test('live: the curtain waits for the replay to be filed, then the link comes in
   const link = (await replay.boundingBox())!;
   expect(Math.abs(after.x - before.x)).toBeLessThan(1);
   expect(Math.abs(link.x + link.width - (held.x + held.width))).toBeLessThan(1);
+});
+
+test('live: file switching remains stable while the playhead catches up to a finished game', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.clock.install({ time: T0 });
+  const over = ALL.find((e) => e.type === 'game_over')!;
+  const backlog = ALL.filter((e) => e.seq < over.seq && !seen(e));
+  await mockApi(page, {
+    status: status(356),
+    stream: [...upTo(405), over, ...backlog],
+    filed: false,
+  });
+  await page.goto(`/games/${GAME}`, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: /^File/ }).click();
+  let clicks = 0;
+  let sectionClicks = 0;
+  let sawEarlierScene = false;
+  for (let t = 0; t < 500; t++) {
+    await page.clock.runFor(500);
+    const beat = (await theatre(page).getAttribute('data-beat')) ?? '';
+    if (/^(day|vote)\./.test(beat)) sawEarlierScene = true;
+    const file = page.locator('[data-film]');
+    if (await file.isVisible()) {
+      const sections = file
+        .getByRole('tablist', { name: 'File sections' })
+        .locator('button:not(:disabled)');
+      if (await sections.count()) {
+        await sections.nth(t % (await sections.count())).click();
+        sectionClicks++;
+      }
+      const tabs = file.getByRole('tab', { name: /^Seat/ });
+      if (await tabs.count()) {
+        await tabs.nth(t % (await tabs.count())).click();
+        clicks++;
+      }
+    }
+    if ((await theatre(page).getAttribute('data-beat')) === 'over.curtain') break;
+  }
+  await expect(theatre(page)).toHaveAttribute('data-beat', 'over.curtain');
+  expect(sawEarlierScene).toBe(true);
+  expect(clicks).toBeGreaterThan(0);
+  expect(sectionClicks).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
 });

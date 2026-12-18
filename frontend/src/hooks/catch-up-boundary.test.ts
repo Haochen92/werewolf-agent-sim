@@ -5,6 +5,7 @@ import {
   CATCH_UP_GATHER_MS,
   catchUpBatch,
   catchUpBoundary,
+  isBacklog,
   reopenNow,
   STREAM_RETRY_MS,
   STREAM_SILENT_MS,
@@ -89,6 +90,17 @@ describe('a stalled stream', () => {
     expect(streamStalled(2, STREAM_RETRY_MS + 1, false)).toBe(true);
     // never while the page is hidden
     expect(streamStalled(2, STREAM_SILENT_MS * 10, true)).toBe(false);
+  });
+});
+
+describe('isBacklog', () => {
+  it('is a frame below the newest seq the page holds: what the server withheld until game over', () => {
+    expect(isBacklog(3, 7)).toBe(true);
+  });
+
+  it('is never a frame of the game in progress, which is above the newest seq held', () => {
+    expect(isBacklog(8, 7)).toBe(false);
+    expect(isBacklog(1, 0)).toBe(false); // the first frame of a game, nothing held yet
   });
 });
 
