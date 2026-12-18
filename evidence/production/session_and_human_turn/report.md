@@ -197,4 +197,5 @@ These records explain how the current design evolved. They do not replace the cu
 - [Report plan and decision evidence index](report_plan.md): alternatives, deployment status, and unresolved questions for each decision.
 - [Durable execution and human-in-the-loop notes](../../_study/engineering_notes/05_durable_execution_and_human_in_the_loop.md): underlying concepts and more detailed mechanics.
 - [Serving and restart report](../serving_and_restart/report.md): whole-game serving and recovery behavior beyond human turns.
+- [Drafting a line for a human player](../human_draft/report.md): how a person asks their seat's agent to write their line, steers it, and edits it before sending.
 - [Orchestration report](../../gameplay/orchestration/report.md): graph decisions and related architecture.
