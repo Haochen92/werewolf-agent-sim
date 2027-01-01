@@ -470,7 +470,9 @@ the drawer's Wolf lines (§11), and no chat box stands in the room. Live, a seat
 transcript opens by itself the first time the pack's room comes on stage on a night, with only
 Wolf ticked (`packNight`); what the reader does then (shut it, tick Public) holds until dawn,
 when it closes and its filters go back to all (`slot.ts` `packNightStep`). The replay does not
-open it. Your line to the pack ("Say it", "Pass") stays at the room's foot on the left, with how
+open it. Between a wolf's own turns the foot of the night screen and of the pack's room says whom
+the pack waits for, with a human packmate's clock (`PackWait.tsx`, 2027-01-01). Your line to the
+pack ("Say it", "Pass") stays at the room's foot on the left, with how
 the night goes over it until someone has spoken. Where the rows below say "the chat", read the
 Wolf lines.
 

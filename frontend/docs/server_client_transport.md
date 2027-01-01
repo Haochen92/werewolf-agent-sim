@@ -852,6 +852,13 @@ reads the event's field only to know whether the turn is timed. Before this, a p
 back to a game that had waited with nobody connected had their turn shut by the old deadline
 (`improvements.md` row 67).]
 
+[2027-01-01: a third ephemeral message, `pack_turn` on the `pack_turn` channel
+(`server/schemas/events.py::PackTurn`), tells the other wolves which human wolf the pack waits
+for, what it is asked (its line, or the kill) and its deadline, when that turn opens, when its
+clock moves and when it ends. It goes to wolves' streams only, since it names a night actor.
+The page also sends `question_seq`, the `seq` of the `input_request` it answers, with each
+`POST /turns`; the server refuses (409) an answer to a turn that is over.]
+
 This is the general division of labor at its sharpest: **the wire promises truth and order;
 pacing and drama are the client's job** — the dawn-reveal beat (client may hold rendering
 night deaths until the dawn `phase_change`), the typewriter effect, and the night-idle

@@ -292,6 +292,13 @@ a player back in a game that had waited with nobody connected found the old dead
 the page gave the turn to the agent, and nothing reopened it (`improvements.md` row 67 in
 `evidence/_study/engineering_notes/`).
 
+**Whom a waiting wolf waits for (2027-01-01).** The pack talks one wolf at a time. While a human
+packmate's turn is open, the server sends the other wolves an unsaved `pack_turn` message with that
+seat, what it is asked and its deadline, kept as the store's `packTurn` and reset for a new stream.
+`packWaitFor` (`live-state.ts`) turns it into the notice on the night screen and in the pack's
+room: "Seat 4 is talking to the pack · 1:12". With no message the packmate is an AI, and the
+notice says only that it is thinking.
+
 The status poll (every 3 seconds while a room waits, every 12 while the game runs) is also the only
 thing that detects a dead game task, which sends no stream signal at all.
 
