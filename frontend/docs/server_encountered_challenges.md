@@ -89,6 +89,16 @@ safety-check working. Without it we'd have silently broadcast a wrong lynch.
 
 *2026-08-19, LangGraph 1.1.10.*
 
+> **Correction, 2027-01-01.** The cause given below is wrong, and it is kept as the record of what we
+> believed. The re-run does not come from calling the subgraph inside our own node. On 1.1.10 a
+> subgraph handed to the framework as a node re-runs its finished turns too, so the restructuring
+> suggested at the end would not have helped. It was a LangGraph fault, fixed in 1.2.16. No test of
+> the second wiring was on record. The test is now
+> [`resume_rerun_check.py`](../../evidence/gameplay/orchestration/resume_rerun_check.py), and the
+> results are in the [orchestration report](../../evidence/gameplay/orchestration/report.md), "Human
+> seats". Issue 4's crash, a cache on a node that can pause, no longer happens in the same small test
+> from 1.2.15.
+
 **The story.** Issue 2 raised the obvious question: *why* does the engine discard and redo
 the AI votes at all? The documentation — and our own earlier experiments — said the opposite:
 when a round pauses, finished players' work is saved, and on resume only the paused player

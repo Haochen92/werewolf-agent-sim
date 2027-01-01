@@ -764,8 +764,9 @@ reaches the server at once, the way `turn_started` already does for "X is thinki
   checks the question by identity, so the announced object stays on record). The game task's
   `_collect_answers` then finds the early answer already set and resumes immediately.
 - **Translator.** The chunk becomes the one `input_request`; the interrupt for the same
-  (player, day, phase) emits nothing. A router runs again on a resume, so a repeated
-  announcement is dropped by the same key.
+  (player, day, phase) emits nothing. A repeated announcement is dropped by the same key.
+  (Corrected 2027-01-01: this said a router runs again on a resume. In small graphs on 1.1.10 it
+  does not, because it belongs to the step before the pause. The key is kept as a safeguard.)
 - **Engine.** Nothing else changes: the interrupt remains the point where the answer is taken,
   the checkpoint is the same, recovery re-parks from the interrupt as before, and the CLI
   driver (which never sees custom chunks) is untouched.

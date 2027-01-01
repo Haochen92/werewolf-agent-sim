@@ -6,8 +6,8 @@ language-processing steps. LangGraph provides the execution graph and checkpoint
 pause for a human and resume without a separate human-only engine.
 
 The main trade-off is at that pause-and-resume boundary. The day and pack phases run as subgraphs
-inside wrapper nodes. Resuming a human turn can re-run AI turns in the same parallel step. A node
-cache reuses their answers, avoiding another model call **when the cache hits**.
+inside wrapper nodes. On LangGraph 1.1.10, resuming a human turn inside a subgraph re-runs the AI
+turns in the same parallel step. A node cache reuses their answers, avoiding another model call **when the cache hits**.
 
 A bug fixed on **2026-10-26** exposed a missing part of that design: the cache key identified the
 turn's payload but not its game. Two games could therefore reuse the same opening answer, even with
@@ -224,8 +224,8 @@ The server's record
 |---|---|---|
 | Each interrupt arrived once per nesting level: twice, or three times from a subgraph inside a subgraph (§1) | LangGraph echoes it at every level | The server reads interrupts only at the root, where each exists once |
 | The server's vote tally disagreed with the engine's (§2) | On resume the engine re-runs the AI votes of the same step, and some voters changed their minds | The tally keeps each voter's latest ballot |
-| Each human vote re-billed about 8 AI vote calls (§3) | LangGraph re-runs a whole imperatively invoked subgraph node, and its in-flight step | Cache the AI turn nodes, so a re-run replays the recorded answer (§4) |
-| A cache on a node that can interrupt crashed on resume (§4) | A LangGraph limitation; also, a cache would replay a human's old answer | An uncached twin of each cached node, for human seats |
+| Each human vote re-billed about 8 AI vote calls (§3) | LangGraph 1.1.10 re-runs the in-flight step of a subgraph, including turns that had finished | Cache the AI turn nodes, so a re-run replays the recorded answer (§4) |
+| A cache on a node that can interrupt crashed on resume (§4) | A LangGraph limitation up to 1.2.14; also, a cache would replay a human's old answer | An uncached twin of each cached node, for human seats |
 | The cache never hit (§5) | The default key pickles the payload, which differs after a checkpoint round-trip | A key from the payload's values (`turn_cache_key`); the next game replayed 20 ballots |
 | A class missing from the checkpoint allowlist (§6) | Added to state, never registered | Registered; a test checks every model in state |
 
@@ -234,12 +234,27 @@ with a six-hour lifetime intended to cover a human's pause. The cache lives in p
 expiry or a restart can remove those saved answers even when the game checkpoint survives. The
 report lists `discuss`, the pack's chat and solo-night nodes as uncached. Discussion and pack
 chat turns run sequentially, so no AI sibling shares their step. Solo nights do run in parallel, but
-as ordinary parent nodes, which LangGraph resumes surgically: a finished sibling's write is saved
-with the checkpoint and only the paused node runs again. A toy graph on LangGraph 1.1.10 (2026-10-26,
-no model) shows both wirings: with the parallel nodes in the parent, the AI sibling ran once across a
-human's pause and resume; with the same nodes inside a subgraph invoked from a wrapper, it ran twice.
-When a human wolf pauses inside the pack's subgraph, the parent re-runs only that wrapper; the solo
-siblings keep their saved results.
+as ordinary parent nodes, where LangGraph keeps a finished sibling's write with the checkpoint and
+runs only the paused node again. When a human wolf pauses inside the pack's subgraph, the parent
+re-runs only that wrapper; the solo siblings keep their saved results.
+
+**What causes the re-run.** The subgraph does, not the wrapper that calls it. A small graph with no
+model ([`resume_rerun_check.py`](resume_rerun_check.py), 2027-01-01) pauses one human turn beside one
+AI turn that has finished, and counts the AI turn's runs across the pause and resume:
+
+| Where the parallel step sits | 1.1.10, 1.2.14, 1.2.15 | 1.2.16, 1.3.3 |
+|---|---|---|
+| In the main graph | 1 | 1 |
+| In a subgraph added to the main graph as a node | 2 | 1 |
+| In a subgraph called from a wrapper node, as in the game | 2 | 1 |
+
+LangGraph fixed this in 1.2.16 ("stop a subgraph from rerunning its finished tasks on resume",
+[#9315](https://github.com/langchain-ai/langgraph/releases/tag/1.2.16)). The wrapper and the paused
+turn still start again from the top on every version tested. The game itself has not been run on a
+newer version than 1.1.10.
+
+*Correction. Until 2027-01-01 this report blamed the wrapper. The test behind that (2026-10-26)
+compared the main graph only with a subgraph called from a wrapper, so it changed two things at once.*
 
 ### Checkpoints and the two caches serve different purposes
 
@@ -395,7 +410,8 @@ intended fields but do not enforce privacy
 leak checks' first run (2026-06-06) caught 109 leaks from a refactor
 ([deterministic audits](../../evaluation/deterministic_audits/report.md), case 1). The server record
 gives this as the reason the subgraphs are invoked from inside a node: the hand-built input is the
-privacy boundary (§3). That invocation pattern also causes the resume behaviour addressed in decision 12.
+privacy boundary (§3). The resume behaviour addressed in decision 12 comes from using subgraphs at all,
+not from this way of calling them.
 
 <a id="decision-9"></a>
 
@@ -437,12 +453,15 @@ human's free text has no speech-act tags, so a separate model call tags it for t
 
 #### 12. AI turns in parallel steps are cached; human turns go through an uncached twin.
 
-- *Instead of:* making the subgraphs nodes LangGraph manages, so a resume continues only the paused turn.
-  The server record names that alternative and its cost: redesigning the privacy boundary (§3).
+- *Instead of:* making the subgraphs nodes LangGraph manages. The server record names that alternative
+  and its cost, redesigning the privacy boundary (§3). It would not have helped: on 1.1.10 finished
+  turns run again in that arrangement too ("Human seats"). Moving the parallel turns into the main
+  graph would have.
 - *Why:* a cache hit reuses the completed result, avoiding another model call and preserving the
   original AI choice. A human's answer comes from the person, not the
   payload, and a cache around `interrupt()` crashes on resume (§4), as it still did when probed on
-  LangGraph 1.2.14 on 2026-10-07 (`day.py`, comment at the cached nodes).
+  LangGraph 1.2.14 on 2026-10-07 (`day.py`, comment at the cached nodes). In the small graph above it
+  no longer crashes from 1.2.15.
 - *Cost accepted:* two nodes per cached turn kind, and a cache kept in process memory for six hours.
 - *Evidence:* the 2026-08-19 verification game, with a human wolf, replayed 20 ballots from cache (17
   day votes, 3 wolf kill votes), each identical to its original (§5). It ran on the nine-seat pack vote,
@@ -539,7 +558,7 @@ not yet audited.
 
 | Choice | Assumption to test | Evidence that would justify revisiting it |
 |---|---|---|
-| Imperatively invoked subgraphs (3, 8, 12) | Reusing completed AI turns on cache hits is an acceptable trade-off for retaining the current privacy boundary | Cache misses in served games, or a LangGraph release that resumes such a subgraph surgically or allows a cache around `interrupt()` |
+| The cache and its uncached twins (12) | LangGraph re-runs finished turns when a pause inside a subgraph is resumed | Moving to LangGraph 1.2.16 or later, where the small graph shows this fixed. The game has to be tested on it first |
 | A named node per solo night (3) | Solo nights stay one step | A solo role gains an internal flow |
 | A process-wide cache keyed by payload and game id (12) | Within one game, nothing outside the payload changes a cached turn's answer | A setting that changes a turn's answer mid-game without entering the payload, such as a model switch |
 | One structured call per turn (1) | Every action is one code can list | An action code cannot enumerate, or information the payload cannot carry |
@@ -564,4 +583,5 @@ The records are `frontend/docs/server_encountered_challenges.md` §1–6 and `se
 [discussion_evidence](../discussion_evidence.md) §7.4 and §8.2 (the October rebuilds).
 
 *Written 2026-10-26 from the code and the linked reports; no new experiments beyond the offline
-checks named in decision 12 and the resume toy in "Human seats".*
+checks named in decision 12 and the resume toy in "Human seats". The cause of the re-run was corrected
+on 2027-01-01, with the script named there.*
