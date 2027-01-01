@@ -812,8 +812,11 @@ test('live: a steered draft lands in the composer’s box; the dock’s Send sen
   await dock.getByRole('button', { name: 'Send' }).click();
   await expect(dock).toBeHidden();
   expect(posted).toEqual([
-    { path: 'draft', body: { notes: '8 dodging', current: '' } },
-    { path: 'turns', body: { message: 'Seat 8 keeps dodging the question.', question_seq: 201 } },
+    { path: 'draft', body: { notes: '8 dodging', current: '', question_seq: 201 } },
+    {
+      path: 'turns',
+      body: { message: 'Seat 8 keeps dodging the question.', question_seq: 201 },
+    },
   ]);
 });
 
@@ -845,7 +848,7 @@ test('live: with no steer the agent drafts its own line, which is edited before 
   await composer.getByRole('button', { name: 'Send' }).click();
   await expect(dock).toBeHidden();
   expect(posted).toEqual([
-    { path: 'draft', body: { notes: '', current: '' } },
+    { path: 'draft', body: { notes: '', current: '', question_seq: 201 } },
     { path: 'turns', body: { message: 'Why did seat 5 vote so fast?', question_seq: 201 } },
   ]);
 });
@@ -907,11 +910,16 @@ test('live: the seat notes go with a draft while ticked; Redraft this revises th
           player_5: 'Day 1: jumped on the slip fast',
           player_8: 'Day 1: quiet',
         },
+        question_seq: 201,
       },
     },
     {
       path: 'draft',
-      body: { notes: 'softer', current: 'Seat 5 jumped on that slip awfully fast.' },
+      body: {
+        notes: 'softer',
+        current: 'Seat 5 jumped on that slip awfully fast.',
+        question_seq: 201,
+      },
     },
   ]);
 });
@@ -935,7 +943,9 @@ test('live: a line typed by hand in the composer sends as it is, no draft asked 
   await composer.getByLabel('Your line').press('Control+Enter');
   await expect(composer).toHaveCount(0);
   await expect(dock).toBeHidden();
-  expect(posted).toEqual([{ path: 'turns', body: { message: 'I trust seat 4 today.', question_seq: 201 } }]);
+  expect(posted).toEqual([
+    { path: 'turns', body: { message: 'I trust seat 4 today.', question_seq: 201 } },
+  ]);
 });
 
 test('live: a long line counts near the cap in the composer and stops at 500; a pending draft says it is working', async ({
@@ -1073,8 +1083,14 @@ test('live: the brass plaque opens the full-screen composer, which keeps the lin
   await expect(composer).toHaveCount(0);
   await expect(dock).toBeHidden();
   expect(posted).toEqual([
-    { path: 'draft', body: { notes: '8 dodging', current: 'I trust seat 4 today.' } },
-    { path: 'turns', body: { message: 'Seat 8 keeps dodging the question.', question_seq: 201 } },
+    {
+      path: 'draft',
+      body: { notes: '8 dodging', current: 'I trust seat 4 today.', question_seq: 201 },
+    },
+    {
+      path: 'turns',
+      body: { message: 'Seat 8 keeps dodging the question.', question_seq: 201 },
+    },
   ]);
 });
 
@@ -1303,7 +1319,9 @@ test('live: after a packmate’s line, an AI packmate still to play is only "thi
   });
   await page.goto(`/games/${GAME}`, { waitUntil: 'networkidle' });
   await landsOn(page, 'pack.line');
-  await expect(page.locator('[data-pack-wait="thinking"]')).toHaveText('Seat 8 is thinking…');
+  await expect(page.locator('[data-pack-wait="thinking"]')).toHaveText(
+    'Seat 8 is thinking…',
+  );
 });
 
 test('live: on a phone a tap on the preview opens the composer, fitted above the soft keyboard', async ({
@@ -1664,7 +1682,9 @@ test('live: the ballot says "Sending…" while the vote is on its way, and "Your
   answer();
   await expect(ballot).toHaveAttribute('data-ballot', 'in');
   await expect(ballot).toContainText('Your ballot is in');
-  expect(posted).toEqual([{ path: 'turns', body: { target: 'player_6', question_seq: 221 } }]);
+  expect(posted).toEqual([
+    { path: 'turns', body: { target: 'player_6', question_seq: 221 } },
+  ]);
 });
 
 test('live: back from a dropped stream on the seat’s turn, the notice stands alone in the dock’s place, and the line being written comes back with it', async ({
@@ -1786,7 +1806,9 @@ test('live: a seat’s file stays open while the beats and scenes go by, past th
   await page.getByRole('button', { name: 'Seat 5’s file' }).click();
   const file = page.locator('[data-player-file="5"]');
   await expect(file).toBeVisible();
-  await page.getByRole('textbox', { name: 'Your lines on seat 5, day 3' }).fill('quiet on day 3');
+  await page
+    .getByRole('textbox', { name: 'Your lines on seat 5, day 3' })
+    .fill('quiet on day 3');
   await page.getByRole('button', { name: /^I think seat 5 is/ }).click();
   await page
     .getByRole('dialog', { name: 'I think seat 5 is' })

@@ -849,6 +849,11 @@ class GameSession:
             if event.type == "input_request" and event.player in self.pending_requests:
                 self._question_seqs[event.player] = event.seq
 
+    def _check_question(self, seat: str, question_seq: int | None) -> None:
+        """LookupError when a request names another question than the one the seat owes."""
+        if question_seq is not None and question_seq != self._question_seqs.get(seat):
+            raise LookupError("that turn is over: this was for an earlier question")
+
     def submit_turn(self, body: dict, seat: str, question_seq: int | None = None) -> None:
         """Take one seat's answer and validate it against the question that seat was
         asked (the same rules as the CLI game). ``question_seq`` is the number of the
@@ -861,8 +866,7 @@ class GameSession:
         # at night that a human night actor is choosing (multiplayer audit, 2026-10-15)
         if request is None:
             raise LookupError(f"no pending input_request for seat {seat!r}")
-        if question_seq is not None and question_seq != self._question_seqs.get(seat):
-            raise LookupError("that turn is over: this answer was for an earlier question")
+        self._check_question(seat, question_seq)
         response = validate_human_response(request, body)
         # Crosses the seat off so a duplicate response (second tab opened, restart lag)
         # raises LookupError. The answer is set right after: nothing between can fail.
@@ -876,7 +880,8 @@ class GameSession:
 
     async def draft_line(self, seat: str, notes: str, current: str = "",
                          seat_notes: dict[str, str] | None = None,
-                         suspect: str = "") -> tuple[str, int]:
+                         suspect: str = "", *,
+                         question_seq: int | None = None) -> tuple[str, int]:
         """Draft a line for the discussion turn a seat owes, without sending anything.
         Returns the line and how many drafts the turn still allows.
 
@@ -889,12 +894,14 @@ class GameSession:
 
         An empty line means the agent would pass. The time the seat spent waiting on the
         model is credited back to its clock, so drafting costs the player no thinking time,
-        and the cap keeps a turn from stretching. LookupError when the seat owes no
-        discussion turn or has used its drafts; ValueError when the notebook names a seat
+        and the cap keeps a turn from stretching. ``question_seq`` names the turn the line is
+        for, as in submit_turn. LookupError when the seat owes no discussion turn, owes
+        another one than that, or has used its drafts; ValueError when the notebook names a seat
         not at this table; RuntimeError when the model failed (the player can still type)."""
         request = self.pending_requests.get(seat)
         if request is None:
             raise LookupError(f"no pending input_request for seat {seat!r}")
+        self._check_question(seat, question_seq)
         if request.phase not in ("day_channel", "wolf_channel"):
             raise LookupError("only a discussion turn can be drafted")
         seat_notes = seat_notes or {}

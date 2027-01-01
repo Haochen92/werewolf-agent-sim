@@ -475,7 +475,10 @@ export function LiveTheatre({
       if (pendingSeq === null) return;
       const seq = pendingSeq;
       turnDispatch({ type: 'drafting', seq });
-      const body = draftRequest(notes, current, notebook, turn.shareNotebook);
+      const body = {
+        ...draftRequest(notes, current, notebook, turn.shareNotebook),
+        question_seq: seq,
+      };
       try {
         const r = await asSeat(gameId, () => draftLine(gameId, body));
         turnDispatch({

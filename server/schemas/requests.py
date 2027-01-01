@@ -378,7 +378,10 @@ class DraftRequest(BaseModel):
     the player chose to share it with their agent; never stored."""
     suspect: str = Field(default="", max_length=32)
     """The seat the player marked as their suspect, by player id; empty for none."""
-
+    question_seq: int | None = None
+    """The `seq` of the `input_request` the line is for. 409 when that turn is over, so a
+    request that arrives late does not spend one of the next turn's drafts. Left out, the
+    draft is for whatever turn is open."""
 
 
 class DraftResponse(BaseModel):

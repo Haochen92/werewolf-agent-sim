@@ -201,6 +201,9 @@ async def test_an_answer_to_a_turn_that_is_over_is_refused(
     # Assert: the late line is refused and the new turn is still open
     with pytest.raises(LookupError, match="earlier question"):
         session.submit_turn({"message": "too late"}, seat=first, question_seq=old)
+    with pytest.raises(LookupError, match="earlier question"):
+        await session.draft_line(first, "", question_seq=old)
+    assert session._drafts_used.get(first, 0) == 0  # the new turn keeps all its drafts
     assert first in session.pending_requests
 
     # Act, round 2: an answer to the turn that is open

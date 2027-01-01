@@ -1305,6 +1305,17 @@
             "maxLength": 32,
             "title": "Suspect",
             "default": ""
+          },
+          "question_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Seq"
           }
         },
         "type": "object",

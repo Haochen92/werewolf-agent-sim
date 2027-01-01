@@ -197,7 +197,8 @@ async def draft_turn(session: Game, body: DraftRequest, token: SeatToken) -> Dra
     seat = _proven_seat(session, token)
     try:
         draft, drafts_left = await session.draft_line(
-            seat, body.notes, body.current, body.seat_notes, body.suspect)
+            seat, body.notes, body.current, body.seat_notes, body.suspect,
+            question_seq=body.question_seq)
     except LookupError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:

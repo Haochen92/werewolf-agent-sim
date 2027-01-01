@@ -596,6 +596,8 @@ export interface components {
        * @default
        */
       suspect: string;
+      /** Question Seq */
+      question_seq?: number | null;
     };
     /**
      * DraftResponse
