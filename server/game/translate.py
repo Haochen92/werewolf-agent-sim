@@ -320,8 +320,8 @@ class Translator:
         if payload.get("event") == "human_turn_opened":
             # A human's vote or night action, announced before its parallel step ends so
             # the prompt opens at once (announce_human_turn). Same event as the interrupt
-            # would send; the interrupt then sends none. A router runs again on a resume,
-            # so the key dedupes that too.
+            # would send; the interrupt then sends none. A resume does not run the router
+            # again; the key also drops a repeat if its step re-runs after a crash.
             key = (payload["player"], payload["day"], payload["phase"])
             if not _first_time(self._announced, key):
                 return []

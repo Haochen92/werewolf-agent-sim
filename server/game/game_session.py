@@ -799,7 +799,7 @@ class GameSession:
         """The engine says a human's vote or night action is coming (announce_human_turn):
         park the question now, with the targets the node will offer, so the prompt opens
         while the agents act. The interrupt, when it comes, adopts it (see park). A second
-        announcement of the same question (a router re-run) changes nothing."""
+        announcement of the same question (its step re-run after a crash) changes nothing."""
         seat, key = payload["player"], (payload["day"], payload["phase"])
         if self._announced.get(seat) == key and (
                 seat in self.pending_requests or seat in self._pending_answers):

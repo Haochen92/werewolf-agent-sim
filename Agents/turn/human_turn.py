@@ -41,11 +41,12 @@ def announce_human_turn(player_id: str, role: str, phase: str, day: int,
     arrive after the agents had acted. Written from the routing edge that fans the step out, this
     reaches the server at once; the server opens the prompt and holds the answer until the
     interrupt arrives, which stays the point where the answer is taken (the checkpoint, recovery
-    and the CLI driver know nothing of this). Routers run again on a resume, so the server dedupes
-    by (player, day, phase). ``day_round`` names the round of a discussion turn (a round's
-    turns are the announced ones), so the browser can label the ask. ``bodies`` are the dead
-    players a necromancer may act through tonight, checked like the targets. A no-op outside a
-    graph run (tests)."""
+    and the CLI driver know nothing of this). A resume does not run the routing edge again, since
+    it belongs to the step before the pause; the server still drops a repeat by (player, day,
+    phase), in case that step itself runs again after a crash. ``day_round`` names the round of a
+    discussion turn (a round's turns are the announced ones), so the browser can label the ask.
+    ``bodies`` are the dead players a necromancer may act through tonight, checked like the
+    targets. A no-op outside a graph run (tests)."""
     try:
         get_stream_writer()({"event": "human_turn_opened", "player": player_id, "role": role,
                              "phase": phase, "day": day, "valid_targets": list(valid_targets),
