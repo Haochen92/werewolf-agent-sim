@@ -131,7 +131,12 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Submit the human seat's action */
+    /**
+     * Submit the human seat's action
+     * @description Answer the turn the seat owes. `question_seq`, beside the answer itself, is the `seq` of
+     *     the `input_request` being answered: 409 when the seat's open turn is another one, as when
+     *     it owes none. Left out, the answer goes to whatever turn is open.
+     */
     post: operations['submit_turn_games__game_id__turns_post'];
     delete?: never;
     options?: never;
@@ -472,6 +477,20 @@ export interface components {
       /** Targets */
       targets: components['schemas']['WireAddressedTarget'][];
     };
+    /**
+     * BackupKey
+     * @description A player's key for a second company, sent with their own key: held, checked and dropped
+     *     like it, never stored or recorded.
+     */
+    BackupKey: {
+      /**
+       * Company
+       * @enum {string}
+       */
+      company: 'anthropic' | 'openai' | 'google' | 'deepseek';
+      /** Api Key */
+      api_key: string;
+    };
     /** BulletsRemaining */
     BulletsRemaining: {
       /** Seq */
@@ -577,6 +596,8 @@ export interface components {
        * @default
        */
       suspect: string;
+      /** Question Seq */
+      question_seq?: number | null;
     };
     /**
      * DraftResponse
@@ -1171,6 +1192,10 @@ export interface components {
       /** Models */
       models: components['schemas']['ModelRow'][];
       house: components['schemas']['HouseFunding'];
+      /** Backups */
+      backups?: {
+        [key: string]: string;
+      };
       /** Memory Available */
       memory_available: boolean;
     };
@@ -1202,6 +1227,7 @@ export interface components {
        * @default
        */
       name: string;
+      backup?: components['schemas']['BackupKey'] | null;
     };
     /**
      * NewSoloGame
@@ -1249,6 +1275,7 @@ export interface components {
       memory: boolean;
       /** Character */
       character?: string | null;
+      backup?: components['schemas']['BackupKey'] | null;
     };
     /**
      * NightAction
@@ -1810,6 +1837,8 @@ export interface components {
        * @default none
        */
       claim: string;
+      /** Claimed Night Actions */
+      claimed_night_actions?: components['schemas']['WireClaimedNightAction'][];
     };
     /** StrategyUpdate */
     StrategyUpdate: {
@@ -1959,6 +1988,22 @@ export interface components {
        * @enum {string}
        */
       stance: 'accusation' | 'defense' | 'agreement' | 'neutral';
+    };
+    /**
+     * WireClaimedNightAction
+     * @description One night action a speaker claimed, true or not (Agents' SpokenNightAction).
+     */
+    WireClaimedNightAction: {
+      /** Night */
+      night: number;
+      /** Action */
+      action: string;
+      /** Target */
+      target: string;
+      /** Result */
+      result: string;
+      /** Seen */
+      seen?: string[];
     };
     /** WireExtractedLesson */
     WireExtractedLesson: {

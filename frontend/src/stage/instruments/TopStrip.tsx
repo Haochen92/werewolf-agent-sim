@@ -24,9 +24,13 @@
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { SoundButton } from '@/music/SoundButton';
+import type { TurnClock } from '../countdown';
 import { FullScreenButton } from '../FullScreenButton';
 import { geometry, type Hud } from '../units';
+import { CountText } from './CountText';
 import { Notice, NoticeButton, NoticeZone } from './Notice';
+import { KitIcon } from './KitIcon';
+import { Reveal, type RevealProps } from './RevealSwitch';
 import styles from './TopStrip.module.css';
 
 export interface TopStripProps {
@@ -59,7 +63,7 @@ export interface TopStripProps {
    * The Reveal switch: `on` is the X-ray; `onPress` flips it (the replay); `locked` draws it
    * disabled and unlit (live, before the game ends). Absent: no switch.
    */
-  reveal?: { on: boolean; onPress?: () => void; locked?: boolean };
+  reveal?: RevealProps;
   /** Live only: the door at the far right, "Leave the table"; the container asks first. */
   leave?: () => void;
   /** The music's switch and the full-screen one, before the door (the game and the full replay). */
@@ -134,6 +138,7 @@ export function TopStrip({
             aria-pressed={file}
             onClick={onFile}
           >
+            <KitIcon name="file" />
             {unlocked && !file ? 'File · unlocked' : 'File'}
           </button>
           <button
@@ -142,6 +147,7 @@ export function TopStrip({
             aria-pressed={transcript}
             onClick={onTranscript}
           >
+            <KitIcon name="transcript" />
             Transcript
           </button>
         </div>
@@ -162,52 +168,6 @@ export function TopStrip({
       </div>
       {out ? null : count}
     </>
-  );
-}
-
-/**
- * The Reveal switch: a brass escutcheon with a keyhole cut through it, riding a dark slot, and
- * the word. Off, it sits at the slot's left, the keyhole dark; on, it has slid right and the
- * keyhole glows verdigris. A switch, not a third tab: its own plaque, and it never reads as a
- * pane. Without `onPress` it cannot be pressed: locked (live, until the game ends), or on.
- */
-function Reveal({ on, onPress, locked = false }: NonNullable<TopStripProps['reveal']>) {
-  return (
-    <button
-      type="button"
-      className={styles.reveal}
-      aria-pressed={on}
-      aria-label="Reveal"
-      data-reveal={locked ? 'locked' : on ? 'on' : 'off'}
-      disabled={!onPress}
-      title={
-        locked
-          ? 'Revealed after the game'
-          : !onPress
-            ? 'Revealed: the game is over'
-            : on
-              ? 'Hide the roles and the thinking'
-              : 'Reveal the roles and the thinking'
-      }
-      onClick={onPress}
-    >
-      <span className={styles.slot} aria-hidden="true">
-        <span className={styles.knob}>
-          <svg viewBox="0 0 16 16">
-            <path
-              className={styles.hole}
-              d="M8 3.6a2.3 2.3 0 0 0-1.2 4.3L6 12.4h4l-.8-4.5A2.3 2.3 0 0 0 8 3.6Z"
-            />
-            {/* the light behind the keyhole: faded in, never a colour change */}
-            <path
-              className={styles.lit}
-              d="M8 3.6a2.3 2.3 0 0 0-1.2 4.3L6 12.4h4l-.8-4.5A2.3 2.3 0 0 0 8 3.6Z"
-            />
-          </svg>
-        </span>
-      </span>
-      <span className={styles.word}>{on && !locked ? 'Revealed' : 'Reveal'}</span>
-    </button>
   );
 }
 
@@ -356,6 +316,7 @@ export function AwayNotice({
   hud,
   side = false,
   lines,
+  clock = null,
   onSee,
   onCarryOn,
   onLeave,
@@ -365,6 +326,11 @@ export function AwayNotice({
   side?: boolean;
   /** `awayNotice(…).lines` (containers/live-state.ts): each its own short line. */
   lines: readonly { text: string; quiet?: string }[];
+  /**
+   * The seat's open turn is on a room's clock: the notice covers the dock or plate that shows
+   * the count, and the clock runs on behind it, so the notice shows it (2027-01-01).
+   */
+  clock?: TurnClock | null;
   onSee: () => void;
   onCarryOn: () => void;
   /** A seat that is out: Leave the table. */
@@ -414,6 +380,11 @@ export function AwayNotice({
                 ) : null}
               </p>
             ))}
+            {clock ? (
+              <p className={styles.awayCount} data-away-count>
+                <CountText clock={clock} /> left
+              </p>
+            ) : null}
           </div>
         </Notice>
       </div>

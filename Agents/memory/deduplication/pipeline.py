@@ -1,10 +1,10 @@
 """Per-item dedup orchestration, Langfuse span emission, and batch entry points.
 
 ## Steps (per item, in _dedup_single_memory):
-1. Search the store for the DEDUP_TOP_N most similar existing entries, using the new item's situation text as the query.
+1. Search the store for the DEDUP_TOP_N most similar existing entries, using the new item's situation text as the query. For an observation the search carries the structured tags as a filter (dedup_gate.observation_search_filter), so the store drops entries from another stage, verdict or landscape before it ranks, and all DEDUP_TOP_N places go to comparable entries.
 2. Threshold filter — keep only hits scoring ≥ DEDUP_SIMILARITY_THRESHOLD. If nothing clears it, the item is clearly novel: store it, return auto-KEEP. No LLM involved.
 3. Similarity prefilter (the per-kind discard/keep cutoffs in config.py) — currently a static
-   bi-encoder: cosine of independently embedded texts (prefilter.py). If the top match is extremely
+   bi-encoder: cosine of independently embedded texts (prefilter.py). If the best match is extremely
    similar, it's an obvious duplicate: bump the existing entry's counts, return auto-DISCARD. If
    similarity is low enough, obviously novel: store, auto-KEEP. Both skip the LLM. (A fine-tuned
    cross-encoder is the planned swap-in here — see the fine-tuning plan — not yet wired in.)
@@ -20,11 +20,11 @@ from typing import Any, Callable
 
 from langgraph.store.base import BaseStore
 
-from Agents.memory.dedup_gate import gate_filter_for
+from Agents.memory.dedup_gate import observation_search_filter, sp_gate_filter
 from Agents.observability import EvalCaseSink, dedup_span_name, freeze_case
 from Agents.schemas import Observation, StrategyPoint
 from Agents.schemas.evaluation import DedupCase, DedupCandidate
-from Agents.tracing import langfuse
+from Agents.tracing import get_langfuse
 
 from .config import DEDUP_SIMILARITY_THRESHOLD, DEDUP_TOP_N
 from .formatting import _serialize_candidates
@@ -78,8 +78,8 @@ _OBSERVATION_KIND = _DedupKind(
     call_llm=_observation_dedup_agent,
     apply_decision=_apply_observation_decision,
     store_new=_store_new_observation,
-    update_auto_duplicate=lambda store, namespace, top_item, item: (
-        _update_auto_observation_duplicate(store, namespace, top_item.key, top_item)
+    update_auto_duplicate=lambda store, namespace, matched_item, item: (
+        _update_auto_observation_duplicate(store, namespace, matched_item.key, matched_item)
     ),
 )
 
@@ -96,8 +96,8 @@ _STRATEGY_POINT_KIND = _DedupKind(
     call_llm=_dedup_agent,
     apply_decision=_apply_strategy_decision,
     store_new=_store_new_point,
-    update_auto_duplicate=lambda store, namespace, top_item, item: (
-        _update_auto_duplicate(store, namespace, top_item.key, top_item)
+    update_auto_duplicate=lambda store, namespace, matched_item, item: (
+        _update_auto_duplicate(store, namespace, matched_item.key, matched_item)
     ),
 )
 
@@ -258,9 +258,11 @@ def _dedup_single_memory(
 ) -> DedupResult | None:
     namespace = (kind.memory_kind, item.perspective, item.action_phase)
 
+    is_observation = kind.memory_kind == "observations"
     all_similar = store.search(
         namespace,
         query=item.composed_situation,
+        filter=observation_search_filter(item) if is_observation else None,
         limit=DEDUP_TOP_N,
     )
 
@@ -272,11 +274,10 @@ def _dedup_single_memory(
         if candidate.score and candidate.score >= DEDUP_SIMILARITY_THRESHOLD
     ]
 
-    # Structured GATE (v6): keep only candidates in the same criticality/consensus bucket AND with the
-    # same net_verdict, so the cosine/LLM only ever compares already-homogeneous entries. No-op for v5
-    # entries (no v6 fields). This is the gate-then-embed partition — it does the "same situation" work
-    # deterministically so the LLM is left with the free-text residual.
-    similar = gate_filter_for(kind.memory_kind, item, similar)
+    # A lesson's stage sits nested under `dimensions`, which the search filter does not reach, so its
+    # signature (move labels + stage) is checked on the hits. Observations were filtered in the search.
+    if not is_observation:
+        similar = sp_gate_filter(item, similar)
 
     if not similar:
         kind.store_new(store, namespace, item, game_id)
@@ -284,10 +285,10 @@ def _dedup_single_memory(
             action=DedupAction.KEEP, auto=True, candidates=candidates,
         )
 
-    prefilter_decision, sim_scores = kind.prefilter(item, similar)
+    prefilter_decision, sim_scores, best_match = kind.prefilter(item, similar)
 
     if prefilter_decision == "discard":
-        kind.update_auto_duplicate(store, namespace, similar[0], item)
+        kind.update_auto_duplicate(store, namespace, best_match, item)
         return DedupResult(
             action=DedupAction.DISCARD, auto=True, candidates=candidates,
             similarity_scores=sim_scores,
@@ -352,7 +353,7 @@ def _emit_dedup_span(
         similarity_scores=result.similarity_scores if result else None,
     )
 
-    with langfuse.start_as_current_observation(
+    with get_langfuse().start_as_current_observation(
         as_type="span",
         name=span_name,
         input={"new_entry": new_entry, "item_type": item_type},

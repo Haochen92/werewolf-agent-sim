@@ -26,7 +26,8 @@ from server.schemas.requests import (
 )
 
 from ._shared import (
-    authorize_model, error_kind, live_status, require_memory_available, set_seat_cookie,
+    authorize_model, error_kind, live_status, require_memory_available, resolve_backup,
+    set_seat_cookie,
 )
 
 logger = logging.getLogger(__name__)
@@ -54,6 +55,7 @@ async def create_game(
 ) -> GameCreated:
     await require_memory_available(body.memory, runtime)
     model = await authorize_model(house, body.api_key, body.model)
+    backup_model, backup_key = resolve_backup(body.backup, body.api_key, model)
     if body.character is not None and not is_pickable(body.character):
         raise HTTPException(status_code=422, detail=f"no such character: {body.character}")
     seat_tokens = [str(uuid4())] if body.human or body.human_role is not None else []
@@ -64,6 +66,8 @@ async def create_game(
             run_config,
             api_key=body.api_key,
             model=model,
+            backup_model=backup_model,
+            backup_key=backup_key,
             seat_tokens=seat_tokens,
             memory=body.memory,
             character=body.character if seat_tokens else None,
@@ -151,9 +155,13 @@ async def fund_game(session: Game, body: FundGame, token: SeatToken,
     summary="Submit the human seat's action",
 )
 async def submit_turn(session: Game, body: dict, token: SeatToken) -> TurnAccepted:
+    """Answer the turn the seat owes. `question_seq`, beside the answer itself, is the `seq` of
+    the `input_request` being answered: 409 when the seat's open turn is another one, as when
+    it owes none. Left out, the answer goes to whatever turn is open."""
     seat = _proven_seat(session, token)
+    answer = {k: v for k, v in body.items() if k != "question_seq"}
     try:
-        session.submit_turn(body, seat=seat)
+        session.submit_turn(answer, seat=seat, question_seq=body.get("question_seq"))
     except LookupError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except HumanTurnContractError as exc:
@@ -189,7 +197,8 @@ async def draft_turn(session: Game, body: DraftRequest, token: SeatToken) -> Dra
     seat = _proven_seat(session, token)
     try:
         draft, drafts_left = await session.draft_line(
-            seat, body.notes, body.current, body.seat_notes, body.suspect)
+            seat, body.notes, body.current, body.seat_notes, body.suspect,
+            question_seq=body.question_seq)
     except LookupError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
@@ -310,8 +319,8 @@ async def _sse(
             except asyncio.TimeoutError:
                 yield _PING
                 continue
-            if kind == "pacing":
-                yield _frame("pacing", event)
+            if kind in ("pacing", "deadline", "pack_turn"):  # unsaved: no number, no audience check here
+                yield _frame(kind, event)
                 continue
             if event.seq in sent or cursor_skips(event):
                 continue

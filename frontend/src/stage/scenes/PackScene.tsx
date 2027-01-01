@@ -25,11 +25,12 @@
  */
 import { useState, type ReactNode } from 'react';
 import type { NightView } from '@/game/types';
-import { SideSlot } from '../SideSlot';
 import { ActPlate } from '../instruments/ActPlate';
 import { CountText } from '../instruments/CountText';
 import { pinColour } from '../instruments/Pin';
+import { Notice, NoticeZone } from '../instruments/Notice';
 import { SayLine, type PackEntry } from '../instruments/PackChat';
+import { PackWaitTitle, packWaitWords } from '../instruments/PackWait';
 import { Tooth } from '../instruments/Tooth';
 import { StageMotion } from '../motion';
 import { isPackRole, seatNumber } from '../roles';
@@ -99,7 +100,6 @@ export function PackScene(props: SceneProps) {
     <StageMotion speed={props.presentation.motion}>
       {/* the room stays up across the pack's beats: each line in the chat rebuilt it */}
       <Pack {...props} entering={at === entry} />
-      <SideSlot {...props} />
     </StageMotion>
   );
 }
@@ -121,6 +121,8 @@ function Pack({ entering, ...props }: SceneProps & { entering: boolean }) {
   const carrying = pending?.actionKind === 'carrier_kill';
   const voting = beat.id === 'pack.vote' && asked;
   const talking = beat.id === 'pack.your-line';
+  // between this wolf's turns: the packmate has the pack's turn, and the foot of the room says so
+  const waiting = voting || talking ? null : (turn?.packWait ?? null);
   // the ten-seat game (its lineup is on the wire): up to three rounds, the carrier, the skills
   const tenSeat = view.lineup.length > 0;
   const myRole = view.me.role?.role;
@@ -217,6 +219,17 @@ function Pack({ entering, ...props }: SceneProps & { entering: boolean }) {
         if (!mine && !elsewhere) setChosen(null);
       }}
     >
+      {waiting ? (
+        <NoticeZone
+          hud={hud}
+          side={sideOpen(presentation)}
+          hidden={presentation.footHidden}
+        >
+          <Notice title={<PackWaitTitle wait={waiting} />}>
+            {packWaitWords(waiting).line}
+          </Notice>
+        </NoticeZone>
+      ) : null}
       {me && talking ? (
         <SayLine
           key={beat.seq}

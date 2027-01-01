@@ -9,7 +9,7 @@ night/pack.py   — the pack's night flow, a miniature of the day pattern (sched
 night/resolution.py — the NIGHT_RESOLUTION barrier: the night resolved once for every role
 
 The turn system itself (speaker scheduling, run_agent, the memory-informed
-actions, the proactive-novelty gate) lives in Agents.turn, not here — these
+actions, the echo gate and the opening filter) lives in Agents.turn, not here — these
 are only the graph nodes that call into it.
 
 Everything is re-exported here so `from Agents.nodes import X` resolves unchanged.

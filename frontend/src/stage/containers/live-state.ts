@@ -41,9 +41,9 @@ import { NO_ACTION, noActionWord } from '@/game/turn-words';
 import type { SceneBeat } from '@/stage/beats/types';
 import type { TurnClock } from '@/stage/countdown';
 import { BY, DIED } from '@/stage/instruments/MorningRoll';
-import { ROLE_NAME, seatNumber } from '@/stage/roles';
+import { ROLE_NAME, isPackRole, seatNumber } from '@/stage/roles';
 import { sealedLabel } from '@/stage/scenes/ShelfRoomScene';
-import type { ActMore, Presentation } from '@/stage/scenes/types';
+import type { ActMore, PackWaitInput, Presentation } from '@/stage/scenes/types';
 import {
   packNightSlot,
   pressFile,
@@ -51,7 +51,13 @@ import {
   showFile,
   showRecord,
 } from '@/stage/slot';
-import type { DurableGameEvent, EventOf, GameStatus, Phase } from '@/types/contracts';
+import type {
+  DurableGameEvent,
+  EventOf,
+  GameStatus,
+  PackTurn,
+  Phase,
+} from '@/types/contracts';
 import { nextLiveStep, type LiveContext } from './live-queue';
 import { carryAcross, holdFor, still, type Cursor } from './transport';
 
@@ -584,7 +590,12 @@ function advance(state: LiveState, ctx: LiveCtx): LiveState {
       { ...state, cursor: still(next.index), holding: false, step: state.step + 1 },
       ctx,
     );
-  return play(state, next.index, next.speed);
+  const played = play(state, next.index, next.speed);
+  // a beat with no hold that waits for nothing (a prompt answered or gone) is passed at once: no
+  // timer and maybe no event will come to move the stage on (a reload in night 1 sat on the
+  // answered day-1 prompt while the server waited for the night pick, 2026-10-21)
+  const landed = played.beats[next.index];
+  return played.holding || waitsHere(landed, ctx) ? played : advance(played, ctx);
 }
 
 /**
@@ -692,14 +703,14 @@ export interface TurnState {
   /** Whether a draft takes the seat notebook along ("Use my seat notes"; ticked to start). */
   shareNotebook: boolean;
   draftsLeft: number;
-  /** The deadline a draft came back with (the wait credited back); undefined = none yet. */
-  deadline?: string | null;
   drafting: boolean;
   sending: boolean;
   /** What went wrong, in words the dock shows as they are. */
   error: string | null;
   /** This client answered the request, or learned it was already answered. */
   answered: boolean;
+  /** The request was shut here because its deadline passed, not because anything was sent. */
+  ranOut: boolean;
   /** Requests the seat's agent answered: run out unanswered, or handed over. Kept all game. */
   byAgent: readonly number[];
 }
@@ -713,14 +724,15 @@ export type TurnAction =
       seq: number;
       draft: string;
       draftsLeft: number;
-      deadline: string | null;
     }
   | { type: 'draft-failed'; seq: number; status: number; message: string }
   | { type: 'sending'; seq: number }
   | { type: 'sent'; seq: number; delegated: boolean }
   | { type: 'send-failed'; seq: number; status: number; message: string }
   /** The request's deadline passed and this client had not answered it. */
-  | { type: 'expired'; seq: number };
+  | { type: 'expired'; seq: number }
+  /** The server sent a later deadline for a request that had run out here. */
+  | { type: 'extended'; seq: number };
 
 export const initialTurnState: TurnState = {
   seq: null,
@@ -732,6 +744,7 @@ export const initialTurnState: TurnState = {
   sending: false,
   error: null,
   answered: false,
+  ranOut: false,
   byAgent: [],
 };
 
@@ -757,7 +770,6 @@ export function turnReducer(state: TurnState, action: TurnAction): TurnState {
         drafting: false,
         ...(action.draft ? { text: action.draft, landed: state.landed + 1 } : {}),
         draftsLeft: action.draftsLeft,
-        deadline: action.deadline,
         error: action.draft ? null : AGENT_WOULD_PASS,
       };
     case 'draft-failed':
@@ -786,7 +798,24 @@ export function turnReducer(state: TurnState, action: TurnAction): TurnState {
         : { ...state, sending: false, error: action.message };
     case 'expired':
       if (state.answered || state.sending) return state;
-      return { ...state, answered: true, byAgent: [...state.byAgent, action.seq] };
+      return {
+        ...state,
+        answered: true,
+        ranOut: true,
+        byAgent: [...state.byAgent, action.seq],
+      };
+    case 'extended':
+      // The page's clock ran out, but the server's had not: a game that waited with nobody
+      // connected gives the returning seat a new deadline, and a phone that slept through
+      // the old one finds it passed before the stream is back. Only a turn shut by the clock
+      // reopens; one that was sent, or that the server said was answered, stays shut.
+      if (!state.ranOut) return state;
+      return {
+        ...state,
+        answered: false,
+        ranOut: false,
+        byAgent: state.byAgent.filter((seq) => seq !== action.seq),
+      };
   }
 }
 
@@ -876,6 +905,20 @@ export function requestIsActive(
   );
 }
 
+/**
+ * The deadline the page counts down to. The request says only whether the turn is on a clock
+ * (a solo game's is not); the time is the one the stream last sent, because the server moves a
+ * seat's clock after the request is saved. Null until the stream has sent one: no count, and
+ * so no expiry, where the request's own deadline could be hours old (a game that waited with
+ * nobody connected).
+ */
+export function deadlineInForce(
+  pending: MeView['pending'],
+  sent: string | null,
+): string | null {
+  return pending?.deadline ? sent : null;
+}
+
 /** The allowance assumed when the request's arrival is unknown (it came as history). */
 export const DEFAULT_TURN_MS = 120_000;
 
@@ -893,6 +936,31 @@ export function turnClock(
   if (Number.isNaN(end)) return null;
   const whole = arrivedAt !== null && end > arrivedAt ? end - arrivedAt : DEFAULT_TURN_MS;
   return { deadline, totalMs: whole };
+}
+
+/**
+ * The packmate a wolf waits for between its own turns with the pack, or null when it waits for
+ * nobody: not a wolf, out of the game, asked something itself, hunting alone, or the night's
+ * kill already named (the skills after it are taken side by side). `told` is the server's word
+ * on a human packmate's turn; without it the packmate is an AI, or its turn has just ended.
+ */
+export function packWaitFor(
+  view: Pick<GameView, 'alive' | 'day' | 'days' | 'me' | 'over' | 'packRoster' | 'phase'>,
+  told: PackTurn | null,
+  asked: boolean,
+): PackWaitInput | null {
+  const me = view.me.seat;
+  if (!me || asked || view.over || view.phase !== 'night') return null;
+  if (!view.me.alive || !isPackRole(view.me.role?.role)) return null;
+  if (view.days[view.day]?.night?.wolfKill) return null;
+  const mates = view.packRoster.filter((s) => s !== me && view.alive.includes(s));
+  if (told?.player && mates.includes(told.player))
+    return {
+      seat: told.player,
+      kind: told.action_kind,
+      clock: turnClock(told.deadline, null),
+    };
+  return mates.length ? { seat: mates[0], kind: null, clock: null } : null;
 }
 
 /**

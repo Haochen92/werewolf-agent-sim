@@ -61,7 +61,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useGameSession, type PacingBar } from '@/game/store';
+import { selectPending, useGameSession, type PacingBar } from '@/game/store';
 import { serverNow, useCountdown } from '@/hooks/useCountdown';
 import { useLedger } from '@/hooks/useLedger';
 import { useReplayFiled } from '@/hooks/useReplayFiled';
@@ -75,13 +75,15 @@ import { TRACKS, bedFor, lobbyBed, stingFor, type Moment } from '@/music/cues';
 import { useStageMusic } from '@/music/music';
 import type { DurableGameEvent, GameStatus } from '@/types/contracts';
 import { isNineSeat } from '../card-text';
-import { castForRoom, resolveCast } from '../cast/castForGame';
+import { castForRoom, liveCastSize, resolveCast } from '../cast/castForGame';
 import { beatsFor } from '../beats/beatsFor';
 import type { SceneBeat } from '../beats/types';
+import { recordLiveFrame } from '../diagnostics';
 import { DEFAULT_FILTERS, packNight, wolfViewer } from '../drawer/drawer-lines';
 import { useDrawerFilters } from '../drawer/use-drawer-filters';
+import { SideSlot } from '../SideSlot';
 import { StageMotion } from '../motion';
-import { notebookForAgent, useNotebook, useNoteEditing } from '../notebook';
+import { notebookForAgent, useNotebook } from '../notebook';
 import { ConnectionPill } from '../instruments/ConnectionPill';
 import { CardOverlay } from '../instruments/FramedCard';
 import { AwayNotice, LeaveConfirm } from '../instruments/TopStrip';
@@ -109,6 +111,8 @@ import {
   actSent,
   awayNotice,
   curtainReplay,
+  deadlineInForce,
+  packWaitFor,
   historyEnd as historyEndOf,
   historyLanding,
   initialLiveState,
@@ -235,11 +239,11 @@ async function asSeat<T>(gameId: string, call: () => Promise<T>): Promise<T> {
 const SEND_RETRY_MS = [2_000, 5_000, 10_000];
 const SEND_TIMEOUT_MS = 15_000;
 
-async function postTurn(gameId: string, payload: TurnPayload): Promise<void> {
+async function postTurn(gameId: string, payload: TurnPayload, seq: number): Promise<void> {
   for (let attempt = 0; ; attempt++) {
     try {
       await asSeat(gameId, () =>
-        submitTurn(gameId, payload, AbortSignal.timeout(SEND_TIMEOUT_MS)),
+        submitTurn(gameId, payload, seq, AbortSignal.timeout(SEND_TIMEOUT_MS)),
       );
       return;
     } catch (err) {
@@ -273,6 +277,8 @@ export function LiveTheatre({
   const caughtUpTo = useGameSession((s) => s.caughtUpTo);
   const liveBefore = useGameSession((s) => s.liveBefore);
   const pacing = useGameSession((s) => s.pacing);
+  const turnDeadline = useGameSession((s) => s.turnDeadline);
+  const packTurn = useGameSession((s) => s.packTurn);
   const connection = useGameSession((s) => s.connection);
   const clearPending = useGameSession((s) => s.clearPending);
 
@@ -336,7 +342,7 @@ export function LiveTheatre({
   const picks =
     status?.state === 'waiting' ? JSON.stringify(status.characters ?? []) : null;
   // the table's size: the dealt roster once it is in, the room's size until then
-  const seatTotal = view.seats.length || (status?.max_seats ?? 9);
+  const seatTotal = liveCastSize(view.seats.length, status, heldRoom?.places);
   const cast = useMemo(
     () =>
       picks !== null
@@ -377,7 +383,7 @@ export function LiveTheatre({
   }, [events, me]);
 
   // --- the seated human's turn ---------------------------------------------------
-  const pending = view.me.pending;
+  const pending = useGameSession(selectPending);
   const [turn, turnDispatch] = useReducer(turnReducer, initialTurnState);
   const pendingSeq = pending?.seq ?? null;
   useEffect(() => {
@@ -395,9 +401,8 @@ export function LiveTheatre({
   }, [pendingSeq, liveSeqs]);
 
   const mine = turn.seq !== null && turn.seq === pendingSeq;
-  // a draft credits its wait back to the clock: its deadline is the newer one
-  const deadline =
-    mine && turn.deadline !== undefined ? turn.deadline : (pending?.deadline ?? null);
+  // the stream's, not the request's: the server moves a seat's clock after asking
+  const deadline = deadlineInForce(pending, turnDeadline);
   const countdown = useCountdown(deadline);
   const active = requestIsActive(pending, me, status) && view.me.alive && !xray;
   const open = active && mine && !turn.answered && !countdown.expired;
@@ -406,6 +411,11 @@ export function LiveTheatre({
     if (active && mine && countdown.expired && pendingSeq !== null)
       turnDispatch({ type: 'expired', seq: pendingSeq });
   }, [active, mine, countdown.expired, pendingSeq]);
+  useEffect(() => {
+    // it ran out here, and then the server sent a later deadline: the turn is still the seat's
+    if (active && mine && turn.ranOut && deadline !== null && !countdown.expired)
+      turnDispatch({ type: 'extended', seq: turn.seq! });
+  }, [active, mine, turn.ranOut, turn.seq, deadline, countdown.expired]);
 
   const refresh = useCallback(
     () => queryClient.invalidateQueries({ queryKey: queryKeys.games.status(gameId) }),
@@ -417,14 +427,14 @@ export function LiveTheatre({
       const delegated = 'delegate' in payload;
       turnDispatch({ type: 'sending', seq });
       try {
-        await postTurn(gameId, payload);
+        await postTurn(gameId, payload, seq);
         turnDispatch({ type: 'sent', seq, delegated });
-        clearPending();
+        clearPending(seq);
       } catch (err) {
         const f = failure(err);
         turnDispatch({ type: 'send-failed', seq, ...f });
         // already answered (by the agent on the deadline, or a second press): let it go
-        if (f.status === 409) clearPending();
+        if (f.status === 409) clearPending(seq);
       } finally {
         refresh();
       }
@@ -448,11 +458,16 @@ export function LiveTheatre({
   const onDelegate = useCallback(() => answer({ delegate: true }), [answer]);
 
   // The seat notebook goes with a draft only while "Use my seat notes" is ticked; a dead
-  // seat's role guess is dropped, as the rail drops it.
+  // seat's role guess is dropped, as the rail drops it; the player's own file is their claims.
   const book = useNotebook(me ? gameId : null);
   const notebook = useMemo(
-    () => notebookForAgent(book, (n) => !view.alive.includes(`player_${n}`)),
-    [book, view.alive],
+    () =>
+      notebookForAgent(
+        book,
+        (n) => !view.alive.includes(`player_${n}`),
+        me ? seatNumber(me) : null,
+      ),
+    [book, view.alive, me],
   );
   const onDraft = useCallback(
     // the seat's own agent writes its line; the notes steer it and revise the line in the box
@@ -460,7 +475,10 @@ export function LiveTheatre({
       if (pendingSeq === null) return;
       const seq = pendingSeq;
       turnDispatch({ type: 'drafting', seq });
-      const body = draftRequest(notes, current, notebook, turn.shareNotebook);
+      const body = {
+        ...draftRequest(notes, current, notebook, turn.shareNotebook),
+        question_seq: seq,
+      };
       try {
         const r = await asSeat(gameId, () => draftLine(gameId, body));
         turnDispatch({
@@ -468,7 +486,6 @@ export function LiveTheatre({
           seq,
           draft: r.draft,
           draftsLeft: r.drafts_left,
-          deadline: r.deadline ?? null,
         });
       } catch (err) {
         const f = failure(err);
@@ -544,6 +561,32 @@ export function LiveTheatre({
   const [filmTab, setFilmTab] = useState('notes');
   const [fileSeat, setFileSeat] = useState<FileChoice | null>(null);
   const [recordPick, setRecordPick] = useState<RecordPick | null>(null);
+  // Keep the displayed beat separate from the server's ending in crash reports: the
+  // stream can finish while this viewer is still reading earlier speeches or the vote.
+  const diagnosticBeat = beat?.id ?? null;
+  const diagnosticSeq = beat?.seq ?? null;
+  const diagnosticSeat = fileSeat?.seat ?? null;
+  useLayoutEffect(() => {
+    recordLiveFrame({
+      gameId,
+      beat: diagnosticBeat,
+      seq: diagnosticSeq,
+      slot: state.slot,
+      revealed: xrayShown,
+      serverOver: xray,
+      fileTab: filmTab,
+      fileSeat: diagnosticSeat,
+    });
+  }, [
+    gameId,
+    diagnosticBeat,
+    diagnosticSeq,
+    state.slot,
+    xrayShown,
+    xray,
+    filmTab,
+    diagnosticSeat,
+  ]);
   // the claim ledger for the file's Record (public, so from the first morning): asked again
   // each time a new day begins, which is a new morning's ledger
   const morning =
@@ -551,8 +594,6 @@ export function LiveTheatre({
       ? view.timeline.reduce((m, t) => (t.phase === 'day' ? Math.max(m, t.day) : m), 0)
       : 0;
   const ledger = useLedger(gameId, morning);
-  // the seat notebook's open editor: it stays open while beats and scenes go by
-  const noteEditing = useNoteEditing();
   // the strip's door: "Leave the table?" is open (a seated player, until the game ends)
   const [leaving, setLeaving] = useState(false);
   // what went by while the page was away (a drop, a sleep, a reload): told once in this tab,
@@ -616,7 +657,6 @@ export function LiveTheatre({
       recordPick,
       onRecordPick: setRecordPick,
       onShowRecord: () => dispatch({ type: 'show-record' }),
-      notebook: noteEditing,
       // the closed file's way to the thinking turn by turn (the curtain's "Watch the replay"),
       // once the replay is filed
       replayHref: toReplay.replay ?? undefined,
@@ -624,9 +664,11 @@ export function LiveTheatre({
       onTranscript: () => dispatch({ type: 'transcript' }),
       // the file opens any time: until the game's end it holds the Record alone
       onFile: () => dispatch({ type: 'file' }),
+      // a seat's file: the agent's after the game; until then the seated player's own on it,
+      // which opens the case file as the Record does (it is theirs to see)
       onOpenFile: (seat) => {
         setFileSeat({ seat, key: null });
-        dispatch({ type: 'show-file', xray: xrayShown });
+        dispatch(xrayShown ? { type: 'show-file', xray: true } : { type: 'show-record' });
       },
       // Reveal is locked until the stage reaches the game's end, then on for good
       revealLocked: !xrayShown,
@@ -643,7 +685,6 @@ export function LiveTheatre({
       fileSeat,
       ledger,
       recordPick,
-      noteEditing,
       ahead,
       xrayShown,
       toReplay.replay,
@@ -738,6 +779,11 @@ export function LiveTheatre({
         e.day === beat.day,
     );
   const onCard = useCallback(() => setCardOpen(true), []);
+  // a wolf between its turns: whom the pack waits for, while the stage is on that night
+  const packWait = useMemo(
+    () => (beat?.day === view.day ? packWaitFor(view, packTurn, open) : null),
+    [beat?.day, view, packTurn, open],
+  );
   const turnInput = useMemo(
     (): TurnInput | undefined =>
       beat
@@ -750,9 +796,21 @@ export function LiveTheatre({
             agentSpoke,
             dock,
             onCard,
+            packWait,
           }
         : undefined,
-    [beat, pendingSeq, clock, turn, votedTonight, pacing, agentSpoke, dock, onCard],
+    [
+      beat,
+      pendingSeq,
+      clock,
+      turn,
+      votedTonight,
+      pacing,
+      agentSpoke,
+      dock,
+      onCard,
+      packWait,
+    ],
   );
   const myRole = me ? (view.me.role?.role ?? null) : null;
 
@@ -840,6 +898,13 @@ export function LiveTheatre({
               onNext={onNext}
               wayOut={wayOut}
             />
+            <SideSlot
+              view={sceneView}
+              beat={beat}
+              me={me}
+              presentation={presentation}
+              slot={slotInput}
+            />
           </StageMotion>
         ) : null}
         <Layer name="hud">
@@ -881,6 +946,7 @@ export function LiveTheatre({
               hud="live"
               side={sideOpen(presentation)}
               lines={away.lines}
+              clock={clock}
               onSee={seeAway}
               onCarryOn={tellAway}
               onLeave={

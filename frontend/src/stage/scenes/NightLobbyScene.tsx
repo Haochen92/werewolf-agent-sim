@@ -31,6 +31,7 @@ import { Layer } from '../Stage';
 import { Chip } from '../instruments/Chip';
 import { CountPill } from '../instruments/CountPill';
 import { CardButton, Notice, NoticeButton, NoticeZone } from '../instruments/Notice';
+import { PackWaitTitle, packWaitWords } from '../instruments/PackWait';
 import { chipRow, rowX } from '../instruments/flies';
 import { cardTextFor, isNineSeat } from '../card-text';
 import { diningCarPlan } from '../paint/dining-car';
@@ -41,6 +42,7 @@ import { CarSetSpec } from './CarScene';
 import { actedTonight } from './replay-night';
 import { spentNote } from './ShelfRoomScene';
 import type { SceneProps } from './types';
+import { useSmall } from '../set';
 
 /**
  * The pill's total, as the server paces it (server/game/pacing.py): one unit per publicly alive
@@ -146,6 +148,7 @@ function LobbyBeat({
   onSeek,
   stop,
 }: SceneProps) {
+  const small = useSmall();
   const { hud, xray, animate, cast } = presentation;
   const side = sideOpen(presentation);
   const g = geometry(hud, side);
@@ -158,6 +161,7 @@ function LobbyBeat({
   const myRole = me ? (view.me.role?.role ?? null) : null;
   // the seat asked nothing tonight, and why (the box under its card)
   const noAsk = me ? noAskLine(view.me, view.dead, beat.day) : null;
+  const packWait = turn?.packWait ?? null;
   const H = STAGE_H;
   // live, the acts come in as the night runs (`phase_progress`): the count
   const units = nightUnits(view, turn?.progress);
@@ -245,7 +249,7 @@ function LobbyBeat({
         {atStop && acted?.size ? (
           <NoticeZone
             hud={hud}
-            side={bandNarrows(presentation, beat)}
+            side={bandNarrows(presentation, small)}
             aside={side}
             hidden={presentation.footHidden}
           >
@@ -270,17 +274,25 @@ function LobbyBeat({
         {myRole ? (
           <NoticeZone
             hud={hud}
-            side={bandNarrows(presentation, beat)}
+            side={bandNarrows(presentation, small)}
             aside={side}
             hidden={presentation.footHidden}
           >
             <CardButton role={myRole} onOpen={turn?.onCard} />
             <Notice
-              title={myRole === 'villager' || noAsk ? 'You sleep' : 'Night falls'}
+              title={
+                packWait ? (
+                  <PackWaitTitle wait={packWait} />
+                ) : myRole === 'villager' || noAsk ? (
+                  'You sleep'
+                ) : (
+                  'Night falls'
+                )
+              }
               arrive={animate}
               delay={1.2}
             >
-              {noAsk ??
+              {(packWait ? packWaitWords(packWait).line : noAsk) ??
                 (isPackRole(myRole) && (view.packRoster.length || 0) < 2
                   ? (cardTextFor(myRole, isNineSeat(view))?.nightAlone ??
                     cardTextFor(myRole, isNineSeat(view))?.night)

@@ -5,8 +5,8 @@ here. Two halves, connected only by data (`firing_reason` rides the Send):
 
 WHO (policy — day discussion only; votes and night actions are fan-out, so there
 is nothing to schedule):
-  scheduler.py — speaker selection: reactive obligations, proactive ranking,
-                 pass-based termination. Pure functions, no LLM.
+  scheduler.py — speaker selection: reactive obligations, the proactive sweep,
+                 termination. Pure functions, no LLM.
 
 HOW (the execution pipeline: enrich → decide → record — all actions, day + night):
   pipeline.py      — run_memory_informed_action / _night_action: the pipeline
@@ -14,7 +14,8 @@ HOW (the execution pipeline: enrich → decide → record — all actions, day +
   agent_player.py  — run_agent: an agent's LLM turn (constrain → generate → resolve_decision)
   human_turn.py    — the human seat: interrupt() for a human's action, shaped like an LLM decision
   action_space.py  — legal-move enforcement (valid targets + dynamic target enum)
-  novelty_agent.py — the proactive-novelty speak-gate (judge llm.invoke + prompt)
+  echo_gate.py     — the echo gate: holds a sweep turn's line that adds nothing to the day (judge call + prompt)
+  round_filter.py  — the opening filter: one judge call on the collected opening round
   addressing_agent.py — post-hoc addressed-target tagging for a human turn (feeds the scheduler)
   adoption.py      — record: strategy-adoption store write-back (memory impact)
   eval.py          — record: EvalCase private-context snapshot + leak-test capture
