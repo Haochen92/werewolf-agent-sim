@@ -262,6 +262,17 @@ export interface TurnInput {
   agentSpoke?: boolean;
   /** The seated human's speaking turn (`day.your-turn`): what the dock holds and does. */
   dock?: DockInput;
+  /** A wolf between its turns with the pack: the packmate it waits for. */
+  packWait?: PackWaitInput | null;
+}
+
+/** The packmate a waiting wolf waits for (`packWaitFor`, containers/live-state.ts). */
+export interface PackWaitInput {
+  seat: string;
+  /** What a human packmate is asked; null when the server told of no human's turn. */
+  kind: 'wolf_discuss' | 'carrier_kill' | null;
+  /** A human packmate's clock; null when none runs. */
+  clock: TurnClock | null;
 }
 
 /**

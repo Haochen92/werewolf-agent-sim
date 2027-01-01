@@ -271,10 +271,36 @@ describe('pending input reconciliation', () => {
     expect(useGameSession.getState().turnDeadline).toBe('2026-08-21T12:02:00Z');
     // the request event keeps the deadline it was asked with: a saved fact is not rewritten
     store.applyLive(request);
-    expect(useGameSession.getState().view.me.pending?.deadline).toBe('2026-08-21T12:00:00Z');
+    expect(useGameSession.getState().view.me.pending?.deadline).toBe(
+      '2026-08-21T12:00:00Z',
+    );
     // a deadline belongs to one connection: the server sends the current one on the next
     store.hydrate([request], { mySeat: 'player_1' });
     expect(useGameSession.getState().turnDeadline).toBeNull();
+  });
+});
+
+describe('whom the pack waits for', () => {
+  const told = {
+    type: 'pack_turn' as const,
+    player: 'player_4',
+    action_kind: 'wolf_discuss' as const,
+    deadline: '2026-08-21T12:02:00Z',
+  };
+
+  it('keeps the latest one sent, and nobody once that turn is over', () => {
+    const store = useGameSession.getState();
+    store.applyPackTurn(told);
+    expect(useGameSession.getState().packTurn).toEqual(told);
+    store.applyPackTurn({ ...told, player: null, action_kind: null, deadline: null });
+    expect(useGameSession.getState().packTurn).toBeNull();
+  });
+
+  it('belongs to one connection: the server sends the current one on the next', () => {
+    const store = useGameSession.getState();
+    store.applyPackTurn(told);
+    store.hydrate([], { mySeat: 'player_1' });
+    expect(useGameSession.getState().packTurn).toBeNull();
   });
 });
 

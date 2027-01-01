@@ -18,7 +18,12 @@
  */
 import { create } from 'zustand';
 import { liveSeen } from '@/lib/storage';
-import type { DurableGameEvent, PhaseProgress, TurnDeadline } from '@/types/contracts';
+import type {
+  DurableGameEvent,
+  PackTurn,
+  PhaseProgress,
+  TurnDeadline,
+} from '@/types/contracts';
 import { emptyGameView, foldEvent, foldEvents } from './foldEvents';
 import type { FoldOptions, GameView } from './types';
 
@@ -65,6 +70,8 @@ interface SessionState {
    * never read from the event.
    */
   turnDeadline: string | null;
+  /** The packmate whose turn the pack waits for, as the stream last sent it; null = none told. */
+  packTurn: PackTurn | null;
   /**
    * The seq up to which this seat's requests are closed; 0 until one is. The status snapshot
    * (`syncPending`) and the page's own submit (`clearPending`) close a request, and no event
@@ -111,6 +118,8 @@ interface SessionState {
   applyPacing: (progress: PhaseProgress) => void;
   /** The seat's deadline moved; the latest one sent replaces the one before. */
   applyDeadline: (sent: TurnDeadline) => void;
+  /** Whom the pack waits for; the latest one sent replaces the one before. */
+  applyPackTurn: (sent: PackTurn) => void;
   /** Reconcile the folded request with the status snapshot, which owns whether it is active. */
   syncPending: (
     seat: string | null,
@@ -185,6 +194,7 @@ const initial = {
   liveBefore: null as number | null,
   pacing: {} as Record<string, PacingBar>,
   turnDeadline: null as string | null,
+  packTurn: null as PackTurn | null,
   closedThrough: 0,
   connection: 'idle' as ConnectionState,
 };
@@ -211,6 +221,7 @@ export const useGameSession = create<SessionState>((set, get) => ({
       pacing: {},
       // The same for the deadline: the server sends the current one on each new stream.
       turnDeadline: null,
+      packTurn: null,
       // a new log: what was closed in the old one says nothing about its requests
       closedThrough: 0,
     });
@@ -269,6 +280,8 @@ export const useGameSession = create<SessionState>((set, get) => ({
     if (sent.deadline !== get().turnDeadline) set({ turnDeadline: sent.deadline });
   },
 
+  applyPackTurn: (sent) => set({ packTurn: sent.player ? sent : null }),
+
   syncPending: (seat, pendingSeats, snapshotLastSeq = Number.MAX_SAFE_INTEGER) => {
     const { view } = get();
     const pending = view.me.pending;
@@ -312,6 +325,7 @@ export const useGameSession = create<SessionState>((set, get) => ({
       liveBefore: null,
       pacing: {},
       turnDeadline: null,
+      packTurn: null,
       closedThrough: 0,
     }),
 

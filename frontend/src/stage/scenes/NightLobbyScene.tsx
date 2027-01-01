@@ -31,6 +31,7 @@ import { Layer } from '../Stage';
 import { Chip } from '../instruments/Chip';
 import { CountPill } from '../instruments/CountPill';
 import { CardButton, Notice, NoticeButton, NoticeZone } from '../instruments/Notice';
+import { PackWaitTitle, packWaitWords } from '../instruments/PackWait';
 import { chipRow, rowX } from '../instruments/flies';
 import { cardTextFor, isNineSeat } from '../card-text';
 import { diningCarPlan } from '../paint/dining-car';
@@ -160,6 +161,7 @@ function LobbyBeat({
   const myRole = me ? (view.me.role?.role ?? null) : null;
   // the seat asked nothing tonight, and why (the box under its card)
   const noAsk = me ? noAskLine(view.me, view.dead, beat.day) : null;
+  const packWait = turn?.packWait ?? null;
   const H = STAGE_H;
   // live, the acts come in as the night runs (`phase_progress`): the count
   const units = nightUnits(view, turn?.progress);
@@ -278,11 +280,19 @@ function LobbyBeat({
           >
             <CardButton role={myRole} onOpen={turn?.onCard} />
             <Notice
-              title={myRole === 'villager' || noAsk ? 'You sleep' : 'Night falls'}
+              title={
+                packWait ? (
+                  <PackWaitTitle wait={packWait} />
+                ) : myRole === 'villager' || noAsk ? (
+                  'You sleep'
+                ) : (
+                  'Night falls'
+                )
+              }
               arrive={animate}
               delay={1.2}
             >
-              {noAsk ??
+              {(packWait ? packWaitWords(packWait).line : noAsk) ??
                 (isPackRole(myRole) && (view.packRoster.length || 0) < 2
                   ? (cardTextFor(myRole, isNineSeat(view))?.nightAlone ??
                     cardTextFor(myRole, isNineSeat(view))?.night)

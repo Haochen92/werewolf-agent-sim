@@ -24,6 +24,7 @@ import {
   initialTurnState,
   keepSame,
   liveReducer,
+  packWaitFor,
   payloadFor,
   requestBefore,
   requestIsActive,
@@ -458,7 +459,9 @@ describe('the live stage: the seated human’s prompt', () => {
       ],
       true,
     );
-    const prompt = s.state.beats.findIndex((b) => b.id === 'day.your-turn' && b.seq === 201);
+    const prompt = s.state.beats.findIndex(
+      (b) => b.id === 'day.your-turn' && b.seq === 201,
+    );
     expect(prompt).toBeGreaterThan(s.state.cursor.index);
     expect(prompt).toBeLessThan(s.state.beats.length - 1);
     s.drain();
@@ -1347,8 +1350,58 @@ describe('the turn’s clock and whose line it was', () => {
     expect(deadlineInForce(asked, null)).toBeNull();
     expect(deadlineInForce(asked, '2026-09-25T10:02:00Z')).toBe('2026-09-25T10:02:00Z');
     // a solo game's request has no clock, whatever the stream last said
-    expect(deadlineInForce({ ...asked, deadline: null }, '2026-09-25T10:02:00Z')).toBeNull();
+    expect(
+      deadlineInForce({ ...asked, deadline: null }, '2026-09-25T10:02:00Z'),
+    ).toBeNull();
     expect(deadlineInForce(null, '2026-09-25T10:02:00Z')).toBeNull();
+  });
+
+  describe('the packmate a waiting wolf waits for', () => {
+    const night = {
+      me: { seat: 'player_1', alive: true, role: { role: 'illusionist' } },
+      alive: ['player_1', 'player_4', 'player_5'],
+      packRoster: ['player_1', 'player_4'],
+      over: false,
+      phase: 'night',
+      day: 1,
+      days: { 1: { night: { wolfKill: null } } },
+    } as unknown as Parameters<typeof packWaitFor>[0];
+    const told = {
+      type: 'pack_turn' as const,
+      player: 'player_4',
+      action_kind: 'wolf_discuss' as const,
+      deadline: '2026-09-25T10:02:00Z',
+    };
+
+    it('is the human the server named, with their clock', () => {
+      expect(packWaitFor(night, told, false)).toEqual({
+        seat: 'player_4',
+        kind: 'wolf_discuss',
+        clock: { deadline: '2026-09-25T10:02:00Z', totalMs: 120_000 },
+      });
+    });
+
+    it('is the packmate, with no clock, when no human’s turn was told', () => {
+      expect(packWaitFor(night, null, false)).toEqual({
+        seat: 'player_4',
+        kind: null,
+        clock: null,
+      });
+    });
+
+    it.each([
+      ['the wolf is asked something itself', {}, true],
+      ['the seat is no wolf', { me: { ...night.me, role: { role: 'healer' } } }, false],
+      ['the wolf is out of the game', { me: { ...night.me, alive: false } }, false],
+      ['the wolf hunts alone', { packRoster: ['player_1'] }, false],
+      ['the packmate has died', { alive: ['player_1', 'player_5'] }, false],
+      ['it is day', { phase: 'day' }, false],
+      ['the kill is named', { days: { 1: { night: { wolfKill: 'player_5' } } } }, false],
+      ['the game is over', { over: true }, false],
+    ])('is nobody when %s', (_, over, asked) => {
+      const view = { ...night, ...over } as typeof night;
+      expect(packWaitFor(view, told, asked)).toBeNull();
+    });
   });
 
   it('is active while the status says so, or while the request is newer than the status', () => {

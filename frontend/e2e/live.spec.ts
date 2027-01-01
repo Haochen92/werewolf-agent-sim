@@ -813,7 +813,7 @@ test('live: a steered draft lands in the composer’s box; the dock’s Send sen
   await expect(dock).toBeHidden();
   expect(posted).toEqual([
     { path: 'draft', body: { notes: '8 dodging', current: '' } },
-    { path: 'turns', body: { message: 'Seat 8 keeps dodging the question.' } },
+    { path: 'turns', body: { message: 'Seat 8 keeps dodging the question.', question_seq: 201 } },
   ]);
 });
 
@@ -846,7 +846,7 @@ test('live: with no steer the agent drafts its own line, which is edited before 
   await expect(dock).toBeHidden();
   expect(posted).toEqual([
     { path: 'draft', body: { notes: '', current: '' } },
-    { path: 'turns', body: { message: 'Why did seat 5 vote so fast?' } },
+    { path: 'turns', body: { message: 'Why did seat 5 vote so fast?', question_seq: 201 } },
   ]);
 });
 
@@ -935,7 +935,7 @@ test('live: a line typed by hand in the composer sends as it is, no draft asked 
   await composer.getByLabel('Your line').press('Control+Enter');
   await expect(composer).toHaveCount(0);
   await expect(dock).toBeHidden();
-  expect(posted).toEqual([{ path: 'turns', body: { message: 'I trust seat 4 today.' } }]);
+  expect(posted).toEqual([{ path: 'turns', body: { message: 'I trust seat 4 today.', question_seq: 201 } }]);
 });
 
 test('live: a long line counts near the cap in the composer and stops at 500; a pending draft says it is working', async ({
@@ -1074,7 +1074,7 @@ test('live: the brass plaque opens the full-screen composer, which keeps the lin
   await expect(dock).toBeHidden();
   expect(posted).toEqual([
     { path: 'draft', body: { notes: '8 dodging', current: 'I trust seat 4 today.' } },
-    { path: 'turns', body: { message: 'Seat 8 keeps dodging the question.' } },
+    { path: 'turns', body: { message: 'Seat 8 keeps dodging the question.', question_seq: 201 } },
   ]);
 });
 
@@ -1167,7 +1167,7 @@ test('live: the dock’s plaques: Send waits for a line and is live once the com
   );
   expect(e.y).toBeGreaterThanOrEqual(p.y + p.height - 0.5);
   expect(w.y).toBeGreaterThanOrEqual(e.y + e.height - 0.5);
-  expect(posted).toEqual([{ path: 'turns', body: { message: line } }]);
+  expect(posted).toEqual([{ path: 'turns', body: { message: line, question_seq: 201 } }]);
 });
 
 test('live: a wolf’s line to the pack refused (422) reopens the box with why, and the retry goes in', async ({
@@ -1246,9 +1246,64 @@ test('live: a wolf’s line to the pack refused (422) reopens the box with why, 
   await expect(pass).toBeDisabled();
   await expect(line.getByRole('alert')).toHaveCount(0);
   expect(posted).toEqual([
-    { path: 'turns', body: { message: 'Seat 12 tonight.' } },
-    { path: 'turns', body: { message: 'Seat 1 tonight.' } },
+    { path: 'turns', body: { message: 'Seat 12 tonight.', question_seq: 33 } },
+    { path: 'turns', body: { message: 'Seat 1 tonight.', question_seq: 33 } },
   ]);
+});
+
+test('live: a wolf between turns is told whose turn the pack waits for, with their clock, and who is next (2027-01-01)', async ({
+  page,
+}) => {
+  // seat 3, a wolf, on night 1: its packmate (seat 8, human) talks first, so nothing is asked of it
+  const WOLF = 'player_3';
+  const wolfSees = (e: WireEvent) =>
+    !OBSERVER.has(e.type) && (!SEAT.has(e.type) || e.player === WOLF);
+  const night = ALL.filter((e) => e.seq <= 32 && wolfSees(e));
+  const mate = 'player_8';
+  await page.clock.install({ time: T0 });
+  await mockApi(page, {
+    status: status(32, { you: WOLF, human_players: [WOLF, mate] }),
+    stream: night,
+  });
+  const told = {
+    type: 'pack_turn',
+    player: mate,
+    action_kind: 'wolf_discuss',
+    deadline: new Date(T0 + 120_000).toISOString(),
+  };
+  await page.unroute(`**/games/${GAME}/events*`);
+  await page.route(`**/games/${GAME}/events*`, (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { ...cors(route.request()), 'content-type': 'text/event-stream' },
+      body: `retry: 3600000\n\nevent: pack_turn\ndata: ${JSON.stringify(told)}\n\n${night.map((e) => frame(e)).join('')}`,
+    }),
+  );
+  await page.goto(`/games/${GAME}`, { waitUntil: 'networkidle' });
+  await landsOn(page, 'night.hub');
+  const wait = page.locator('[data-pack-wait="wolf_discuss"]');
+  await expect(wait).toHaveText(
+    new RegExp(`^Seat ${mate.split('_')[1]} is talking to the pack · [12]:\\d\\d$`),
+  );
+  await expect(page.getByText('You’re next.')).toBeVisible();
+});
+
+test('live: after a packmate’s line, an AI packmate still to play is only "thinking", with no clock (2027-01-01)', async ({
+  page,
+}) => {
+  // seat 3, a wolf; the fixture's first line to the pack (seq 33) is on the stage, and the server
+  // has told of no human's turn
+  const WOLF = 'player_3';
+  const wolfSees = (e: WireEvent) =>
+    !OBSERVER.has(e.type) && (!SEAT.has(e.type) || e.player === WOLF);
+  await page.clock.install({ time: T0 });
+  await mockApi(page, {
+    status: status(33, { you: WOLF, human_players: [WOLF] }),
+    stream: ALL.filter((e) => e.seq <= 33 && wolfSees(e)),
+  });
+  await page.goto(`/games/${GAME}`, { waitUntil: 'networkidle' });
+  await landsOn(page, 'pack.line');
+  await expect(page.locator('[data-pack-wait="thinking"]')).toHaveText('Seat 8 is thinking…');
 });
 
 test('live: on a phone a tap on the preview opens the composer, fitted above the soft keyboard', async ({
@@ -1609,7 +1664,7 @@ test('live: the ballot says "Sending…" while the vote is on its way, and "Your
   answer();
   await expect(ballot).toHaveAttribute('data-ballot', 'in');
   await expect(ballot).toContainText('Your ballot is in');
-  expect(posted).toEqual([{ path: 'turns', body: { target: 'player_6' } }]);
+  expect(posted).toEqual([{ path: 'turns', body: { target: 'player_6', question_seq: 221 } }]);
 });
 
 test('live: back from a dropped stream on the seat’s turn, the notice stands alone in the dock’s place, and the line being written comes back with it', async ({

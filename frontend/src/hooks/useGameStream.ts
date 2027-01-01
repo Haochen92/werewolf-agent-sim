@@ -46,6 +46,7 @@ import type {
   GameState,
   GameStatus,
   PhaseProgress,
+  PackTurn,
   TurnDeadline,
 } from '@/types/contracts';
 
@@ -68,6 +69,7 @@ export function useGameStream(gameId: string, enabled = true): GameStream {
   const applyCatchUp = useGameSession((s) => s.applyCatchUp);
   const applyPacing = useGameSession((s) => s.applyPacing);
   const applyDeadline = useGameSession((s) => s.applyDeadline);
+  const applyPackTurn = useGameSession((s) => s.applyPackTurn);
   const syncPending = useGameSession((s) => s.syncPending);
   const setConnection = useGameSession((s) => s.setConnection);
   const setMySeat = useGameSession((s) => s.setMySeat);
@@ -199,6 +201,15 @@ export function useGameStream(gameId: string, enabled = true): GameStream {
           applyDeadline(JSON.parse((message as MessageEvent<string>).data) as TurnDeadline);
         } catch {
           // Without it the turn shows no count and stays open; the server still keeps time.
+        }
+      });
+
+      source.addEventListener('pack_turn', (message) => {
+        hear();
+        try {
+          applyPackTurn(JSON.parse((message as MessageEvent<string>).data) as PackTurn);
+        } catch {
+          // Without it a waiting wolf is told only that their packmate is thinking.
         }
       });
 

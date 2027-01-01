@@ -179,14 +179,20 @@ export type TurnPayload =
   | { message: string }
   | { target: string; body?: string; role_named?: string };
 
+/**
+ * Answer the seat's turn. `questionSeq` is the seq of the `input_request` being answered: the
+ * server refuses (409) a line that arrives once its turn is over, rather than take it as the
+ * answer to the seat's next one.
+ */
 export function submitTurn(
   gameId: string,
   payload: TurnPayload,
+  questionSeq: number,
   signal?: AbortSignal,
 ): Promise<TurnAccepted> {
   return request<TurnAccepted>(`/games/${encodeURIComponent(gameId)}/turns`, {
     method: 'POST',
-    body: payload,
+    body: { ...payload, question_seq: questionSeq },
     signal,
   });
 }

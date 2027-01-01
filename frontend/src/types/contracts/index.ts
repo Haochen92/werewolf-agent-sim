@@ -108,6 +108,18 @@ export interface TurnDeadline {
   deadline: string | null;
 }
 
+/**
+ * Transcribed by hand from `server/schemas/events.py::PackTurn`. The human wolf the pack waits
+ * for, on the `pack_turn` SSE channel, sent to the other wolves only; never saved. `player` is
+ * null when no human wolf's turn is open (an AI wolf's turn is not told).
+ */
+export interface PackTurn {
+  type: 'pack_turn';
+  player: string | null;
+  action_kind: 'wolf_discuss' | 'carrier_kill' | null;
+  deadline: string | null;
+}
+
 // --- live game / rooms (P2–P3 surfaces; typed now so the wire layer is complete) ---
 
 export type GameStatus = S['GameStatus'];

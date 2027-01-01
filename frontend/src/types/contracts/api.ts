@@ -131,7 +131,12 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Submit the human seat's action */
+    /**
+     * Submit the human seat's action
+     * @description Answer the turn the seat owes. `question_seq`, beside the answer itself, is the `seq` of
+     *     the `input_request` being answered: 409 when the seat's open turn is another one, as when
+     *     it owes none. Left out, the answer goes to whatever turn is open.
+     */
     post: operations['submit_turn_games__game_id__turns_post'];
     delete?: never;
     options?: never;

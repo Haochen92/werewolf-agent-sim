@@ -239,6 +239,7 @@
           "games"
         ],
         "summary": "Submit the human seat's action",
+        "description": "Answer the turn the seat owes. `question_seq`, beside the answer itself, is the `seq` of\nthe `input_request` being answered: 409 when the seat's open turn is another one, as when\nit owes none. Left out, the answer goes to whatever turn is open.",
         "operationId": "submit_turn_games__game_id__turns_post",
         "parameters": [
           {

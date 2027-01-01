@@ -112,6 +112,7 @@ import {
   awayNotice,
   curtainReplay,
   deadlineInForce,
+  packWaitFor,
   historyEnd as historyEndOf,
   historyLanding,
   initialLiveState,
@@ -238,11 +239,11 @@ async function asSeat<T>(gameId: string, call: () => Promise<T>): Promise<T> {
 const SEND_RETRY_MS = [2_000, 5_000, 10_000];
 const SEND_TIMEOUT_MS = 15_000;
 
-async function postTurn(gameId: string, payload: TurnPayload): Promise<void> {
+async function postTurn(gameId: string, payload: TurnPayload, seq: number): Promise<void> {
   for (let attempt = 0; ; attempt++) {
     try {
       await asSeat(gameId, () =>
-        submitTurn(gameId, payload, AbortSignal.timeout(SEND_TIMEOUT_MS)),
+        submitTurn(gameId, payload, seq, AbortSignal.timeout(SEND_TIMEOUT_MS)),
       );
       return;
     } catch (err) {
@@ -277,6 +278,7 @@ export function LiveTheatre({
   const liveBefore = useGameSession((s) => s.liveBefore);
   const pacing = useGameSession((s) => s.pacing);
   const turnDeadline = useGameSession((s) => s.turnDeadline);
+  const packTurn = useGameSession((s) => s.packTurn);
   const connection = useGameSession((s) => s.connection);
   const clearPending = useGameSession((s) => s.clearPending);
 
@@ -425,7 +427,7 @@ export function LiveTheatre({
       const delegated = 'delegate' in payload;
       turnDispatch({ type: 'sending', seq });
       try {
-        await postTurn(gameId, payload);
+        await postTurn(gameId, payload, seq);
         turnDispatch({ type: 'sent', seq, delegated });
         clearPending();
       } catch (err) {
@@ -774,6 +776,11 @@ export function LiveTheatre({
         e.day === beat.day,
     );
   const onCard = useCallback(() => setCardOpen(true), []);
+  // a wolf between its turns: whom the pack waits for, while the stage is on that night
+  const packWait = useMemo(
+    () => (beat?.day === view.day ? packWaitFor(view, packTurn, open) : null),
+    [beat?.day, view, packTurn, open],
+  );
   const turnInput = useMemo(
     (): TurnInput | undefined =>
       beat
@@ -786,9 +793,21 @@ export function LiveTheatre({
             agentSpoke,
             dock,
             onCard,
+            packWait,
           }
         : undefined,
-    [beat, pendingSeq, clock, turn, votedTonight, pacing, agentSpoke, dock, onCard],
+    [
+      beat,
+      pendingSeq,
+      clock,
+      turn,
+      votedTonight,
+      pacing,
+      agentSpoke,
+      dock,
+      onCard,
+      packWait,
+    ],
   );
   const myRole = me ? (view.me.role?.role ?? null) : null;
 

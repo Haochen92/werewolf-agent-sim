@@ -41,9 +41,9 @@ import { NO_ACTION, noActionWord } from '@/game/turn-words';
 import type { SceneBeat } from '@/stage/beats/types';
 import type { TurnClock } from '@/stage/countdown';
 import { BY, DIED } from '@/stage/instruments/MorningRoll';
-import { ROLE_NAME, seatNumber } from '@/stage/roles';
+import { ROLE_NAME, isPackRole, seatNumber } from '@/stage/roles';
 import { sealedLabel } from '@/stage/scenes/ShelfRoomScene';
-import type { ActMore, Presentation } from '@/stage/scenes/types';
+import type { ActMore, PackWaitInput, Presentation } from '@/stage/scenes/types';
 import {
   packNightSlot,
   pressFile,
@@ -51,7 +51,13 @@ import {
   showFile,
   showRecord,
 } from '@/stage/slot';
-import type { DurableGameEvent, EventOf, GameStatus, Phase } from '@/types/contracts';
+import type {
+  DurableGameEvent,
+  EventOf,
+  GameStatus,
+  PackTurn,
+  Phase,
+} from '@/types/contracts';
 import { nextLiveStep, type LiveContext } from './live-queue';
 import { carryAcross, holdFor, still, type Cursor } from './transport';
 
@@ -930,6 +936,31 @@ export function turnClock(
   if (Number.isNaN(end)) return null;
   const whole = arrivedAt !== null && end > arrivedAt ? end - arrivedAt : DEFAULT_TURN_MS;
   return { deadline, totalMs: whole };
+}
+
+/**
+ * The packmate a wolf waits for between its own turns with the pack, or null when it waits for
+ * nobody: not a wolf, out of the game, asked something itself, hunting alone, or the night's
+ * kill already named (the skills after it are taken side by side). `told` is the server's word
+ * on a human packmate's turn; without it the packmate is an AI, or its turn has just ended.
+ */
+export function packWaitFor(
+  view: Pick<GameView, 'alive' | 'day' | 'days' | 'me' | 'over' | 'packRoster' | 'phase'>,
+  told: PackTurn | null,
+  asked: boolean,
+): PackWaitInput | null {
+  const me = view.me.seat;
+  if (!me || asked || view.over || view.phase !== 'night') return null;
+  if (!view.me.alive || !isPackRole(view.me.role?.role)) return null;
+  if (view.days[view.day]?.night?.wolfKill) return null;
+  const mates = view.packRoster.filter((s) => s !== me && view.alive.includes(s));
+  if (told?.player && mates.includes(told.player))
+    return {
+      seat: told.player,
+      kind: told.action_kind,
+      clock: turnClock(told.deadline, null),
+    };
+  return mates.length ? { seat: mates[0], kind: null, clock: null } : null;
 }
 
 /**
