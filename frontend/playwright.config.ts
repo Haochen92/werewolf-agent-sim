@@ -12,6 +12,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: 'multiplayer/**', // real server, its own config (playwright.multiplayer.config.ts)
   snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',
   fullyParallel: true,
   reporter: [['list']],
