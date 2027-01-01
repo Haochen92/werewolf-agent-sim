@@ -15,9 +15,13 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 
 import pytest
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Send, interrupt
 
 from Agents.schemas.human_player import HumanTurnRequest
-from Agents.turn.human_turn import HumanTurnContractError
+from Agents.state import DayGraphState, OrchestratorGraph
+from Agents.turn.human_turn import HumanTurnContractError, validate_human_response
 from server.game import game_session as rt
 from server.routes.games import _sse, event_stream
 from server.game.pacing import PacingTracker
@@ -411,7 +415,7 @@ def _interrupt_chunk() -> dict:
     """A day-channel interrupt chunk, request built by the shared HITL builder."""
     value = human_turn_request(player_id="player_3", phase="day_channel",
                                valid_targets=[], surviving_players=["player_3"]).model_dump()
-    return {"type": "updates", "ns": [], "data": {"__interrupt__": [{"value": value}]}}
+    return {"type": "updates", "ns": [], "data": {"__interrupt__": [{"value": value, "id": "int-a"}]}}
 
 
 async def test_interrupt_parks_validates_and_resumes(quiet_session):
@@ -436,10 +440,11 @@ async def test_interrupt_parks_validates_and_resumes(quiet_session):
     (request_event,) = [e for e in session.log if e.type == "input_request"]
     assert request_event.player == "player_3"
     assert request_event.action_kind == "discuss"
-    # A lone answer resumes as a bare value — the path proven in live HITL games.
-    assert session._graph.calls[1].resume == {"message": "hello table", "pass_turn": False,
-                                              "target": None, "body": None,
-                                              "role_named": None, "delegate": False}
+    # A lone answer is keyed by its question too: sent bare, the engine could hand it to a
+    # later question (test_a_seats_answer_never_reaches_a_later_question).
+    assert session._graph.calls[1].resume == {"int-a": {
+        "message": "hello table", "pass_turn": False, "target": None, "body": None,
+        "role_named": None, "delegate": False}}
 
 
 async def test_child_namespace_interrupt_mirrors_park_and_send_once(quiet_session):
@@ -513,7 +518,7 @@ async def test_an_announced_vote_opens_at_once_and_its_answer_waits_for_the_inte
     assert session.error is None
     # still the one prompt on the wire, and the early answer resumed the engine
     assert len([e for e in session.log if e.type == "input_request"]) == 1
-    assert session._graph.calls[1].resume["target"] == "p9"
+    assert session._graph.calls[1].resume["int-a"]["target"] == "p9"
 
 
 async def test_an_announced_discussion_turn_may_be_passed(quiet_session):
@@ -541,7 +546,7 @@ async def test_an_announced_discussion_turn_may_be_passed(quiet_session):
     gate.set()
     await asyncio.wait_for(session.wait_finished(), timeout=10)
     assert session.error is None
-    assert session._graph.calls[1].resume["pass_turn"] is True
+    assert session._graph.calls[1].resume["int-a"]["pass_turn"] is True
 
 
 async def test_an_announced_vote_answered_after_the_interrupt_resumes_as_before(quiet_session):
@@ -562,7 +567,7 @@ async def test_an_announced_vote_answered_after_the_interrupt_resumes_as_before(
     session.submit_turn({"target": "abstain"}, seat="player_3")
     await asyncio.wait_for(session.wait_finished(), timeout=10)
     assert session.error is None
-    assert session._graph.calls[1].resume["target"] == "abstain"
+    assert session._graph.calls[1].resume["int-a"]["target"] == "abstain"
 
 
 def _two_seat_interrupt_chunk() -> dict:
@@ -604,6 +609,74 @@ async def test_parallel_interrupts_park_per_seat_and_resume_as_one_batch(quiet_s
     assert all(answer["target"] == "p9" for answer in resume.values())
 
 
+def _closing_then_vote_graph(heard: list):
+    """A real engine graph with the shape of a day: one node of the game graph runs the whole
+    day as a subgraph, which asks one seat (the discussion), then two seats at once (the
+    closing round), then both again (the vote). Each answer is checked as a turn checks it,
+    and noted in ``heard`` with the question it reached."""
+    def ask(payload):
+        request = human_turn_request(**payload)
+        answer = validate_human_response(request, interrupt(request.model_dump()))
+        heard.append((request.player_id, request.phase, answer.message or answer.target))
+        return {}
+
+    def ask_both(node, **over):
+        return lambda _: [Send(node, {"player_id": seat, **over}) for seat in ("p1", "p2")]
+
+    talk = {"phase": "day_channel", "can_pass": True}
+    day = StateGraph(DayGraphState)
+    day.add_node("discuss", lambda _: ask({"player_id": "p1", **talk}))
+    day.add_node("round_turn_human", ask)
+    day.add_node("START_VOTING", lambda _: {})
+    day.add_node("vote_human", ask)
+    day.add_edge(START, "discuss")
+    day.add_conditional_edges("discuss", ask_both("round_turn_human", **talk), ["round_turn_human"])
+    day.add_edge("round_turn_human", "START_VOTING")
+    day.add_conditional_edges(
+        "START_VOTING", ask_both("vote_human", phase="day_votes", valid_targets=["p3"]),
+        ["vote_human"])
+    day.add_edge("vote_human", END)
+    day_compiled = day.compile()
+
+    def day_phase(_):
+        day_compiled.invoke({"current_day": 1})
+        return {}
+
+    game = StateGraph(OrchestratorGraph)
+    game.add_node("DAY_PHASE", day_phase)
+    game.add_edge(START, "DAY_PHASE")
+    game.add_edge("DAY_PHASE", END)
+    return game.compile(checkpointer=MemorySaver())
+
+
+async def test_a_seats_answer_never_reaches_a_later_question(quiet_session):
+    """The crash of 2026-12-31: a discussion answer, then a closing round of two humans, then
+    the vote. The engine kept the discussion answer and gave it to the first voter."""
+    # Arrange
+    heard = []
+    session = quiet_session(_closing_then_vote_graph(heard), seat_tokens=["t1", "t2"],
+                            human_players=["p1", "p2"])
+    said = []
+
+    async def answer_everything():
+        while not session.ended:
+            for seat, request in list(session.pending_requests.items()):
+                line = f"line {len(said)} from {seat}"
+                body = {"target": "p3"} if request.phase == "day_votes" else {"message": line}
+                said.append((seat, request.phase, body.get("message") or "p3"))
+                session.submit_turn(body, seat=seat)
+            await asyncio.sleep(0.01)
+
+    # Act
+    session.start()
+    await asyncio.wait_for(answer_everything(), timeout=10)
+
+    # Assert: every question got the answer its own seat gave to it
+    assert session.error is None
+    assert len(said) == 5
+    assert sorted(heard) == sorted(said)
+
+
 # ---- the AFK timer: multi-human games delegate a parked seat's turn ----------------------
 
 async def test_afk_timeout_delegates_the_parked_turn(quiet_session, monkeypatch):
@@ -630,7 +703,7 @@ async def test_afk_timeout_delegates_the_parked_turn(quiet_session, monkeypatch)
     # Nobody answers: the stopwatch rings, the delegate sentinel resumes the game.
     await asyncio.wait_for(session.wait_finished(), timeout=10)
     assert session.error is None
-    assert session._graph.calls[1].resume["delegate"] is True
+    assert session._graph.calls[1].resume["int-a"]["delegate"] is True
     assert session.turn_deadlines == {}
 
 
@@ -1543,4 +1616,4 @@ async def test_an_announced_necromancer_turn_takes_a_body_after_the_interrupt(qu
     session.submit_turn({"target": "p9", "body": "p1"}, seat="player_3")
     await asyncio.wait_for(session.wait_finished(), timeout=10)
     assert session.error is None
-    assert session._graph.calls[1].resume["body"] == "p1"
+    assert session._graph.calls[1].resume["int-a"]["body"] == "p1"

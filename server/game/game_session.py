@@ -943,22 +943,23 @@ class GameSession:
         with set_config_context({"callbacks": [self.usage_meter]}) as ctx:
             return ctx.run(draft_from_notes, request, notes, models=self._models)
 
-    async def _collect_answers(self) -> Any:
+    async def _collect_answers(self) -> dict[str, Any]:
         """Wait until every seat that was asked has answered, then return the answers in
         the shape the engine resumes with. Seats that answered early cost nothing to
         wait on; the last one to answer is what wakes this.
 
-        The engine wants a single answer as a bare value, and several answers as a
-        dict keyed by the interrupt id it gave each question, so it knows which answer
-        belongs to which seat."""
+        The answers go back as a dict keyed by the interrupt id the engine gave each
+        question, a single answer too. The engine also takes one answer as a bare value, but
+        it saves that on the game graph's checkpoint, which stays the same for a whole day or
+        night. After a later batch of several answers the saved one is still there, and the
+        next question asked takes it as its own answer (2026-12-31: a discussion line reached
+        the first voter and ended the game with "Invalid target: None")."""
         await asyncio.gather(*self._pending_answers.values())
         self.parked_since = None
         self._announced.clear()
         answers = {self._pending_ids.pop(seat): fut.result()
                    for seat, fut in self._pending_answers.items()}
         self._pending_answers = {}
-        if len(answers) == 1:
-            return next(iter(answers.values()))
         return answers
 
     @property

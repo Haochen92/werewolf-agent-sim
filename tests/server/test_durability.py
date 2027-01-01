@@ -463,7 +463,7 @@ async def test_parked_game_revives_reparked_and_resumes_on_the_answer(monkeypatc
     session.submit_turn({"message": "back from the dead"}, seat="player_3")
     await asyncio.wait_for(session.wait_finished(), timeout=10)
     resume = graph.calls[0]
-    assert isinstance(resume, Command) and resume.resume["message"] == "back from the dead"
+    assert isinstance(resume, Command) and resume.resume["int-9"]["message"] == "back from the dead"
 
 
 async def test_a_recovered_solo_game_with_no_viewer_suspends_at_its_first_chunk(monkeypatch):
