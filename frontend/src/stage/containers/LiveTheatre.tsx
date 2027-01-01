@@ -429,12 +429,12 @@ export function LiveTheatre({
       try {
         await postTurn(gameId, payload, seq);
         turnDispatch({ type: 'sent', seq, delegated });
-        clearPending();
+        clearPending(seq);
       } catch (err) {
         const f = failure(err);
         turnDispatch({ type: 'send-failed', seq, ...f });
         // already answered (by the agent on the deadline, or a second press): let it go
-        if (f.status === 409) clearPending();
+        if (f.status === 409) clearPending(seq);
       } finally {
         refresh();
       }

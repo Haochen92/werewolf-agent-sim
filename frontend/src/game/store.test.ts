@@ -246,13 +246,22 @@ describe('pending input reconciliation', () => {
     // a later request is open, and the page's own answer closes it the same way
     store.applyLive({ ...request, seq: 6 } as DurableGameEvent);
     expect(selectPending(useGameSession.getState())?.seq).toBe(6);
-    store.clearPending();
+    store.clearPending(6);
     store.applyLive({ ...inserted, seq: 4 } as DurableGameEvent);
     expect(selectPending(useGameSession.getState())).toBeNull();
 
     // a new game starts with nothing closed
     store.hydrate([request], { mySeat: 'player_1' });
     expect(selectPending(useGameSession.getState())?.seq).toBe(1);
+  });
+
+  it('closes the request that was answered, never a newer one that opened meanwhile', () => {
+    // a line sent as its turn ran out is refused once the seat's next turn is already open
+    const store = useGameSession.getState();
+    store.hydrate([request], { mySeat: 'player_1' });
+    store.applyLive({ ...request, seq: 6 } as DurableGameEvent);
+    store.clearPending(1);
+    expect(selectPending(useGameSession.getState())?.seq).toBe(6);
   });
 
   it('keeps the deadline the stream last sent, and a new connection starts with none', () => {

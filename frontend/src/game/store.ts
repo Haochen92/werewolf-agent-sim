@@ -126,8 +126,11 @@ interface SessionState {
     pendingSeats: readonly string[],
     snapshotLastSeq?: number,
   ) => void;
-  /** Clear immediately after an accepted/already-answered submit; the poll confirms later. */
-  clearPending: () => void;
+  /**
+   * Close the request `seq` as soon as its submit is accepted, or refused as already over; the
+   * poll confirms later. By its seq: the seat's next request may have opened meanwhile.
+   */
+  clearPending: (seq: number) => void;
   setConnection: (connection: ConnectionState) => void;
   /** Name the seat this client owns (from GameStatus.you); re-folds so `me` resolves. */
   setMySeat: (seat: string | null) => void;
@@ -296,10 +299,8 @@ export const useGameSession = create<SessionState>((set, get) => ({
     // opened was out of date as soon as the seat's return moved the clock (2026-11-23).
   },
 
-  clearPending: () => {
-    const { view, closedThrough } = get();
-    const pending = view.me.pending;
-    if (pending && pending.seq > closedThrough) set({ closedThrough: pending.seq });
+  clearPending: (seq) => {
+    if (seq > get().closedThrough) set({ closedThrough: seq });
   },
 
   setConnection: (connection) => set({ connection }),
