@@ -93,6 +93,36 @@ class ScriptedModels(GameModels):
         return None
 
 
+def script_helper_calls(monkeypatch) -> None:
+    """Replace the three helper calls a game makes outside the seats' turns: the day summary (a
+    fixed string), the opening filter (keeps every line) and the echo check (finds no echo).
+    `monkeypatch` is pytest's, or a `pytest.MonkeyPatch` of the caller's own outside a test."""
+    from Agents.nodes.day import flow
+    from Agents.turn import resolve
+
+    monkeypatch.setattr(flow, "run_day_summary_agent",
+                        lambda day, messages, max_retries=1, **kw: ("summary", "fake", {}))
+    monkeypatch.setattr(flow, "filter_openings", lambda entries, models=None: entries)
+    monkeypatch.setattr(resolve, "line_echo_of", lambda message, player, earlier, models=None: "")
+
+
+class RealModelRequested(AssertionError):
+    """Raised when code under test asks for a real chat model in a test that must make none."""
+
+
+def refuse_model_clients(monkeypatch) -> None:
+    """Make every way of building a real chat model raise `RealModelRequested`."""
+    from Agents.llm_factory import chat
+
+    def refuse(model, *args, **kwargs):
+        raise RealModelRequested(f"a test asked for a real model: {model!r}")
+
+    # The one function every client is built by, on the server's credentials or a player's key
+    # (create_chat_model and GameModels both end here), looked up in its module at call time.
+    monkeypatch.setattr(chat, "_build_chat_model", refuse)
+    monkeypatch.setattr(chat, "_MODEL_CACHE", {})  # a client built earlier must not be handed out
+
+
 class FakeModels(GameModels):
     """A `GameModels` that returns the fake given for each slot, and None for a slot not
     given, so a test hands the code under test exactly the models it needs and no real one."""

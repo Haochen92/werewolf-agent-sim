@@ -18,25 +18,20 @@ import random
 
 import pytest
 
-from Agents.nodes.day import flow
-from Agents.turn import resolve
-from tests.factories.scripted_model import ScriptedModels
+from tests.factories.scripted_model import (
+    ScriptedModels,
+    refuse_model_clients,
+    script_helper_calls,
+)
 
 
 @pytest.fixture
 def scripted_model(monkeypatch):
     def install(seed: int, spare: frozenset[str] = frozenset()) -> ScriptedModels:
-        monkeypatch.setattr(flow, "run_day_summary_agent",
-                            lambda day, messages, max_retries=1, **kw: ("summary", "fake", {}))
-        monkeypatch.setattr(flow, "filter_openings", lambda entries, models=None: entries)
-        monkeypatch.setattr(resolve, "line_echo_of", lambda message, player, earlier, models=None: "")
+        script_helper_calls(monkeypatch)
         return ScriptedModels(random.Random(seed), spare)
 
     return install
-
-
-class RealModelRequested(AssertionError):
-    """Raised when code under test asks for a real chat model in a test that must make none."""
 
 
 @pytest.fixture
@@ -45,12 +40,4 @@ def refuse_real_models(monkeypatch):
     of the test. A test that passes its models in through the graph context should never build
     a client; if a code path it did not expect does (a session rebuilt without the
     test's models, say), this turns what would be a paid call into a failure."""
-    from Agents.llm_factory import chat
-
-    def refuse(model, *args, **kwargs):
-        raise RealModelRequested(f"a test asked for a real model: {model!r}")
-
-    # The one function every client is built by, on the server's credentials or a player's key
-    # (create_chat_model and GameModels both end here), looked up in its module at call time.
-    monkeypatch.setattr(chat, "_build_chat_model", refuse)
-    monkeypatch.setattr(chat, "_MODEL_CACHE", {})  # a client built earlier must not be handed out
+    refuse_model_clients(monkeypatch)

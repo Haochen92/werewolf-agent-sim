@@ -25,6 +25,7 @@ here is the container's.
 from __future__ import annotations
 
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
@@ -34,20 +35,32 @@ IMAGE = "pgvector/pgvector:pg17"
 MIGRATIONS = Path(__file__).resolve().parents[2] / "alembic"
 
 
-@pytest.fixture(scope="session")
-def postgres_container():
-    """One Postgres container for the run. Fails, rather than skips, when Docker cannot be
-    reached: a skipped integration test would look like a passing one."""
+@contextmanager
+def run_postgres():
+    """A Postgres container for the length of the block, stopped when it ends. Also used outside
+    pytest, by the multiplayer test's server (`tests/factories/multiplayer_server.py`)."""
     from testcontainers.community.postgres import PostgresContainer
     from testcontainers.core.config import testcontainers_config
 
     # The reaper container (Ryuk) is not on this machine, and pulling it is a network call the
-    # suite should not need. The `with` block below stops the container when the run ends; a run
-    # killed outright leaves it running (find it with `docker ps --filter label=org.testcontainers.lang`).
+    # suite should not need. The container is stopped when the block ends; a run killed
+    # outright leaves it running (find it with `docker ps --filter label=org.testcontainers.lang`).
     testcontainers_config.ryuk_disabled = True
+    container = PostgresContainer(IMAGE, driver=None)  # connects to Docker here
+    container.start()
     try:
-        container = PostgresContainer(IMAGE, driver=None)  # connects to Docker here
-        container.start()
+        yield container
+    finally:
+        container.stop()
+
+
+@pytest.fixture(scope="session")
+def postgres_container():
+    """One Postgres container for the run. Fails, rather than skips, when Docker cannot be
+    reached: a skipped integration test would look like a passing one."""
+    postgres = run_postgres()
+    try:
+        container = postgres.__enter__()
     except Exception as exc:
         pytest.fail(
             "The integration tests need Docker, to start a Postgres container "
@@ -56,7 +69,7 @@ def postgres_container():
     try:
         yield container
     finally:
-        container.stop()
+        postgres.__exit__(None, None, None)
 
 
 @pytest.fixture
