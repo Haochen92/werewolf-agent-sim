@@ -11,6 +11,7 @@ them can tell you. Commands run from `frontend/`.
 | Types, lint, format | `tsc`, ESLint (with React's hook rules), Prettier | Types; hook dependency lists (`react-hooks/exhaustive-deps`, which is what keeps a `useMemo` from serving stale data); formatting. | Seconds. `npm run typecheck`, `npm run lint`, `npm run format:check` |
 | Build | `next build` | What the three above miss: a server component calling a client hook fails only here, when the page is prerendered. | About 2 min |
 | Browser | Playwright, headless Chromium | The pages as a browser draws them, against a mocked API (below). | About 16 min. `npm run e2e` |
+| Multiplayer | Playwright, headless Chromium, on the real server | One whole game between ten people, four of them at a page (below). | About 6 minutes. `npm run e2e:multiplayer` |
 | Diagnostics | Scripts, not pass/fail | Measurements taken while working on performance (below). | As needed |
 | The real phone | The owner's iPhone, Safari's Web Inspector over a cable | Memory crashes, frame rate, touch, sound. | By hand |
 
@@ -65,6 +66,29 @@ That is the phone's layout, not Safari. `phone-rule.spec.ts` is a gate on what c
 before: nothing animating at rest, no `will-change` outside the world, no large mask, and no
 large area moving while a beat arrives (`stage_architecture.md` §6).
 
+## The multiplayer test
+
+`e2e/multiplayer/full-game.spec.ts` is the one test in which the page and the server are both
+real. Ten people play one game to its end, and along the way one is slow, one lets the clock run
+out, one reloads with a vote open, and one leaves and comes back. It was added after the first
+game with several people crashed (2026-12-31) with every other test passing. The head of the file
+says what is real, what is not, and what the test cannot show. Read that and the test; the robot
+players are in `players.ts`.
+
+Run it before a release that touches turns, clocks, the stream or the live stage, and not with
+the everyday tests.
+
+1. Docker must be running, and ports 3121 and 3122 must be free (`ss -ltnp`).
+2. Build a scratch copy as in step 1 of the next section, with
+   `NEXT_PUBLIC_API_BASE_URL=http://localhost:3122` in its `.env.local`. The address is written
+   into the build, so a build made for anything else will not find the server.
+3. `FRONTEND_BUILD=<the scratch copy>/frontend npm run e2e:multiplayer`. It starts the page and
+   the server (`tests/factories/multiplayer_server.py`), plays, and stops both.
+
+The server runs the working folder's Python code; the page is the build. If a run is killed
+outright, its database container may be left behind:
+`docker ps --filter label=org.testcontainers.lang`.
+
 ## How a run is done here
 
 Several agents work in this repo at once, so a run must test exactly one change and must not
@@ -113,8 +137,8 @@ one sitting (`frontend_lessons.md` 25).
 - **iOS Safari itself.** iPhone memory limits, Safari's compositor and real frame rate show up
   only on the phone. Every Safari crash this project had was found there.
 - **WebKit at all.** The suite runs in Chromium only.
-- **The real server.** The API is mocked, so a contract change on the server shows up only
-  in a real game. `npm run generate-api-types` keeps the types in step.
+- **The real server**, outside the multiplayer test. Everywhere else the API is mocked, so a
+  contract change on the server shows up only there or in a real game. `npm run generate-api-types` keeps the types in step.
 - **The server's tiers.** `e2e/live.spec.ts` decides what seat 7 receives from its own copy of
   the server's entitlement (its `OBSERVER`, `FACTION` and `SEAT` sets, copied from
   `server/game/entitlement.py::entitled` and `server/schemas/events.py::EVENT_TIERS`). A change to

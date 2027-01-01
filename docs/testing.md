@@ -37,6 +37,7 @@ claim itself, and the existing checks for it must still be able to fail:
 | Each night's actions are settled by the rules | `tests/engine` (the resolution and night tests) |
 | Every fact the deduction engine writes into a prompt is true | `tests/engine/deduction` |
 | A player's own API key is never written out | `tests/server/test_byok.py` (the error text, the crash report, the model clients); `tests/server/integration/test_planted_key.py` (every table of the database, after a whole game and after a game killed by a provider's error) |
+| A game between several people plays to its end, each answer counting once and for its own question | `tests/server/test_night_answers.py`, on the real game graph without a page; `frontend/e2e/multiplayer/full-game.spec.ts`, a whole game with real browsers on the real server |
 | A prompt changes only on purpose | The prompt golden (section 4) |
 | The server and the browser agree on the API | `tests/server/test_openapi_snapshot.py` |
 | A game survives a server restart | `tests/server/test_durability.py`, against test doubles (a test double is any replacement for a real dependency in a test: a stub, a mock or a fake); `tests/server/integration/test_restart.py`, a real game stopped and recovered on a real Postgres database |
@@ -64,6 +65,7 @@ part of the test suite, and cost money: ask before running one.
 | `poetry run pytest -m contract` | Tests that call paid models with real credentials | Costs money. Never run without the owner's agreement |
 | In `frontend/`: `npm test`, `npm run typecheck`, `npm run lint` | The frontend's unit tests, types and lint | About a minute |
 | The browser suite | See `frontend/docs/testing.md`, "How a run is done here" | About 16 minutes |
+| The multiplayer test | Ten people play one game, four of them in real browsers on the real server with a scripted model. See `frontend/docs/testing.md`, "The multiplayer test". Before a release that touches turns, clocks, the stream or the live stage | About 6 minutes, and a build of the page first |
 
 **Where a test goes.**
 
@@ -145,6 +147,10 @@ test asks for a database, and a run that selects no such test needs no Docker.
 - `tests/fixtures/model.py` also has `refuse_real_models`: while it is in use, building any
   real chat model raises. The integration tests that play a game use it, so a code path that
   misses the test's models fails instead of calling a provider.
+- `tests/factories/multiplayer_server.py`: the whole server as a program, for the multiplayer
+  browser test. It reuses the pieces above outside pytest, so what they share is in plain
+  functions: `run_postgres` (`tests/fixtures/database.py`), and `script_helper_calls` and
+  `refuse_model_clients` (`tests/factories/scripted_model.py`).
 - Never change engine or server code to make a test fail (to show the test can fail) while
   another test run is in progress in the same folder: the other run sees the broken code. On
   2026-11-18 this sent one real request to a provider. Use `refuse_real_models` in the test
