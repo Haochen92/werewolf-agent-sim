@@ -335,8 +335,12 @@ class LiveGameRegistry:
             session._end()
             return None
 
-        for item in (i for t in state.tasks for i in (t.interrupts or ())):
+        # A step that was answered and finished keeps its question in the checkpoint while the
+        # night's other steps are open: it has a result, and must not be asked again.
+        for item in (i for t in state.tasks if getattr(t, "result", None) is None
+                     for i in (t.interrupts or ())):
             session.park(HumanTurnRequest.model_validate(item.value), getattr(item, "id", ""))
+        session.number_open_questions()
         if session.pending_requests:
             session.parked_since = parked_since or datetime.now(timezone.utc)
         session.resume_game(waiting_on_humans=bool(session.pending_requests))

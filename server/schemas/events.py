@@ -607,6 +607,21 @@ class TurnDeadline(BaseModel, frozen=True):
     connected."""
 
 
+class PackTurn(BaseModel, frozen=True):
+    """Which human wolf the pack is waiting for, sent on the stream and never saved. The pack
+    talks in turns, and its next wolf has nothing to do until this one has answered: this is
+    what lets their page say who they wait for, and for how long. Sent only to the other
+    wolves' streams, since it names a night actor. An AI wolf's turn sends none."""
+
+    type: Literal["pack_turn"] = "pack_turn"
+    player: str | None
+    """The wolf whose turn is open, or None when no human wolf's is."""
+    action_kind: Literal["wolf_discuss", "carrier_kill"] | None = None
+    """Talking to the pack, or naming the kill."""
+    deadline: str | None = None
+    """When their clock runs out (ISO-8601 UTC); None when none is running."""
+
+
 # --- unions + tier registry --------------------------------------------------
 
 DurableGameEvent = Annotated[

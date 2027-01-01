@@ -155,9 +155,13 @@ async def fund_game(session: Game, body: FundGame, token: SeatToken,
     summary="Submit the human seat's action",
 )
 async def submit_turn(session: Game, body: dict, token: SeatToken) -> TurnAccepted:
+    """Answer the turn the seat owes. `question_seq`, beside the answer itself, is the `seq` of
+    the `input_request` being answered: 409 when the seat's open turn is another one, as when
+    it owes none. Left out, the answer goes to whatever turn is open."""
     seat = _proven_seat(session, token)
+    answer = {k: v for k, v in body.items() if k != "question_seq"}
     try:
-        session.submit_turn(body, seat=seat)
+        session.submit_turn(answer, seat=seat, question_seq=body.get("question_seq"))
     except LookupError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except HumanTurnContractError as exc:
@@ -314,7 +318,7 @@ async def _sse(
             except asyncio.TimeoutError:
                 yield _PING
                 continue
-            if kind in ("pacing", "deadline"):  # unsaved: no number, no audience check here
+            if kind in ("pacing", "deadline", "pack_turn"):  # unsaved: no number, no audience check here
                 yield _frame(kind, event)
                 continue
             if event.seq in sent or cursor_skips(event):

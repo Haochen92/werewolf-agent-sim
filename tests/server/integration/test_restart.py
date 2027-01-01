@@ -101,3 +101,75 @@ async def test_a_game_running_when_the_server_stopped_is_recovered_and_plays_to_
     finally:
         for process in running:
             await process.stop()
+
+
+async def test_a_restart_in_mid_night_asks_only_the_players_who_have_not_answered(
+        server_tables_dsn, scripted_model, refuse_real_models):
+    """Three humans: the healer has acted and the first wolf has spoken when the server stops,
+    with the second wolf's turn open. The checkpoint still lists the healer's question beside
+    its result, so a recovery that reads the questions alone asks the healer twice."""
+    # Arrange: this id deals a human healer (player_5) and two human wolves (player_1, player_6)
+    healer, wolves = "player_5", {"player_1", "player_6"}
+    tokens = ["t1", "t2", "t3"]
+    first = await open_server(server_tables_dsn)
+    running = [first]
+    try:
+        session = await first.registry.start_instant(
+            game_run_config(memory=False, human_player=3, game_id="two-wolves-24"), api_key="",
+            model="", seat_tokens=tokens)
+        give_models(session, scripted_model(1))
+        for token in tokens:
+            session.subscribe(token)
+        game_id = session.game_id
+
+        # Act, part one: day 1 is passed, the first wolf speaks, the healer acts
+        spoke: set[str] = set()
+
+        async def into_the_night():
+            while True:
+                assert not session.ended, session.error
+                for seat, request in list(session.pending_requests.items()):
+                    if request.phase == "day_channel":
+                        session.submit_turn({"pass_turn": True}, seat=seat)
+                    elif seat == healer:
+                        session.submit_turn({"target": request.valid_targets[0]}, seat=seat)
+                        spoke.add(seat)
+                    elif seat in wolves and not spoke & wolves:
+                        session.submit_turn({"message": "one"}, seat=seat)
+                        spoke.add(seat)
+                waiting = set(session._pending_answers)
+                if len(spoke) == 2 and waiting == wolves - spoke and first.graph.streams_running == 0:
+                    return
+                await asyncio.sleep(0.01)
+
+        await asyncio.wait_for(into_the_night(), timeout=GAME_TIMEOUT_S)
+        (second_wolf,) = wolves - spoke
+        requests_before = [e for e in session.log if e.type == "input_request"]
+
+        # Act, part two: the server stops, and a new one starts on the same database
+        await first.stop()
+        running.remove(first)
+        second = await open_server(server_tables_dsn)
+        running.append(second)
+        await recover_registry(second.registry, second.repository)
+        revived = second.registry.get(game_id)
+        give_models(revived, scripted_model(2))
+        for token in tokens:
+            revived.subscribe(token)
+
+        # Assert: only the second wolf is waited for
+        assert list(revived.pending_requests) == [second_wolf]
+
+        # Act, part three: the game plays to its end
+        await delegate_until_over(revived)
+        await asyncio.wait_for(revived.wait_finished(), timeout=GAME_TIMEOUT_S)
+
+        # Assert: it finished, and nobody was sent a question twice over the restart
+        assert revived.error is None and revived.game_over
+        assert [e for e in revived.log if e.type == "input_request"][:len(requests_before)] == requests_before
+        healers = [e for e in revived.log if e.type == "input_request" and e.player == healer
+                   and e.day == 1 and e.action_kind != "discuss"]
+        assert len(healers) == 1
+    finally:
+        for process in running:
+            await process.stop()

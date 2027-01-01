@@ -33,7 +33,8 @@ Every chunk goes through the Translator; the resulting events are appended to th
 in-memory log and pushed to each connected viewer's queue. When the game needs human
 action, the graph interrupts, and the session holds one empty slot per interrupted seat.
 POST /turns validates the submitted action (same rules as the CLI game) and fills that
-seat's slot; once every slot is filled, the batch resumes the graph.
+seat's slot; once every slot is filled the answers resume the graph, except at night, when
+each answer resumes it at once and the seats still deciding stay parked.
 
 Who may see an event is decided at delivery time, per viewer, by the stream route using
 `entitlement.entitled()`; the session only fans every event into every viewer's queue. At
@@ -73,6 +74,7 @@ from Agents.rules.board_clocks import alive_role_counts
 from Agents.schemas.human_player import HumanTurnRequest
 from Agents.state import fresh_game_state
 from Agents.tracing import Metrics, create_langfuse_handler, flush, get_langfuse
+from Agents.turn.action_space import KILL_TARGET
 from Agents.turn.drafting_agent import draft_from_notes, player_direction
 from Agents.turn.eval import TURN_CAPTURE, TurnCapture
 from Agents.turn.human_turn import validate_human_response
@@ -101,6 +103,11 @@ _CAPTURE_SAVE_TIMEOUT_S = 60.0
 # stalls on the model (and is rescued after its timeouts) is not the whole table's wait.
 DRAFTS_PER_TURN = 3
 DRAFT_CREDIT_CAP_S = 20.0
+
+# The phases a human is asked in by day; every other phase is a night one.
+DAY_PHASES = frozenset({"day_channel", "day_votes"})
+# The pack's turns that go one wolf at a time, by the name the page knows each by.
+PACK_TURN_KINDS = {"wolf_channel": "wolf_discuss", KILL_TARGET: "carrier_kill"}
 
 
 def _paused_task(snapshot: StateSnapshot, interrupt_id: str, seat: str):
@@ -227,10 +234,14 @@ class GameSession:
                         is already in, instead of asking again.
       _pending_ids      the engine's own id for each parked question, so a batch of
                         answers can be filed back under the names the engine expects.
+      _pending_phases   the phase of each parked question, kept until its answer is handed
+                        over: by day the engine waits for every answer, at night for one.
+      _question_seqs    seat -> the seq of the input_request event that asked its open
+                        question: what the page sends back with the answer.
       _pending_answers  one empty Future per parked seat, created at park time: the
                         hand-off between the HTTP world and the game task. submit_turn
-                        sets the answer on it; _collect_answers waits for all of them
-                        and resumes the engine with the batch. A Future takes one
+                        sets the answer on it; _collect_answers waits for them and
+                        resumes the engine with those that are in. A Future takes one
                         value only, and the task waits on the exact object created at
                         park time, so the answer is always set in place, never by
                         replacing the entry.
@@ -329,6 +340,8 @@ class GameSession:
         self.pending_requests: dict[str, HumanTurnRequest] = {}
         self._announced: dict[str, tuple[int, str]] = {}
         self._pending_ids: dict[str, str] = {}
+        self._pending_phases: dict[str, str] = {}
+        self._question_seqs: dict[str, int] = {}
         self._pending_answers: dict[str, asyncio.Future] = {}
         self._drafts_used: dict[str, int] = {}
         self._drafting: set[str] = set()  # seats with a draft on its way
@@ -450,7 +463,7 @@ class GameSession:
     async def _drive_graph(self, graph_input: Any, waiting_on_humans: bool) -> None:
         """The streaming loop. Run the engine until the game ends, handling each chunk as
         it arrives. Each time the engine pauses for a human seat, the stream ends; wait
-        for every parked seat's answer, then resume it with the batch. After each chunk a
+        for the answers it can go on with, then resume it. After each chunk a
         solo game may stop and wait for its absent player (_wait_for_absent_player).
         Returns only when the game is over, or a restart cancels the task, or the engine
         raises."""
@@ -475,7 +488,7 @@ class GameSession:
                     await self._wait_for_absent_player()
                 if not interrupted:
                     break
-                # Resume with user input, once every interrupted seat has answered.
+                # Resume with user input: every answer by day, the first in at night.
                 graph_input = Command(resume=await self._collect_answers())
         except Exception as exc:
             if not self.game_over:
@@ -668,6 +681,12 @@ class GameSession:
         interrupted = "__interrupt__" in data and not (chunk.get("ns") or ())
         if interrupted:
             self.parked_since = datetime.now(timezone.utc)
+            # At night the engine resumes on part of the answers and raises the questions
+            # still open again. They keep their clock and their prompt: only new ones are
+            # parked and sent. Told by id, since two rounds of the pack's talk share their
+            # seat, day and phase.
+            data["__interrupt__"] = [item for item in data["__interrupt__"]
+                                     if not self._is_open(item.get("id", ""))]
             for item in data["__interrupt__"]:
                 self.park(HumanTurnRequest.model_validate(item["value"]), item.get("id", ""))
 
@@ -675,6 +694,8 @@ class GameSession:
         await self._save_events(events)
         for event in events:
             self.log.append(event)
+            if event.type == "input_request":
+                self._question_seqs[event.player] = event.seq
             if event.type == "game_over":
                 self.game_over = True
             self._deliver(event)
@@ -811,19 +832,37 @@ class GameSession:
             return
         self.pending_requests[seat] = request
         self._pending_ids[seat] = interrupt_id or seat
+        self._pending_phases[seat] = request.phase
+        self._question_seqs.pop(seat, None)  # known once its event is numbered
         self._drafts_used.pop(seat, None)  # a new question, a fresh allowance
         self._pending_answers[seat] = asyncio.get_running_loop().create_future()
         self.clocks.arm(request)  # a no-op for solo tables
 
-    def submit_turn(self, body: dict, seat: str) -> None:
+    def _is_open(self, interrupt_id: str) -> bool:
+        """This question is already parked, and its answer, if in, not yet handed over."""
+        return bool(interrupt_id) and interrupt_id in self._pending_ids.values()
+
+    def number_open_questions(self) -> None:
+        """After a restart: give each question parked from the checkpoint the number of the
+        event that asked it, read from the log, so the page's answer can name it."""
+        for event in self.log:
+            if event.type == "input_request" and event.player in self.pending_requests:
+                self._question_seqs[event.player] = event.seq
+
+    def submit_turn(self, body: dict, seat: str, question_seq: int | None = None) -> None:
         """Take one seat's answer and validate it against the question that seat was
-        asked (the same rules as the CLI game). Raises HumanTurnContractError on an
-        illegal move, LookupError when the seat owes nothing."""
+        asked (the same rules as the CLI game). ``question_seq`` is the number of the
+        input_request the page was answering: a line sent as its turn ran out must not
+        become the answer to the seat's next question. None skips that check (the seat's own
+        AI, and a page from before the number was sent). Raises HumanTurnContractError on an
+        illegal move, LookupError when the seat owes nothing or owes another question."""
         request = self.pending_requests.get(seat)
         # one answer whether or not another seat owes a turn: which one would tell a villager
         # at night that a human night actor is choosing (multiplayer audit, 2026-10-15)
         if request is None:
             raise LookupError(f"no pending input_request for seat {seat!r}")
+        if question_seq is not None and question_seq != self._question_seqs.get(seat):
+            raise LookupError("that turn is over: this answer was for an earlier question")
         response = validate_human_response(request, body)
         # Crosses the seat off so a duplicate response (second tab opened, restart lag)
         # raises LookupError. The answer is set right after: nothing between can fail.
@@ -831,6 +870,7 @@ class GameSession:
         self._pending_answers[seat].set_result(response.model_dump())
         self.clocks.clear(seat)
         self._drafts_used.pop(seat, None)
+        self._publish_pack_turn(seat)
         logger.info("game %s: turn accepted for %s (%d seat(s) still owe input)",
                     self.game_id, seat, len(self.pending_requests))
 
@@ -944,9 +984,15 @@ class GameSession:
             return ctx.run(draft_from_notes, request, notes, models=self._models)
 
     async def _collect_answers(self) -> dict[str, Any]:
-        """Wait until every seat that was asked has answered, then return the answers in
-        the shape the engine resumes with. Seats that answered early cost nothing to
-        wait on; the last one to answer is what wakes this.
+        """Wait for the answers the engine can go on with, and return them in the shape it
+        resumes with.
+
+        By day that is every seat that was asked: in a round or a vote each acts once, and
+        nothing follows until all have. At night it is whoever answers first, with any other
+        answers already in. The pack talks in turns beside the solo roles, so waiting for all
+        of them held a wolf's line, and the next wolf's turn, until the slowest solo role had
+        acted (2026-12-31: 72 seconds). The seats still deciding stay parked, and the engine
+        raises their questions again (see _on_chunk).
 
         The answers go back as a dict keyed by the interrupt id the engine gave each
         question, a single answer too. The engine also takes one answer as a bare value, but
@@ -954,12 +1000,17 @@ class GameSession:
         night. After a later batch of several answers the saved one is still there, and the
         next question asked takes it as its own answer (2026-12-31: a discussion line reached
         the first voter and ended the game with "Invalid target: None")."""
-        await asyncio.gather(*self._pending_answers.values())
+        at_night = not any(phase in DAY_PHASES for phase in self._pending_phases.values())
+        await asyncio.wait(
+            self._pending_answers.values(),
+            return_when=asyncio.FIRST_COMPLETED if at_night else asyncio.ALL_COMPLETED)
         self.parked_since = None
-        self._announced.clear()
-        answers = {self._pending_ids.pop(seat): fut.result()
-                   for seat, fut in self._pending_answers.items()}
-        self._pending_answers = {}
+        answered = [seat for seat, fut in self._pending_answers.items() if fut.done()]
+        answers = {}
+        for seat in answered:
+            answers[self._pending_ids.pop(seat)] = self._pending_answers.pop(seat).result()
+            self._pending_phases.pop(seat, None)
+            self._announced.pop(seat, None)
         return answers
 
     @property
@@ -1053,6 +1104,10 @@ class GameSession:
             q.put_nowait(("pacing", frame))
         seat = self.seat_of_viewer(token)
         if seat:
+            if self._hears_the_pack(token):  # whom the pack waits for, nobody included
+                frame = self._pack_turn()
+                if frame.player != seat:
+                    q.put_nowait(("pack_turn", frame))
             self.clocks.on_seat_returned(seat)
             self._player_returned.set()
         return q
@@ -1075,6 +1130,32 @@ class GameSession:
         for q, token in self._subscribers.items():
             if self.seat_of_viewer(token) == seat:
                 q.put_nowait(("deadline", frame))
+        self._publish_pack_turn(seat)
+
+    def _pack_turn(self) -> ev.PackTurn:
+        """The human wolf the pack waits for now: at most one, since the talk and the kill go
+        one wolf at a time. The skills after the kill are taken side by side, so nobody waits
+        on those."""
+        for seat, request in self.pending_requests.items():
+            kind = PACK_TURN_KINDS.get(request.phase)
+            if kind is not None:
+                return ev.PackTurn(player=seat, action_kind=kind,
+                                   deadline=self.turn_deadlines.get(seat))
+        return ev.PackTurn(player=None)
+
+    def _hears_the_pack(self, token: str) -> bool:
+        """The same rule as a wolves-only event's (``entitled``)."""
+        return self.translator.roles.get(self.seat_of_viewer(token)) in ev.PACK_ROLES
+
+    def _publish_pack_turn(self, seat: str) -> None:
+        """Tell the other wolves' streams whom the pack waits for, after a wolf's question was
+        asked, answered, or had its clock moved. Nothing goes out for any other seat."""
+        if self.translator.roles.get(seat) not in ev.PACK_ROLES:
+            return
+        frame = self._pack_turn()
+        for q, token in self._subscribers.items():
+            if self._hears_the_pack(token) and self.seat_of_viewer(token) != frame.player:
+                q.put_nowait(("pack_turn", frame))
 
     def unsubscribe(self, q: asyncio.Queue) -> None:
         """A stream closed. If that was the seat's last stream mid-question, its clock
