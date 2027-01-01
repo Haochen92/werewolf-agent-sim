@@ -924,6 +924,7 @@ export function LiveTheatre({
               hud="live"
               side={sideOpen(presentation)}
               lines={away.lines}
+              clock={clock}
               onSee={seeAway}
               onCarryOn={tellAway}
               onLeave={

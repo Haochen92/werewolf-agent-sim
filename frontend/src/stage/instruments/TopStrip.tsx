@@ -24,8 +24,10 @@
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { SoundButton } from '@/music/SoundButton';
+import type { TurnClock } from '../countdown';
 import { FullScreenButton } from '../FullScreenButton';
 import { geometry, type Hud } from '../units';
+import { CountText } from './CountText';
 import { Notice, NoticeButton, NoticeZone } from './Notice';
 import { KitIcon } from './KitIcon';
 import { Reveal, type RevealProps } from './RevealSwitch';
@@ -314,6 +316,7 @@ export function AwayNotice({
   hud,
   side = false,
   lines,
+  clock = null,
   onSee,
   onCarryOn,
   onLeave,
@@ -323,6 +326,11 @@ export function AwayNotice({
   side?: boolean;
   /** `awayNotice(…).lines` (containers/live-state.ts): each its own short line. */
   lines: readonly { text: string; quiet?: string }[];
+  /**
+   * The seat's open turn is on a room's clock: the notice covers the dock or plate that shows
+   * the count, and the clock runs on behind it, so the notice shows it (2027-01-01).
+   */
+  clock?: TurnClock | null;
   onSee: () => void;
   onCarryOn: () => void;
   /** A seat that is out: Leave the table. */
@@ -372,6 +380,11 @@ export function AwayNotice({
                 ) : null}
               </p>
             ))}
+            {clock ? (
+              <p className={styles.awayCount} data-away-count>
+                <CountText clock={clock} /> left
+              </p>
+            ) : null}
           </div>
         </Notice>
       </div>

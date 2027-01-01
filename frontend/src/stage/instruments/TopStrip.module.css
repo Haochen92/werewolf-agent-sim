@@ -288,7 +288,7 @@
 }
 
 /* "You're back": short lines, each a block, a step under the walnut notice's words (--note in
-   the speech box's cream); the death's card under its line, a step quieter in the meta tone */
+   the board's own ink); the death's card under its line, a step quieter in the meta tone */
 .awayLines {
   display: flex;
   flex-direction: column;
@@ -296,13 +296,19 @@
   margin-top: calc(4.8px * var(--legible-ui));
   font-size: var(--note);
   line-height: 1.35;
-  color: var(--cream);
 }
 .awayLines p {
   margin: 0;
 }
+/* the turn's count, in the board's burgundy (`.out`, Notice.module.css) */
+.awayCount {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: #7a2832;
+}
 .awayQuiet {
   display: block;
   font-size: calc(var(--note) * 0.88);
-  color: var(--cream2);
+  opacity: 0.8;
 }

@@ -1655,6 +1655,8 @@ test('live: back from a dropped stream on the seat’s turn, the notice stands a
   await expect(told.locator('p')).toHaveText([
     'Day 3’s discussion went on while you were away.',
     'It’s your turn.',
+    // the clock runs on behind the notice, so the notice shows it
+    /^1:\d\d left$/,
   ]);
   // alone at the foot: the dock and its composer are not drawn while it stands
   await expect(dock).toBeHidden();
